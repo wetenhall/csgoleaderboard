@@ -13,7 +13,7 @@
     "Part",
     "Sam"
   ],
-  "name": "5v5 number 3",
+  "name": "saturday night fun",
   "teams": [
     {
       "id": "t1",
@@ -21,24 +21,24 @@
       "tag": "01",
       "players": [
         {
-          "id": "p1",
-          "name": "cantlon"
+          "id": "p8",
+          "name": "OnlyBrans"
         },
         {
           "id": "p9",
-          "name": "Spatistics"
+          "name": "little german boy"
         },
         {
-          "id": "p8",
-          "name": "Grayzee"
+          "id": "p4",
+          "name": "Aatori"
+        },
+        {
+          "id": "p6",
+          "name": "Dan"
         },
         {
           "id": "p7",
-          "name": "LilRibe"
-        },
-        {
-          "id": "p2",
-          "name": "sAM"
+          "name": "Grayzee"
         }
       ]
     },
@@ -48,24 +48,24 @@
       "tag": "02",
       "players": [
         {
-          "id": "p3",
-          "name": "ECKS"
-        },
-        {
-          "id": "p4",
-          "name": "Dan"
-        },
-        {
           "id": "p10",
-          "name": "pengu"
-        },
-        {
-          "id": "p6",
-          "name": "ping goro"
+          "name": "sAM"
         },
         {
           "id": "p5",
-          "name": "Immigration agent beneficiary"
+          "name": "Moothammed"
+        },
+        {
+          "id": "p2",
+          "name": "Alex W"
+        },
+        {
+          "id": "p1",
+          "name": "cantlon"
+        },
+        {
+          "id": "p3",
+          "name": "Ramsten"
         }
       ]
     }
@@ -85,13 +85,13 @@
       ],
       "result": null,
       "label": "Single Game · 5v5",
-      "map": "Mirage"
+      "map": "Inferno"
     }
   ],
   "history": [],
   "headers": {
     "brand": "Pull up gang",
-    "banner": "5v5 number 3",
+    "banner": "saturday night fun",
     "registrationTitle": "Register to play",
     "registrationDescription": "Enter your player name to register for the next 1v1 tournament.\n\nDate: Thursday 29th October \nTime: 7pm GMT"
   },
@@ -100,7 +100,7 @@
   "qualifiersPerGroup": 2,
   "teamSize": 5,
   "mode": "squads",
-  "serverAddress": "121.127.45.133:25680",
+  "serverAddress": "",
   "gameProvider": "manual",
   "leetifyProfiles": {
     "cantlon": "https://leetify.com/app/profile/76561198169191946",
@@ -135,11 +135,13 @@
   "mapPool": [
     "Mirage",
     "Dust2",
+    "Inferno",
+    "Nuke",
     "Ancient",
-    "Anubis"
+    "Anubis",
+    "Cache"
   ],
   "mapMethod": "wheel",
   "mapVeto": [],
-  "discordEventId": "f298b368-29c0-4ce7-9fe0-4e0082af0e76",
-  "serverPassword": "qakwst"
+  "discordEventId": "b18a36de-568b-46f5-960a-99a7abf737a0"
 }
