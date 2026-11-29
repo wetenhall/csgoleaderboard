@@ -175,7 +175,15 @@
         "ArmV1",
         "sAM"
       ],
-      "publishedAt": "2026-11-29T22:06:14.598Z"
+      "publishedAt": "2026-11-29T22:06:14.598Z",
+      "mapVoteRequest": {
+        "id": "2bbad9e2-94c6-4c39-9a0d-a4ff304c1a81",
+        "mode": "duel",
+        "maps": [
+          "Mirage",
+          "Anubis"
+        ]
+      }
     }
   ],
   "faceitRefreshRequest": {
