@@ -13,7 +13,7 @@
     "Part",
     "Sam"
   ],
-  "name": "saturday night fun",
+  "name": "10 shitters",
   "teams": [
     {
       "id": "t1",
@@ -21,24 +21,24 @@
       "tag": "01",
       "players": [
         {
-          "id": "p2",
-          "name": "Alex W"
+          "id": "p8",
+          "name": "ECKS"
+        },
+        {
+          "id": "p9",
+          "name": "ArmV1"
+        },
+        {
+          "id": "p5",
+          "name": "Dan"
+        },
+        {
+          "id": "p6",
+          "name": "finesse"
         },
         {
           "id": "p10",
           "name": "sAM"
-        },
-        {
-          "id": "p3",
-          "name": "Ramsten"
-        },
-        {
-          "id": "p1",
-          "name": "cantlon"
-        },
-        {
-          "id": "p6",
-          "name": "Dan"
         }
       ]
     },
@@ -49,23 +49,23 @@
       "players": [
         {
           "id": "p7",
-          "name": "Grayzee"
-        },
-        {
-          "id": "p9",
-          "name": "little german boy"
-        },
-        {
-          "id": "p8",
-          "name": "OnlyBrans"
+          "name": "Niall"
         },
         {
           "id": "p4",
-          "name": "Aatori"
+          "name": "cantlon"
         },
         {
-          "id": "p5",
+          "id": "p2",
           "name": "Moothammed"
+        },
+        {
+          "id": "p1",
+          "name": "Grayzee"
+        },
+        {
+          "id": "p3",
+          "name": "Ramsten"
         }
       ]
     }
@@ -85,13 +85,13 @@
       ],
       "result": null,
       "label": "Single Game · 5v5",
-      "map": "Inferno"
+      "map": "Nuke"
     }
   ],
   "history": [],
   "headers": {
     "brand": "Pull up gang",
-    "banner": "saturday night fun",
+    "banner": "10 shitters",
     "registrationTitle": "Register to play",
     "registrationDescription": "Enter your player name to register for the next 1v1 tournament.\n\nDate: Thursday 29th October \nTime: 7pm GMT"
   },
@@ -135,11 +135,12 @@
   "mapPool": [
     "Mirage",
     "Dust2",
-    "Inferno",
     "Nuke",
     "Ancient",
     "Anubis",
     "Cache"
   ],
-  "discordEventId": "b18a36de-568b-46f5-960a-99a7abf737a0"
+  "mapMethod": "wheel",
+  "mapVeto": [],
+  "discordEventId": "f8470331-fde5-45b9-9a9a-d02fe09f6d51"
 }
