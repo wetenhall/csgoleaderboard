@@ -187,7 +187,17 @@
         "submitted": [
           "Ramsten",
           "finesse"
-        ]
+        ],
+        "result": {
+          "counts": [
+            0,
+            2
+          ],
+          "finalists": [
+            "Anubis"
+          ],
+          "coinFlip": false
+        }
       }
     }
   ],
