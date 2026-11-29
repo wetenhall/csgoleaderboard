@@ -21,24 +21,24 @@
       "tag": "01",
       "players": [
         {
-          "id": "p8",
-          "name": "OnlyBrans"
-        },
-        {
           "id": "p9",
           "name": "little german boy"
         },
         {
-          "id": "p4",
-          "name": "Aatori"
+          "id": "p5",
+          "name": "Moothammed"
+        },
+        {
+          "id": "p1",
+          "name": "cantlon"
         },
         {
           "id": "p6",
           "name": "Dan"
         },
         {
-          "id": "p7",
-          "name": "Grayzee"
+          "id": "p4",
+          "name": "Aatori"
         }
       ]
     },
@@ -48,20 +48,20 @@
       "tag": "02",
       "players": [
         {
+          "id": "p7",
+          "name": "Grayzee"
+        },
+        {
           "id": "p10",
           "name": "sAM"
         },
         {
-          "id": "p5",
-          "name": "Moothammed"
+          "id": "p8",
+          "name": "OnlyBrans"
         },
         {
           "id": "p2",
           "name": "Alex W"
-        },
-        {
-          "id": "p1",
-          "name": "cantlon"
         },
         {
           "id": "p3",
@@ -85,7 +85,7 @@
       ],
       "result": null,
       "label": "Single Game · 5v5",
-      "map": "Inferno"
+      "map": "Nuke"
     }
   ],
   "history": [],
@@ -141,7 +141,5 @@
     "Anubis",
     "Cache"
   ],
-  "mapMethod": "wheel",
-  "mapVeto": [],
   "discordEventId": "b18a36de-568b-46f5-960a-99a7abf737a0"
 }
