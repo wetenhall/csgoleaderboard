@@ -21,24 +21,24 @@
       "tag": "01",
       "players": [
         {
-          "id": "p8",
-          "name": "ECKS"
+          "id": "p1",
+          "name": "Grayzee"
         },
         {
           "id": "p9",
           "name": "ArmV1"
         },
         {
+          "id": "p10",
+          "name": "sAM"
+        },
+        {
           "id": "p5",
           "name": "Dan"
         },
         {
-          "id": "p6",
-          "name": "finesse"
-        },
-        {
-          "id": "p10",
-          "name": "sAM"
+          "id": "p8",
+          "name": "ECKS"
         }
       ]
     },
@@ -48,24 +48,24 @@
       "tag": "02",
       "players": [
         {
-          "id": "p7",
-          "name": "Niall"
+          "id": "p2",
+          "name": "Moothammed"
+        },
+        {
+          "id": "p3",
+          "name": "Ramsten"
         },
         {
           "id": "p4",
           "name": "cantlon"
         },
         {
-          "id": "p2",
-          "name": "Moothammed"
+          "id": "p6",
+          "name": "finesse"
         },
         {
-          "id": "p1",
-          "name": "Grayzee"
-        },
-        {
-          "id": "p3",
-          "name": "Ramsten"
+          "id": "p7",
+          "name": "Niall"
         }
       ]
     }
@@ -85,7 +85,7 @@
       ],
       "result": null,
       "label": "Single Game · 5v5",
-      "map": "Nuke"
+      "map": "Italy"
     }
   ],
   "history": [],
@@ -135,10 +135,17 @@
   "mapPool": [
     "Mirage",
     "Dust2",
+    "Inferno",
     "Nuke",
     "Ancient",
     "Anubis",
-    "Cache"
+    "Vertigo",
+    "Cache",
+    "Train",
+    "Overpass",
+    "Office",
+    "Italy",
+    "Cobblestone"
   ],
   "mapMethod": "wheel",
   "mapVeto": [],
