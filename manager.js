@@ -400,8 +400,13 @@ if (typeof document !== 'undefined') (() => {
     $('manual-team-list').querySelectorAll('input,select').forEach(input=>{input.disabled=busy || !isOrganiser();});
     $('use-manual-teams').disabled=busy || !isOrganiser() || manualAssignments.some(id=>!id) || !manualAssignments.length || new Set(manualAssignments).size!==manualAssignments.length;
     const planning=locked && !!rosterPlan && !draw;
-    $('roster-reveal').hidden=!planning;
-    $('draw-stage').hidden=!locked || planning || (manual && (!draw || draw.format!=='single'));
+    const rivalryPlanning=planning && $('team-creation').value==='rivalry';
+    const revealPanel=$('roster-reveal');
+    const anchor=rivalryPlanning?$('captain-case-panel'):$('manual-teams');
+    if(revealPanel.nextElementSibling!==anchor)anchor.before(revealPanel);
+    revealPanel.hidden=!planning;
+    $('draw-stage').classList.toggle('rivalry-planning',rivalryPlanning);
+    $('draw-stage').hidden=!locked || (planning && !rivalryPlanning) || (manual && (!draw || draw.format!=='single'));
     $('draw-panel').classList.toggle('live-draw',locked && !$('draw-stage').hidden);
     $('reset-edit-draw').disabled=busy || spinning || skippingAnimation;
     $('undo-player-pick').hidden=!locked || !lastPick || !!draw?.mapMethod;

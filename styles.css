@@ -1627,3 +1627,6 @@ body:has(#tab-register[aria-selected=true]) :is(.intro,.overview) { display:none
 .topbar .header-actions{margin-inline-start:auto}
 
 #setup-player-selection:not([hidden]){margin-bottom:24px}
+
+#draw-stage.rivalry-planning :is(.wheel-panel,.draw-roster,.draw-action-bar,.draw-animation-label,.draw-publish-actions){display:none}
+#draw-stage.rivalry-planning > #roster-reveal{grid-column:1/-1}
