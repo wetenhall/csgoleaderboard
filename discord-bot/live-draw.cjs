@@ -21,9 +21,24 @@ function createLiveDraw({siteOrigin,eventById,applicationId,readPort=4180,writeP
     res.writeHead(status,{'Content-Type':type,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});
     res.end(body);
   }
+  const musicFile=path.join(__dirname,'../assets/audio/cs2-main-menu.mp3');
+  function streamMusic(req,res){
+    const size=fs.statSync(musicFile).size;
+    const range=req.headers.range;
+    const bytes=range && /^bytes=(\d+)-(\d*)$/.exec(range);
+    const start=bytes?Number(bytes[1]):0,end=bytes && bytes[2]?Math.min(size-1,Number(bytes[2])):size-1;
+    if(range && (!bytes || start>end)){res.writeHead(416,{'Content-Range':'bytes */'+size});return res.end();}
+    const headers={'Content-Type':'audio/mpeg','Accept-Ranges':'bytes','Content-Length':end-start+1,'Cache-Control':'public, max-age=86400'};
+    if(bytes)headers['Content-Range']='bytes '+start+'-'+end+'/'+size;
+    res.writeHead(bytes?206:200,headers);
+    if(req.method==='HEAD')return res.end();
+    const stream=fs.createReadStream(musicFile,{start,end});
+    res.on('close',()=>stream.destroy());stream.on('error',()=>res.destroy());stream.pipe(res);
+  }
   files.set('/app.js',['../app.js','text/javascript']);
   const reader=http.createServer(async(req,res)=>{
     const url=new URL(req.url,'http://localhost');
+    if(url.pathname==='/music.mp3' && ['GET','HEAD'].includes(req.method))return streamMusic(req,res);
     if(req.method!=='GET')return reply(res,405);
     if(url.pathname==='/config')return reply(res,200,JSON.stringify({clientId:applicationId(),brand}));
     if(url.pathname==='/state'){
@@ -57,7 +72,7 @@ function createLiveDraw({siteOrigin,eventById,applicationId,readPort=4180,writeP
     try{
       let size=0;const chunks=[];
       for await(const chunk of req){size+=chunk.length;if(size>65536)return reply(res,413);chunks.push(chunk);}
-      const {phase,teams,spin,preview,title,match}=JSON.parse(Buffer.concat(chunks));
+      const {phase,teams,spin,preview,title,match,map,music}=JSON.parse(Buffer.concat(chunks));
       const name=s=>typeof s==='string' && s.length<=128;
       if(!['waiting','drawing','published'].includes(phase)||!Array.isArray(teams)||teams.length>64||
         !teams.every(t=>name(t.name)&&Array.isArray(t.players)&&t.players.length<=64&&t.players.every(name)))return reply(res,400);
@@ -66,7 +81,9 @@ function createLiveDraw({siteOrigin,eventById,applicationId,readPort=4180,writeP
         !Number.isFinite(spin.started)||![0,6800].includes(spin.duration)))return reply(res,400);
       const pool=preview && ['wheel','case'].includes(preview.mode) && Array.isArray(preview.names) && preview.names.length<=64 && preview.names.every(name)?{mode:preview.mode,names:preview.names}:null;
       const validMatch=phase==='published' && match && teams.length===2 && name(match.map) && ['Upcoming','Final','Playing now'].includes(match.status) && Array.isArray(match.order) && ['0,1','1,0'].includes(match.order.join(',')) && Number.isInteger(match.size) && (!match.scores || (Array.isArray(match.scores)&&match.scores.length===2&&match.scores.every(Number.isInteger)));
-      current={phase,title:name(title)&&title?title:'Live team creation',match:validMatch?{map:match.map,status:match.status,order:match.order,size:match.size,scores:match.scores,winner:match.winner}:null,preview:pool,teams:teams.map(({name,players})=>({name,players})),spin:spin?{mode:spin.mode,names:spin.names,index:spin.index,started:spin.started,duration:spin.duration}:null};
+      const selection=phase==='drawing' && map && name(map.method) && name(map.selected)?{method:map.method,selected:map.selected,bans:Array.isArray(map.bans)?map.bans.filter(name).slice(0,64):[]}:null;
+      const track=music && Number.isFinite(music.position) && music.position>=0 && Number.isFinite(music.at) && Number.isFinite(music.volume)?{playing:music.playing===true,position:music.position,at:music.at,volume:Math.max(0,Math.min(1,music.volume))}:null;
+      current={phase,map:selection,music:track,title:name(title)&&title?title:'Live team creation',match:validMatch?{map:match.map,status:match.status,order:match.order,size:match.size,scores:match.scores,winner:match.winner}:null,preview:pool,teams:teams.map(({name,players})=>({name,players})),spin:spin?{mode:spin.mode,names:spin.names,index:spin.index,started:spin.started,duration:spin.duration}:null};
       reply(res,204);
     }catch{reply(res,400);}
   });

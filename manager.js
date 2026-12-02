@@ -956,36 +956,7 @@ if (typeof document !== 'undefined') (() => {
   $('wheel').addEventListener('pointerleave',()=>panWheelArtwork(0,0));
   wheelMotion.addEventListener('change',()=>panWheelArtwork(0,0));
   function paintMapWheelSlice(ctx,name,mid,angle,count,active){
-    ctx.save();
-    ctx.clip();
-    ctx.rotate(mid);
-    const image=mapWheelImage(name);
-    ctx.fillStyle='#292d37';ctx.fillRect(-302,-302,604,604);
-    if(image){
-      const left=count===1?-302:0,width=302-left;
-      const height=count<=2?604:604*Math.sin(Math.PI/count);
-      const margin=wheelMotion.matches?8:0;
-      const scale=Math.max((width+2*margin)/image.naturalWidth,(height+2*margin)/image.naturalHeight);
-      const sourceWidth=width/scale,sourceHeight=height/scale;
-      const rotation=mid+angle*Math.PI/180;
-      const shiftX=margin*(wheelPanX*Math.cos(rotation)+wheelPanY*Math.sin(rotation))/scale;
-      const shiftY=margin*(wheelPanY*Math.cos(rotation)-wheelPanX*Math.sin(rotation))/scale;
-      ctx.drawImage(image,(image.naturalWidth-sourceWidth)/2+shiftX,(image.naturalHeight-sourceHeight)/2+shiftY,
-        sourceWidth,sourceHeight,left,-height/2,width,height);
-    }
-    const tint=ctx.createLinearGradient(55,0,302,0);
-    tint.addColorStop(0,'#121620ee');
-    tint.addColorStop(1,active?'#493215a8':'#11141b88');
-    ctx.fillStyle=tint;ctx.fillRect(-302,-302,604,604);
-    ctx.translate(204,0);
-    if(Math.cos(mid+angle*Math.PI/180)<0)ctx.rotate(Math.PI);
-    ctx.font='700 26px Rajdhani, Arial';
-    ctx.textAlign='center';ctx.textBaseline='middle';
-    ctx.shadowColor='#101316';
-    ctx.shadowBlur=5;
-    ctx.fillStyle=active?'#ffe275':'#ffc33f';
-    ctx.fillText(name,0,1,154);
-    ctx.restore();
+    drawMapSlice(ctx,name,mid,angle,count,active,mapWheelImage(name),wheelMotion.matches?8:0,wheelPanX,wheelPanY);
   }
   function paintWheel(names,angle=0,highlight=-1,mapWheel=false) {
     wheelFrame=[names,angle,highlight,mapWheel];
@@ -1187,6 +1158,11 @@ if (typeof document !== 'undefined') (() => {
   }
   let liveReveal=null;
   let watchingDraw=false;
+  function watchMusic(){
+    const audio=$('setup-music-audio');
+    return {playing:!audio.paused && !audio.muted,position:audio.currentTime,volume:audio.volume,at:Date.now()};
+  }
+  for(const event of ['playing','pause','seeked','volumechange'])$('setup-music-audio').addEventListener(event,()=>queueMicrotask(syncWatchScreen));
   function syncWatchScreen(){
     if(!isOrganiser() || !$('discord-live-enabled').checked)return;
     const setup=$('tab-team-setup').getAttribute('aria-selected')==='true';
@@ -1199,14 +1175,18 @@ if (typeof document !== 'undefined') (() => {
       if(game)match={map:game.map || '',status:game.result?'Final':current.activeMatchId===game.id?'Playing now':'Upcoming',
         scores:game.result?.scores || null,order:game.ids.map(id=>current.teams.findIndex(t=>t.id===id)),winner:current.teams.findIndex(t=>t.id===game.winner),size:current.teamSize};
     }
-    window.teamRevealPublisher.send('current',{phase:published?'published':'waiting',teams,spin:null,match,title:published?current.headers?.banner || current.name:''},$('discord-live-status'));
+    window.teamRevealPublisher.send('current',{phase:published?'published':'waiting',teams,spin:null,match,music:watchMusic(),title:published?current.headers?.banner || current.name:''},$('discord-live-status'));
   }
   function sendLiveDraw(finalTeams){
     if(!watchingDraw || !$('discord-live-enabled').checked)return;
     if(!finalTeams && ($('waiting-screen').open || !locked || $('tab-team-setup').getAttribute('aria-selected')!=='true' || $('setup-stage-4').hidden)){syncWatchScreen();return;}
     const teams=finalTeams?finalTeams.map(t=>({name:t.name,players:t.players.map(p=>p.name)})):
       [...$('draw-teams').children].map((card,i)=>({name:card.querySelector('input')?.value || card.querySelector('h3')?.textContent || 'Team '+(i+1),players:[...card.querySelectorAll('.draft-slot.filled')].map(slot=>slot.lastElementChild.textContent)}));
-    window.teamRevealPublisher.send('current',{phase:finalTeams?'published':locked || !$('setup-stage-4').hidden?'drawing':'waiting',teams:locked||finalTeams?teams:[],preview:locked && !finalTeams?{mode:$('draw-animation').value,names:remaining.map(p=>p.name)}:null,spin:locked&&!finalTeams?liveReveal:null},$('discord-live-status'));
+    const mapStage=!finalTeams && locked && draw?.format==='single' && !remaining.length;
+    const mapNames=mapStage?(gameNightUI?.mapCandidates() || []):[];
+    const map=mapStage?{method:draw.mapMethod || '',selected:drawnMap || '',bans:(draw.mapVeto || []).map(b=>typeof b==='string'?b:b.map).filter(Boolean)}:null;
+    const spin=mapStage?(liveReveal?.map && (spinning || drawnMap===liveReveal.names[liveReveal.index])?liveReveal:null):liveReveal;
+    window.teamRevealPublisher.send('current',{music:watchMusic(),map,phase:finalTeams?'published':locked || !$('setup-stage-4').hidden?'drawing':'waiting',teams:locked||finalTeams?teams:[],preview:locked && !finalTeams?{mode:$('draw-animation').value,names:mapStage?mapNames:remaining.map(p=>p.name)}:null,spin:locked&&!finalTeams?spin:null},$('discord-live-status'));
   }
   $('discord-live-enabled').checked=localStorage.getItem('discord-live-enabled')!=='no';
   $('discord-live-enabled').onchange=()=>{
@@ -1328,6 +1308,7 @@ if (typeof document !== 'undefined') (() => {
     try{
       await prepareSound();$('reveal-label').textContent='MAP DRAW IN PROGRESS';$('reveal-name').textContent='Selecting a map…';
       const duration=skippingAnimation || matchMedia('(prefers-reduced-motion: reduce)').matches?0:6800;
+      liveReveal={map:true,mode:$('draw-animation').value,names:maps.slice(),index,started:Date.now(),duration};sendLiveDraw();
       if(duration)await new Promise(resolve=>{const start=performance.now();let previous=-1;function frame(now){const fraction=Math.min(1,(now-start)/duration),angle=target*(1-Math.pow(1-fraction,4)),active=Math.floor(((360-angle%360)%360)/360*names.length)%names.length;paintWheel(names,angle,active,true);if(active!==previous)playTone(850);previous=active;if(fraction<1)requestAnimationFrame(frame);else resolve();}requestAnimationFrame(frame);});
       drawnMap=names[index].name;configureDraw();paintWheel(names,target,index,true);$('player-reveal').classList.add('revealed');playTone(1046,0.24);announce(drawnMap+' selected. Publish your teams and map to show the custom match on the leaderboard.');
     }finally{spinning=false;$('reset-draw').disabled=false;controls();}
@@ -1371,17 +1352,7 @@ if (typeof document !== 'undefined') (() => {
     if(active){
       publishedPanel.scrollTop=0;
       exitPublishedButton.focus();
-      const banner=publishedPanel.querySelector('.match-broadcast');
-      if(banner && !matchMedia('(prefers-reduced-motion: reduce)').matches){
-        const timing={duration:650,easing:'ease-out',fill:'backwards'};
-        banner.animate([{opacity:0,clipPath:'inset(0 7%)'},{opacity:1,clipPath:'inset(0)'}],timing);
-        banner.querySelectorAll('.match-scoreboard-team').forEach((side,index)=>{
-          side.animate([{opacity:0,transform:'translateX('+(index?40:-40)+'px)'},{opacity:1,transform:'none'}],{...timing,delay:220});
-        });
-        publishedPanel.querySelectorAll('.single-squad').forEach(card=>{
-          card.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{...timing,delay:800});
-        });
-      }
+      animatePublishedMatch(publishedPanel);
     }
   }
   exitPublishedButton.onclick=()=>{

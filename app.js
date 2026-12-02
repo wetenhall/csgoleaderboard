@@ -441,6 +441,19 @@ async function downloadMatchImage(data) {
   const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=(match.map || 'custom').replace(/[^a-z0-9_-]+/gi,'-')+'-'+data.teamSize+'v'+data.teamSize+'-match.png';link.click();setTimeout(()=>URL.revokeObjectURL(url),10000);
 }
 
+function animatePublishedMatch(panel){
+      const banner=panel.querySelector('.match-broadcast');
+      if(banner && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+        const timing={duration:650,easing:'ease-out',fill:'backwards'};
+        banner.animate([{opacity:0,clipPath:'inset(0 7%)'},{opacity:1,clipPath:'inset(0)'}],timing);
+        banner.querySelectorAll('.match-scoreboard-team').forEach((side,index)=>{
+          side.animate([{opacity:0,transform:'translateX('+(index?40:-40)+'px)'},{opacity:1,transform:'none'}],{...timing,delay:220});
+        });
+        panel.querySelectorAll('.single-squad').forEach(card=>{
+          card.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{...timing,delay:800});
+        });
+      }
+}
 function renderPublishedSquads(bracketRoot,data,match,teams){
     const hero=element('div','single-match-map match-broadcast');
     const status=match.result?'Final':data.activeMatchId===match.id?'Playing now':'Upcoming';
