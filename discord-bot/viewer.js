@@ -1,13 +1,17 @@
 (async()=>{
   const el=id=>document.getElementById(id);
   try{
-    const {clientId}=await (await fetch('config')).json();
+    const {clientId,brand}=await (await fetch('config')).json();
+    el('waiting-tournament-name').textContent=brand;
     const sdk=new DiscordActivity.DiscordSDK(clientId);
     await sdk.ready();
     let last='',frame=0;
     function render(state,serverTime){
       el('title').textContent=state.title;
-      const spin=state.spin;
+      const waiting=state.phase==='waiting';
+      el('waiting-screen').open=waiting;
+      document.querySelector('main').hidden=waiting;
+      const spin=state.spin,mode=spin?.mode || state.preview?.mode;
       el('teams').replaceChildren(...state.teams.map(team=>{
         const card=document.createElement('section'),heading=document.createElement('h2'),list=document.createElement('ul');
         heading.textContent=team.name;card.append(heading,list);
@@ -15,10 +19,13 @@
         return card;
       }));
       cancelAnimationFrame(frame);
-      el('wheel').hidden=el('pointer').hidden=spin?.mode!=='wheel';
-      el('case-reel').hidden=spin?.mode!=='case';
+      el('wheel').hidden=el('pointer').hidden=mode!=='wheel';
+      el('case-reel').hidden=mode!=='case';
       el('status').textContent=state.phase==='waiting'?'Waiting for tournament to start':state.phase==='published'?'Teams published':'Team creation in progress';
-      if(!spin)return;
+      if(!spin){
+        if(state.preview)renderDrawCanvas({wheel:el('wheel'),reel:el('case-reel'),mode,names:state.preview.names.map(name=>({name})),angle:0,highlight:-1});
+        return;
+      }
       const received=performance.now(),names=spin.names.map(name=>({name})),target=3240-(spin.index+.5)*360/names.length;
       function paint(){
         const elapsed=serverTime-spin.started+performance.now()-received;

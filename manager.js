@@ -1190,7 +1190,7 @@ if (typeof document !== 'undefined') (() => {
     if(!watchingDraw || !$('discord-live-enabled').checked)return;
     const teams=finalTeams?finalTeams.map(t=>({name:t.name,players:t.players.map(p=>p.name)})):
       [...$('draw-teams').children].map((card,i)=>({name:card.querySelector('input')?.value || card.querySelector('h3')?.textContent || 'Team '+(i+1),players:[...card.querySelectorAll('.draft-slot.filled')].map(slot=>slot.lastElementChild.textContent)}));
-    window.teamRevealPublisher.send('current',{phase:finalTeams?'published':locked || !$('setup-stage-4').hidden?'drawing':'waiting',teams:locked||finalTeams?teams:[],spin:locked&&!finalTeams?liveReveal:null},$('discord-live-status'));
+    window.teamRevealPublisher.send('current',{phase:finalTeams?'published':locked || !$('setup-stage-4').hidden?'drawing':'waiting',teams:locked||finalTeams?teams:[],preview:locked && !finalTeams?{mode:$('draw-animation').value,names:remaining.map(p=>p.name)}:null,spin:locked&&!finalTeams?liveReveal:null},$('discord-live-status'));
   }
   $('discord-live-enabled').checked=localStorage.getItem('discord-live-enabled')!=='no';
   $('discord-live-enabled').onchange=()=>{

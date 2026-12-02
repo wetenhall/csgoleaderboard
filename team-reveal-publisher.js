@@ -8,9 +8,10 @@ window.teamRevealPublisher=(()=>{
     while(pending.size){
       const [id,item]=pending.entries().next().value;
       try{
+        item.status.textContent='Connecting to Discord…';
         const response=await fetch('http://127.0.0.1:4181/draw/'+encodeURIComponent(id),{
           method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(item.state),
-          credentials:'omit',signal:AbortSignal.timeout(2500)
+          credentials:'omit',signal:AbortSignal.timeout(30000)
         });
         if(!response.ok)throw Error(String(response.status));
         item.status.textContent='Broadcasting to Discord';

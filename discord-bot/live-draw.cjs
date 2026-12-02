@@ -8,6 +8,15 @@ function createLiveDraw({siteOrigin,eventById,applicationId,readPort=4180,writeP
     ['/',['viewer.html','text/html']],['/viewer.js',['viewer.js','text/javascript']],
     ['/sdk.js',['sdk.js','text/javascript']],['/draw-canvas.js',['../draw-canvas.js','text/javascript']]
   ]);
+  const website=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+  const waiting=website.match(/<dialog id="waiting-screen"[\s\S]*?<\/dialog>/)[0]
+    .replace('<dialog ','<dialog open ').replace(/<button id="close-waiting-screen"[\s\S]*?<\/button>/,'');
+  const brand=require('../tournament.json').headers?.brand || 'Pull up gang';
+  const stylesheet=fs.readFileSync(path.join(__dirname,'../styles.css'),'utf8');
+  files.set('/styles.css',['../styles.css','text/css']);
+  for(const [,asset] of stylesheet.matchAll(/url\(['"]?(assets\/(?:fonts\/[\w-]+\.ttf|images\/waiting-[\w-]+\.(?:jpg|png)))['"]?\)/g)){
+    files.set('/'+asset,['../'+asset,asset.endsWith('.ttf')?'font/ttf':asset.endsWith('.png')?'image/png':'image/jpeg']);
+  }
   function reply(res,status,body,type='application/json'){
     res.writeHead(status,{'Content-Type':type,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});
     res.end(body);
@@ -15,10 +24,14 @@ function createLiveDraw({siteOrigin,eventById,applicationId,readPort=4180,writeP
   const reader=http.createServer((req,res)=>{
     const url=new URL(req.url,'http://localhost');
     if(req.method!=='GET')return reply(res,405);
-    if(url.pathname==='/config')return reply(res,200,JSON.stringify({clientId:applicationId()}));
+    if(url.pathname==='/config')return reply(res,200,JSON.stringify({clientId:applicationId(),brand}));
     if(url.pathname==='/state'){
       if(!instances.has(url.searchParams.get('instance')))return reply(res,404);
       return reply(res,200,JSON.stringify({title:'Live team creation',now:Date.now(),...current}));
+    }
+    if(url.pathname==='/'){
+      const page=fs.readFileSync(path.join(__dirname,'viewer.html'),'utf8').replace('<!-- waiting-screen -->',waiting);
+      return reply(res,200,page,'text/html');
     }
     const file=files.get(url.pathname);
     if(!file)return reply(res,404);
@@ -37,14 +50,15 @@ function createLiveDraw({siteOrigin,eventById,applicationId,readPort=4180,writeP
     try{
       let size=0;const chunks=[];
       for await(const chunk of req){size+=chunk.length;if(size>65536)return reply(res,413);chunks.push(chunk);}
-      const {phase,teams,spin}=JSON.parse(Buffer.concat(chunks));
+      const {phase,teams,spin,preview}=JSON.parse(Buffer.concat(chunks));
       const name=s=>typeof s==='string' && s.length<=128;
       if(!['waiting','drawing','published'].includes(phase)||!Array.isArray(teams)||teams.length>64||
         !teams.every(t=>name(t.name)&&Array.isArray(t.players)&&t.players.length<=64&&t.players.every(name)))return reply(res,400);
       if(spin && (!['wheel','case'].includes(spin.mode)||!Array.isArray(spin.names)||spin.names.length>64||
         !spin.names.every(name)||!Number.isInteger(spin.index)||spin.index<0||spin.index>=spin.names.length||
         !Number.isFinite(spin.started)||![0,6800].includes(spin.duration)))return reply(res,400);
-      current={phase,teams:teams.map(({name,players})=>({name,players})),spin:spin?{mode:spin.mode,names:spin.names,index:spin.index,started:spin.started,duration:spin.duration}:null};
+      const pool=preview && ['wheel','case'].includes(preview.mode) && Array.isArray(preview.names) && preview.names.length<=64 && preview.names.every(name)?{mode:preview.mode,names:preview.names}:null;
+      current={phase,preview:pool,teams:teams.map(({name,players})=>({name,players})),spin:spin?{mode:spin.mode,names:spin.names,index:spin.index,started:spin.started,duration:spin.duration}:null};
       reply(res,204);
     }catch{reply(res,400);}
   });
