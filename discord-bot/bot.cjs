@@ -22,6 +22,20 @@ const liveDraw=process.env.DISCORD_LIVE_DRAW==='1'?require('./live-draw.cjs').cr
   eventById:id=>data.events.find(e=>e.id===id && e.publishedAt && !e.cancelledAt && !e.discordDeletedAt),
   applicationId:()=>client.application?.id
 }):null;
+async function alertVoiceMembers(guild,message,announcement){
+  const connected=[...guild.voiceStates.cache.values()].filter(state=>state.channelId);
+  const ids=[];
+  for(const state of connected){
+    const user=state.member?.user || client.users.cache.get(state.id) || await client.users.fetch(state.id);
+    if(!user.bot)ids.push(user.id);
+  }
+  // Keep each alert within Discord's message length and explicit mention limits.
+  for(let start=0;start<ids.length;start+=75){
+    const users=ids.slice(start,start+75);
+    await message.reply({content:announcement+'\n'+users.map(id=>'<@'+id+'>').join(' '),
+      allowedMentions:{parse:[],users,repliedUser:false}});
+  }
+}
 function card(event){
   if(event.cancelledAt)return {embeds:[new EmbedBuilder().setTitle(event.title).setColor(0xed4245).setDescription('Event cancelled by an organiser. Registration and voting are closed.')],components:[],allowedMentions:{parse:[]}};
   const rows=[new ActionRowBuilder().addComponents(
@@ -111,7 +125,10 @@ client.on(Events.InteractionCreate,async i=>{
       const response=await i.launchActivity({withResponse:true});
       const instance=response.resource?.activityInstance?.instanceId || response.interaction.activityInstanceId;
       if(instance)liveDraw.attach(instance);
-      if(startParty)await i.channel.send({content:'**Team creation watch party**',components:[new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId('join-live-draw').setLabel('Join watch party').setStyle(ButtonStyle.Primary))],allowedMentions:{parse:[]}});
+      if(startParty){
+        const invitation=await i.channel.send({content:'**Team creation watch party**',components:[new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId('join-live-draw').setLabel('Join watch party').setStyle(ButtonStyle.Primary))],allowedMentions:{parse:[]}});
+        await alertVoiceMembers(i.guild,invitation,'The team creation watch party is open. Click **Join watch party** above.');
+      }
       return;
     }
     if(await counter.handle(i))return;
@@ -134,7 +151,10 @@ client.on(Events.InteractionCreate,async i=>{
       await i.deferReply({flags:MessageFlags.Ephemeral});
       const event={id:randomUUID(),title:i.options.getString('title').trim(),capacity:i.options.getInteger('players'),players:[],channelId:i.channelId};
       if(!event.title)throw Error('Enter an event title.');
-      const message=await i.channel.send(card(event));event.messageId=message.id;data.events.push(event);save();return i.editReply('Event created.');
+      const message=await i.channel.send(card(event));event.messageId=message.id;data.events.push(event);save();
+      try{await alertVoiceMembers(i.guild,message,'Game registration is open. Sign up on the event above.');}
+      catch{ return i.editReply('Event created. The voice alert could not be completed.'); }
+      return i.editReply('Event created.');
     }
     if(!i.isButton() && !i.isModalSubmit())return;
     const [action,id]=i.customId.split(':'),event=data.events.find(e=>e.id===id);if(!event || event.cancelledAt)throw Error('Event unavailable or cancelled.');
