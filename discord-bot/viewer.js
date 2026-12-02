@@ -46,6 +46,16 @@
       const rivalry=state.phase==='drawing' && !state.map && state.detail?.rivalryView;
       el('live-draw-watch').hidden=waiting || published || Boolean(rivalry);
       el('rivalry-watch').hidden=!rivalry;
+      const panels=state.detail?.panels || {};
+      const setupPanel=el('watch-setup-panel');
+      setupPanel.hidden=!(state.phase==='drawing' && panels.setup);
+      if(!setupPanel.hidden){
+        cancelAnimationFrame(frame);el('published-watch').hidden=true;el('live-draw-watch').hidden=true;
+        setupPanel.querySelector('p').textContent=panels.summary || '';
+        setupPanel.querySelector('input').value=state.detail.label;
+        setupPanel.querySelector('.draw-layout').replaceChildren(WatchPanel.display(panels.setup));
+        return;
+      }
       const enteringPublished=published && el('published-watch').hidden;
       el('published-watch').hidden=!published;
       document.body.classList.toggle('viewing-match',published);
@@ -126,6 +136,14 @@
         card.append(node('p','team-state',complete?'TEAM COMPLETE':team.players.length+' / '+slots+' PLAYERS'));
         return card;
       }));
+      if(panels.roster)el('draw-teams').replaceChildren(...Array.from(WatchPanel.display(panels.roster).childNodes));
+      const wheelPanel=document.querySelector('.wheel-panel'),roster=document.querySelector('.draw-roster');
+      for(const [id,record] of [['watch-map-method',panels.method],['watch-map-panel',panels.maps]]){
+        const target=el(id);target.hidden=!record;
+        if(record){const panel=WatchPanel.display(record);target.className=panel.className;target.replaceChildren(...panel.childNodes);}else{target.className="";target.replaceChildren();}
+      }
+      if(map){el('watch-map-method').before(roster);el('watch-map-panel').after(wheelPanel);wheelPanel.hidden=!mode && !map.selected;}
+      else if(!captain)roster.before(wheelPanel);
       el('draw-progress').max=Math.max(1,total);el('draw-progress').value=picked;
       el('draw-progress-label').textContent=picked+' of '+total+' players selected';
       cancelAnimationFrame(frame);
@@ -150,7 +168,7 @@
           el('reveal-avatar').textContent='';
         }
       }
-      const details=el('watch-method-details');details.replaceChildren();details.hidden=Boolean(captain) || !state.detail?.notes.length;
+      const details=el('watch-method-details');details.replaceChildren();details.hidden=Boolean(captain || panels.maps) || !state.detail?.notes.length;
       if(state.detail?.notes.length){
         const lines=state.detail.notes.map(line=>node('div','',line));
         details.append(...lines);

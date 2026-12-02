@@ -36,6 +36,7 @@ function createLiveDraw({siteOrigin,eventById,applicationId,readPort=4180,writeP
     res.on('close',()=>stream.destroy());stream.on('error',()=>res.destroy());stream.pipe(res);
   }
   files.set('/assets/images/csgo-chroma-2-case.png',['../assets/images/csgo-chroma-2-case.png','image/png']);
+  files.set('/watch-panel.js',['../watch-panel.js','text/javascript']);
   files.set('/app.js',['../app.js','text/javascript']);
   const reader=http.createServer(async(req,res)=>{
     const url=new URL(req.url,'http://localhost');
@@ -72,7 +73,7 @@ function createLiveDraw({siteOrigin,eventById,applicationId,readPort=4180,writeP
     if(req.headers['content-type']!=='application/json')return reply(res,415);
     try{
       let size=0;const chunks=[];
-      for await(const chunk of req){size+=chunk.length;if(size>65536)return reply(res,413);chunks.push(chunk);}
+      for await(const chunk of req){size+=chunk.length;if(size>524288)return reply(res,413);chunks.push(chunk);}
       const {phase,teams,spin,preview,title,match,map,music,detail}=JSON.parse(Buffer.concat(chunks));
       const name=s=>typeof s==='string' && s.length<=128;
       if(!['waiting','drawing','published'].includes(phase)||!Array.isArray(teams)||teams.length>64||
@@ -85,6 +86,11 @@ function createLiveDraw({siteOrigin,eventById,applicationId,readPort=4180,writeP
       const selection=phase==='drawing' && map && name(map.method) && name(map.selected)?{method:map.method,selected:map.selected,bans:Array.isArray(map.bans)?map.bans.filter(name).slice(0,64):[]}:null;
       const track=music && Number.isFinite(music.position) && music.position>=0 && Number.isFinite(music.at) && Number.isFinite(music.volume)?{playing:music.playing===true,position:music.position,at:music.at,volume:Math.max(0,Math.min(1,music.volume))}:null;
       const draft=detail && ['wheel','case','captains','manual','rivalry','balanced','random'].includes(detail.method) && name(detail.label) && Number.isInteger(detail.size) && detail.size>0 && detail.size<=64 && Number.isInteger(detail.total) && detail.total>=0 && detail.total<=64 && Array.isArray(detail.notes)?{method:detail.method,label:detail.label,size:detail.size,total:detail.total,notes:detail.notes.filter(v=>typeof v==='string' && v.length<=256).slice(0,128)}:null;
+      if(draft && detail.panels && typeof detail.panels==='object'){
+        draft.panels={};
+        for(const key of ['setup','method','maps','roster'])if(detail.panels[key]?.tag && Array.isArray(detail.panels[key].children))draft.panels[key]=detail.panels[key];
+        if(typeof detail.panels.summary==='string')draft.panels.summary=detail.panels.summary.slice(0,512);
+      }
       const rv=detail?.rivalryView;
       const shortText=v=>typeof v==='string' && v.length<=512;
       if(draft?.method==='rivalry' && rv && shortText(rv.summary) && shortText(rv.status) && Array.isArray(rv.picks) && rv.picks.length<=2 && rv.picks.every(shortText) && Array.isArray(rv.pairs) && rv.pairs.length<=32 && rv.pairs.every(shortText)){

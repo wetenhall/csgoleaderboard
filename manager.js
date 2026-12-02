@@ -1216,7 +1216,19 @@ if (typeof document !== 'undefined') (() => {
       revealing:!!$('roster-reveal').querySelector('.roster-reveal-board'),
       status:$('roster-reveal').querySelector('[role="status"]')?.textContent || ''
     }:null;
-    const detail={method,label:methodLabel,captainView,rivalryView,total,size,notes:notes.filter(Boolean).slice(0,128).map(line=>line.slice(0,256))};
+    const panels={};
+    if(!finalTeams){
+      if(!mapStage && !draw && (method==='manual' || method==='balanced')){
+        panels.setup=WatchPanel.capture($(method==='manual'?'manual-teams':'roster-reveal'));
+        panels.summary=$('setup-summary').textContent;
+      }
+      if(mapStage){
+        panels.method=WatchPanel.capture(document.querySelector('.map-method-control'));
+        panels.maps=WatchPanel.capture(document.querySelector('.map-draw-options'));
+      }
+      if(!panels.setup && !rivalryView)panels.roster=WatchPanel.capture($('draw-teams'));
+    }
+    const detail={panels,method,label:methodLabel,captainView,rivalryView,total,size,notes:notes.filter(Boolean).slice(0,128).map(line=>line.slice(0,256))};
     const animateTeam=['wheel','case'].includes(method);
     const animateMap=mapStage && ['wheel','case','player-vote'].includes(map.method) && mapNames.length>0;
     const animation=mapStage?(map.method==='wheel'?'wheel':'case'):$('draw-animation').value;
