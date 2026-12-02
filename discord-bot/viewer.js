@@ -95,7 +95,7 @@
         if(enteringPublished)animatePublishedMatch(el('published-watch'));
         return;
       }
-      const map=state.map,spin=state.spin,mode=spin?.mode || (map && (!state.preview?.names.length || map.selected)?null:state.preview?.mode);
+      const map=state.map,spin=map?.selected?null:state.spin,mode=spin?.mode || (map && (!state.preview?.names.length || map.selected)?null:state.preview?.mode);
       el('draw-stage').classList.toggle('map-selection-stage',!!map);
       document.querySelector('.draw-stage-toolbar>span').textContent=map?'MAP SELECTION':state.detail?.label || 'LIVE TEAM DRAW';
       const picked=state.teams.reduce((count,team)=>count+team.players.length,0);
@@ -154,11 +154,17 @@
       el('reveal-avatar').textContent='?';
       el('reveal-label').textContent=spin?'DRAFT IN PROGRESS':'NEXT RECRUIT';
       el('reveal-name').textContent=state.phase==='published'?'Teams published':spin?'Selecting a player…':'Who’s joining your team?';
+      const selectedMap=map?.selected;
+      el('draw-stage').classList.toggle('map-result-selected',Boolean(selectedMap));
+      el('draw-stage').classList.toggle('map-veto',map?.method==='veto');
+      el('player-reveal').hidden=Boolean(map && !selectedMap);
+      setMapBackdrop(el('player-reveal'),selectedMap);
       if(map){
         el('reveal-avatar').textContent='MAP';
         el('reveal-label').textContent=map.selected?'SELECTED MAP':spin?'MAP DRAW IN PROGRESS':'MAP SELECTION';
         const method={veto:'Teams are banning maps',duel:'Discord map duel','player-vote':'Discord player vote'}[map.method];
         el('reveal-name').textContent=map.selected || (spin?'Selecting a map…':method || (mode?'Ready to select a map':'Waiting for map selection method'));
+        if(mapImageUrl(selectedMap))el('reveal-name').replaceChildren(glitchLabel(selectedMap));
         el('draw-announcement').textContent=map.bans.length?'Banned: '+map.bans.join(', '):'';
        }else{
         el('draw-announcement').textContent='';
