@@ -1192,7 +1192,7 @@ if (typeof document !== 'undefined') (() => {
       [...$('draw-teams').children].map((card,i)=>({name:card.querySelector('input')?.value || card.querySelector('h3')?.textContent || 'Team '+(i+1),players:[...card.querySelectorAll('.draft-slot.filled')].map(slot=>slot.lastElementChild.textContent)}));
     window.teamRevealPublisher.send(liveEventId,{phase:finalTeams?'published':locked || !$('setup-stage-4').hidden?'drawing':'waiting',teams:locked||finalTeams?teams:[],spin:locked&&!finalTeams?liveReveal:null},$('discord-live-status'));
   }
-  $('discord-live-enabled').checked=localStorage.getItem('discord-live-enabled')==='yes';
+  $('discord-live-enabled').checked=localStorage.getItem('discord-live-enabled')!=='no';
   $('discord-live-enabled').onchange=()=>{
     localStorage.setItem('discord-live-enabled',$('discord-live-enabled').checked?'yes':'no');
     if(loadedDiscordEvent)liveEventId=loadedDiscordEvent.id;
