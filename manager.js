@@ -1185,17 +1185,17 @@ if (typeof document !== 'undefined') (() => {
     });
   }
   let liveReveal=null;
-  let liveEventId=null;
+  let watchingDraw=false;
   function sendLiveDraw(finalTeams){
-    if(!liveEventId || !$('discord-live-enabled').checked)return;
+    if(!watchingDraw || !$('discord-live-enabled').checked)return;
     const teams=finalTeams?finalTeams.map(t=>({name:t.name,players:t.players.map(p=>p.name)})):
       [...$('draw-teams').children].map((card,i)=>({name:card.querySelector('input')?.value || card.querySelector('h3')?.textContent || 'Team '+(i+1),players:[...card.querySelectorAll('.draft-slot.filled')].map(slot=>slot.lastElementChild.textContent)}));
-    window.teamRevealPublisher.send(liveEventId,{phase:finalTeams?'published':locked || !$('setup-stage-4').hidden?'drawing':'waiting',teams:locked||finalTeams?teams:[],spin:locked&&!finalTeams?liveReveal:null},$('discord-live-status'));
+    window.teamRevealPublisher.send('current',{phase:finalTeams?'published':locked || !$('setup-stage-4').hidden?'drawing':'waiting',teams:locked||finalTeams?teams:[],spin:locked&&!finalTeams?liveReveal:null},$('discord-live-status'));
   }
   $('discord-live-enabled').checked=localStorage.getItem('discord-live-enabled')!=='no';
   $('discord-live-enabled').onchange=()=>{
     localStorage.setItem('discord-live-enabled',$('discord-live-enabled').checked?'yes':'no');
-    if(loadedDiscordEvent)liveEventId=loadedDiscordEvent.id;
+    watchingDraw=locked || !$('setup-stage-4').hidden;
     if($('discord-live-enabled').checked)sendLiveDraw();else $('discord-live-status').textContent='';
   };
   function lock(value){lastPick=null;locked=value;if(!value){rosterPlan=null;$('roster-reveal').replaceChildren();}['team-creation','team-size','pool-input','load-pool','start-draw'].forEach(id=>{$(id).disabled=value;});$('pool-list').querySelectorAll('input').forEach(i=>{i.disabled=value;});}
@@ -1209,7 +1209,7 @@ if (typeof document !== 'undefined') (() => {
     if(ids.length<size*2 || ids.length%size)return;
     if(planned && ($('tournament-format').value!=='single' || size<2 || ids.length!==size*2))return;
     if(size===1 && $('tournament-format').value==='groups' && Number($('group-count').value)>0){try{soloDrawGroups(ids.length,Number($('group-count').value));}catch(error){announce(error.message);return;}}
-    captainDraft=null;$('captain-choices').replaceChildren();$('captain-case-grid').replaceChildren();manualAssignments=[];manualNames=[];rematchSource=null;drawnMap=null;remaining=pool.filter(p=>ids.includes(p.id));selected=[];draw=null;liveEventId=loadedDiscordEvent?.id || null;liveReveal=null;lock(true);resetReveal();sendLiveDraw();
+    captainDraft=null;$('captain-choices').replaceChildren();$('captain-case-grid').replaceChildren();manualAssignments=[];manualNames=[];rematchSource=null;drawnMap=null;remaining=pool.filter(p=>ids.includes(p.id));selected=[];draw=null;watchingDraw=true;liveReveal=null;lock(true);resetReveal();sendLiveDraw();
     if(planned){
       stopAutoSpin();
       rosterPlan={ratings:null,pairs:[]};
@@ -1336,7 +1336,7 @@ if (typeof document !== 'undefined') (() => {
   }
   $('group-count').onchange = $('qualifiers-per-group').onchange = ()=>{selectionCount();configureDraw();controls();};
   $('reset-draw').onclick=()=>{if(spinning || busy)return;if(selected.length && !confirm('Discard this unpublished draw?'))return;stopAutoSpin();captainDraft=null;$('captain-choices').replaceChildren();$('captain-case-grid').replaceChildren();manualAssignments=[];manualNames=[];$('manual-team-list').replaceChildren();rematchSource=null;drawnMap=null;selected=[];remaining=[];draw=null;gameNightUI?.renderDraft();lock(false);$('spin').disabled=true;$('draw-teams').replaceChildren();$('draw-fixtures').replaceChildren();$('wheel').style.transition='none';$('wheel').style.transform='none';paintWheel([]);selectionCount();controls();announce('Select your players to start a new draw.');};
-  $('publish-draw').onclick=async()=>{if($('publish-draw').disabled){announce($('publish-status').textContent);return;}try{const next=structuredClone(draw);next.gameProvider=$('game-provider').value;if(!rematchSource){next.serverAddress='';delete next.serverPassword;}if(loadedDiscordEvent){next.discordEventId=loadedDiscordEvent.id;next.name=loadedDiscordEvent.title;next.headers={...next.headers,banner:loadedDiscordEvent.title};}else if(rematchSource && current.discordEventId){next.discordEventId=current.discordEventId;}if(current.savedPlayers!==undefined)next.savedPlayers=structuredClone(current.savedPlayers);if(rematchSource && rematchSource!==JSON.stringify(current))throw Error('The saved match changed. Reload it and start the rematch again.');if(current.history)next.history=structuredClone(current.history);else delete next.history;if(rematchSource && completedCup(current,resolveTournament))next.history=archiveCup(current,resolveTournament,emptyTournament,((current.headers?.banner || current.name)+' · '+(current.matches[0].map || '5v5')).slice(0,120)).history;await publish(next,'Publish new player draw and tournament groups');sendLiveDraw(next.teams);liveEventId=null;stopAutoSpin();captainDraft=null;draw=null;selected=[];lock(false);$('captain-choices').replaceChildren();$('captain-case-grid').replaceChildren();manualAssignments=[];manualNames=[];rematchSource=null;gameNightUI?.renderDraft();$('draw-teams').querySelectorAll('input').forEach(input=>{input.disabled=true;});controls();setExpandedDraw(false);selectTab($('tab-leaderboard'));setupUI?.reset();setExpandedPublished(true);say('Teams published. Your '+(current.format==='single'?'match is ready on the Match tab.':'tournament is ready on the Leader board.'));}catch(error){announce(error.message,true);}};
+  $('publish-draw').onclick=async()=>{if($('publish-draw').disabled){announce($('publish-status').textContent);return;}try{const next=structuredClone(draw);next.gameProvider=$('game-provider').value;if(!rematchSource){next.serverAddress='';delete next.serverPassword;}if(loadedDiscordEvent){next.discordEventId=loadedDiscordEvent.id;next.name=loadedDiscordEvent.title;next.headers={...next.headers,banner:loadedDiscordEvent.title};}else if(rematchSource && current.discordEventId){next.discordEventId=current.discordEventId;}if(current.savedPlayers!==undefined)next.savedPlayers=structuredClone(current.savedPlayers);if(rematchSource && rematchSource!==JSON.stringify(current))throw Error('The saved match changed. Reload it and start the rematch again.');if(current.history)next.history=structuredClone(current.history);else delete next.history;if(rematchSource && completedCup(current,resolveTournament))next.history=archiveCup(current,resolveTournament,emptyTournament,((current.headers?.banner || current.name)+' · '+(current.matches[0].map || '5v5')).slice(0,120)).history;await publish(next,'Publish new player draw and tournament groups');sendLiveDraw(next.teams);watchingDraw=false;stopAutoSpin();captainDraft=null;draw=null;selected=[];lock(false);$('captain-choices').replaceChildren();$('captain-case-grid').replaceChildren();manualAssignments=[];manualNames=[];rematchSource=null;gameNightUI?.renderDraft();$('draw-teams').querySelectorAll('input').forEach(input=>{input.disabled=true;});controls();setExpandedDraw(false);selectTab($('tab-leaderboard'));setupUI?.reset();setExpandedPublished(true);say('Teams published. Your '+(current.format==='single'?'match is ready on the Match tab.':'tournament is ready on the Leader board.'));}catch(error){announce(error.message,true);}};
   $('reset-edit-draw').onclick=()=>{
     if(busy || spinning || skippingAnimation)return;
     $('reset-draw').onclick();
@@ -1600,10 +1600,10 @@ if (typeof document !== 'undefined') (() => {
   }});
   setupUI=createSetupStages({onRender:()=>{
     positionSetupMusic();
-    if(!$('setup-stage-4').hidden && loadedDiscordEvent && !locked){
-      liveEventId=loadedDiscordEvent.id;liveReveal=null;sendLiveDraw();
-    }else if(liveEventId && !locked && $('setup-stage-4').hidden){
-      sendLiveDraw();liveEventId=null;
+    if(!$('setup-stage-4').hidden && !locked){
+      watchingDraw=true;liveReveal=null;sendLiveDraw();
+    }else if(watchingDraw && !locked && $('setup-stage-4').hidden){
+      sendLiveDraw();watchingDraw=false;
     }
   },validateGame:()=> $('game-source').value==='discord' && !discordEventUI?.getSelectedEvent()?'Select a published Discord event to continue.':'',preparePlayers:()=>{
     loadedDiscordEvent=discordEventUI?.getSelectedEvent() || null;

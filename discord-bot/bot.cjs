@@ -30,7 +30,6 @@ function card(event){
     new ButtonBuilder().setCustomId('publish:'+event.id).setLabel('Publish game').setStyle(ButtonStyle.Success).setDisabled(!!event.publishedAt || event.players.length!==event.capacity))];
   if(event.publishedAt)rows.push(new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId('ops:wait:'+event.id).setLabel('Join waiting list').setStyle(ButtonStyle.Secondary),new ButtonBuilder().setCustomId('ops:leavewait:'+event.id).setLabel('Leave waiting list').setStyle(ButtonStyle.Secondary)));
   if(event.publishedAt && event.waitingList?.length)rows.push(new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId('ops:publishwait:'+event.id).setLabel('Publish waiting player').setStyle(ButtonStyle.Success)));
-  if(liveDraw && event.publishedAt)rows[0].addComponents(new ButtonBuilder().setCustomId('watch:'+event.id).setLabel('Watch team creation').setStyle(ButtonStyle.Primary));
   if(event.publishedAt)rows.push(new ActionRowBuilder().addComponents(new ButtonBuilder().setLabel('View tournament').setStyle(ButtonStyle.Link).setURL(process.env.SITE_URL)));
   return {embeds:[new EmbedBuilder().setTitle(event.title).setColor(0xffaa1d).setDescription(event.players.length?event.players.map((p,i)=>(i+1)+'. '+escapeMarkdown(p.name)).join('\n'):'No players registered yet.').setFooter({text:event.players.length+'/'+event.capacity+' players · '+(event.waitingList?.length||0)+' waiting · '+(event.publishedAt?'Published · roster locked':'Submit your gaming name to register. Names become public when published.')})],components:rows,allowedMentions:{parse:[]}};
 }
@@ -40,6 +39,7 @@ client.once(Events.ClientReady,async()=>{
   await client.application.commands.create(command,process.env.DISCORD_GUILD_ID);
   await client.application.commands.create(new SlashCommandBuilder().setName('csroll').setDescription('Open a case to pick a random non-bot server member').setDMPermission(false),process.env.DISCORD_GUILD_ID);
   await client.application.commands.create(new SlashCommandBuilder().setName('csrollchannel').setDescription('Open a case to pick a random member from your voice channel').setDMPermission(false),process.env.DISCORD_GUILD_ID);
+  if(liveDraw)await client.application.commands.create(new SlashCommandBuilder().setName('cswatch').setDescription('Start a watch party for live team creation').setDMPermission(false),process.env.DISCORD_GUILD_ID);
   await client.application.commands.create(counterCommand(),process.env.DISCORD_GUILD_ID);
   void counter.resume();
   const commands=await client.application.commands.fetch({guildId:process.env.DISCORD_GUILD_ID});
@@ -104,6 +104,16 @@ client.on(Events.InteractionCreate,async i=>{
   console.log('Discord interaction:',i.commandName || i.customId?.split(':')[0],'age ms:',Date.now()-i.createdTimestamp);
   if(i.guildId!==process.env.DISCORD_GUILD_ID)return;
   try{
+    const startParty=i.isChatInputCommand() && i.commandName==='cswatch';
+    if(startParty || (i.isButton() && i.customId==='join-live-draw')){
+      if(!liveDraw)return i.reply({content:'Live team creation is offline.',flags:MessageFlags.Ephemeral});
+      if(startParty && !admin(i))return i.reply({content:'Only event organisers can start a watch party.',flags:MessageFlags.Ephemeral});
+      const response=await i.launchActivity({withResponse:true});
+      const instance=response.resource?.activityInstance?.instanceId || response.interaction.activityInstanceId;
+      if(instance)liveDraw.attach(instance);
+      if(startParty)await i.channel.send({content:'**Team creation watch party**',components:[new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId('join-live-draw').setLabel('Join watch party').setStyle(ButtonStyle.Primary))],allowedMentions:{parse:[]}});
+      return;
+    }
     if(await counter.handle(i))return;
     if(await handleCaseRoll(i))return;
     if(await operations.handle(i))return;
@@ -128,12 +138,6 @@ client.on(Events.InteractionCreate,async i=>{
     }
     if(!i.isButton() && !i.isModalSubmit())return;
     const [action,id]=i.customId.split(':'),event=data.events.find(e=>e.id===id);if(!event || event.cancelledAt)throw Error('Event unavailable or cancelled.');
-    if(action==='watch' && liveDraw && event.publishedAt){
-      const response=await i.launchActivity({withResponse:true});
-      const instance=response.resource?.activityInstance?.instanceId || response.interaction.activityInstanceId;
-      if(instance)liveDraw.attach(instance,event.id);
-      return;
-    }
     if(action==='register'){
       if(event.publishedAt)throw Error('Registration is closed.');
       const input=new TextInputBuilder().setCustomId('name').setLabel('Gaming name · Submit registers you to play').setStyle(TextInputStyle.Short).setRequired(true).setMaxLength(40).setValue((event.players.find(p=>p.userId===i.user.id)?.name || i.member.displayName).slice(0,40));

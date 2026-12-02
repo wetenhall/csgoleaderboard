@@ -2,7 +2,8 @@ const http=require('node:http');
 const fs=require('node:fs');
 const path=require('node:path');
 function createLiveDraw({siteOrigin,eventById,applicationId,readPort=4180,writePort=4181}){
-  const states=new Map(),instances=new Map();
+  let current={phase:'waiting',teams:[],spin:null};
+  const instances=new Set();
   const files=new Map([
     ['/',['viewer.html','text/html']],['/viewer.js',['viewer.js','text/javascript']],
     ['/sdk.js',['sdk.js','text/javascript']],['/draw-canvas.js',['../draw-canvas.js','text/javascript']]
@@ -16,10 +17,8 @@ function createLiveDraw({siteOrigin,eventById,applicationId,readPort=4180,writeP
     if(req.method!=='GET')return reply(res,405);
     if(url.pathname==='/config')return reply(res,200,JSON.stringify({clientId:applicationId()}));
     if(url.pathname==='/state'){
-      const event=eventById(instances.get(url.searchParams.get('instance')));
-      if(!event)return reply(res,404);
-      const state=states.get(event.id) || {phase:'waiting',teams:[],spin:null};
-      return reply(res,200,JSON.stringify({title:event.title,now:Date.now(),...state}));
+      if(!instances.has(url.searchParams.get('instance')))return reply(res,404);
+      return reply(res,200,JSON.stringify({title:'Live team creation',now:Date.now(),...current}));
     }
     const file=files.get(url.pathname);
     if(!file)return reply(res,404);
@@ -33,7 +32,7 @@ function createLiveDraw({siteOrigin,eventById,applicationId,readPort=4180,writeP
     res.setHeader('Access-Control-Allow-Methods','POST, OPTIONS');
     if(req.method==='OPTIONS')return reply(res,204);
     const id=/^\/draw\/([\w-]{1,80})$/.exec(req.url)?.[1];
-    if(req.method!=='POST' || !id || !eventById(id))return reply(res,404);
+    if(req.method!=='POST' || (!id || (id!=='current' && !eventById(id))))return reply(res,404);
     if(req.headers['content-type']!=='application/json')return reply(res,415);
     try{
       let size=0;const chunks=[];
@@ -45,11 +44,11 @@ function createLiveDraw({siteOrigin,eventById,applicationId,readPort=4180,writeP
       if(spin && (!['wheel','case'].includes(spin.mode)||!Array.isArray(spin.names)||spin.names.length>64||
         !spin.names.every(name)||!Number.isInteger(spin.index)||spin.index<0||spin.index>=spin.names.length||
         !Number.isFinite(spin.started)||![0,6800].includes(spin.duration)))return reply(res,400);
-      states.set(id,{phase,teams:teams.map(({name,players})=>({name,players})),spin:spin?{mode:spin.mode,names:spin.names,index:spin.index,started:spin.started,duration:spin.duration}:null});
+      current={phase,teams:teams.map(({name,players})=>({name,players})),spin:spin?{mode:spin.mode,names:spin.names,index:spin.index,started:spin.started,duration:spin.duration}:null};
       reply(res,204);
     }catch{reply(res,400);}
   });
   reader.listen(readPort,'127.0.0.1');writer.listen(writePort,'127.0.0.1');
-  return {attach(instance,id){instances.set(instance,id);},reader,writer};
+  return {attach(instance){instances.add(instance);},reader,writer};
 }
 module.exports={createLiveDraw};

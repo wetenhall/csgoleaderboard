@@ -35,12 +35,12 @@
       try{
         const start=performance.now();
         const response=await fetch('state?instance='+encodeURIComponent(sdk.instanceId),{cache:'no-store',signal:AbortSignal.timeout(5000)});
-        if(!response.ok)throw Error(response.status===404?'Open Watch team creation from the event message.':'Reconnecting…');
+        if(!response.ok)throw Error(response.status===404?'Join the watch party from the /cswatch message.':'Reconnecting…');
         const {now,...state}=await response.json(),key=JSON.stringify(state);
         if(key!==last){render(state,now+(performance.now()-start)/2);last=key;}
       }catch(error){last='';el('status').textContent=error.message;}
       setTimeout(poll,350);
     }
     await poll();
-  }catch{el('status').textContent='Could not connect. Reopen Watch team creation in Discord.';}
+  }catch{el('status').textContent='Could not connect. Rejoin the watch party in Discord.';}
 })();

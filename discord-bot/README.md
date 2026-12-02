@@ -82,7 +82,7 @@ Run /cscounter to open a duration form, or /cscounter duration:00:10:00 for a te
 
 ## Live team creation in Discord
 
-On the computer running the bot, set DISCORD_LIVE_DRAW=1 in the bot environment and restart it. The bot refreshes published event cards with a Watch team creation button. Keep the bot running for the draw. The organiser uses the published site in a browser on this same computer.
+On the computer running the bot, set DISCORD_LIVE_DRAW=1 in the bot environment and restart it. Organisers run /cswatch to launch the Activity and post a separate Join watch party button. Keep the bot running for the draw. The organiser uses the published site in a browser on this same computer.
 
 Expose only the spectator listener at http://127.0.0.1:4180 through an HTTPS tunnel. For a trial with cloudflared installed, run:
 
@@ -90,6 +90,6 @@ Expose only the spectator listener at http://127.0.0.1:4180 through an HTTPS tun
 
 In the existing bot application's Discord Developer Portal, enable Activities and set the root URL mapping (/) to the tunnel hostname. Enable the desired supported platforms. A quick tunnel gets a new hostname when restarted. For a standing setup, point a named tunnel at the same port. Keep port 4181 local. It accepts draw updates only from the configured SITE_URL origin. The spectator listener serves only viewer assets and read-only draw snapshots.
 
-Deploy the updated GitHub Pages site. On the bot PC, select the published Discord event and enable **Broadcast this draw to Discord** in the draw controls once. Allow local network access for the site if your browser asks. The preference is saved in that browser. Spectators open **Watch team creation** on the event card once. They see a waiting screen, the live draw and the final published rosters. Viewers joining during a spin catch up to its current position. A bot restart clears active sessions and live snapshots. Reopen the event button and resume the draw after restarting. For an unpublished Discord Activity, testers may need to be added in the Developer Portal and enable Developer Mode.
+Deploy the updated GitHub Pages site. On the bot PC, open team creation for a custom game or a Discord roster. Broadcasting defaults to enabled. Allow local network access if prompted. Spectators join once using the watch party message. They see a waiting screen, the live draw and the final published rosters. Viewers joining during a spin catch up to its current position. A bot restart clears active sessions and live snapshots. Rejoin the watch party and resume the draw after restarting. For an unpublished Discord Activity, testers may need to be added in the Developer Portal and enable Developer Mode.
 
 The browser SDK in sdk.js is bundled from @discord/embedded-app-sdk 2.5.0 as an IIFE named DiscordActivity using esbuild. Licences are in sdk-LICENSE.txt.
