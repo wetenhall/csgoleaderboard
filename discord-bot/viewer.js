@@ -32,6 +32,39 @@
       if(blocked)return;
       if(audio.paused)audio.play().catch(()=>{blocked=true;updateMusicButton();});
     }
+    const soundButton=el('draw-sound');
+    let context=null,effectsMuted=false,lastSpin=null,lastCaptain=null;
+    try{effectsMuted=localStorage.getItem('watch-effects-muted')==='yes';}catch{}
+    function soundLabel(){
+      soundButton.textContent=effectsMuted?'Unmute draw sounds':context?.state==='running'?'Mute draw sounds':'Enable draw sounds';
+    }
+    function unlockEffects(){
+      if(effectsMuted)return;
+      const Audio=window.AudioContext || window.webkitAudioContext;
+      if(!Audio)return;
+      context ||= new Audio();
+      context.onstatechange=soundLabel;
+      if(context.state!=='running')context.resume().then(soundLabel).catch(soundLabel);
+      soundLabel();
+    }
+    soundButton.onclick=()=>{
+      effectsMuted=!effectsMuted && context?.state==='running';
+      try{localStorage.setItem('watch-effects-muted',effectsMuted?'yes':'no');}catch{}
+      if(!effectsMuted)unlockEffects();
+      soundLabel();
+    };
+    document.addEventListener('click',event=>{if(event.target!==soundButton)unlockEffects();});
+    unlockEffects();
+    soundLabel();
+    function tone(hz,seconds){
+      if(effectsMuted || context?.state!=='running')return;
+      const oscillator=context.createOscillator(),gain=context.createGain(),now=context.currentTime;
+      oscillator.frequency.value=hz;
+      gain.gain.setValueAtTime(.045,now);
+      gain.gain.exponentialRampToValueAtTime(.001,now+seconds);
+      oscillator.connect(gain);gain.connect(context.destination);
+      oscillator.start(now);oscillator.stop(now+seconds);
+    }
     function mapSlice(ctx,name,mid,angle,count,active){
       const url=mapImageUrl(name);
       if(url && !images.has(url)){const img=new Image();images.set(url,img);img.onload=()=>redraw?.();img.src=url;}
@@ -179,17 +212,38 @@
         const lines=state.detail.notes.map(line=>node('div','',line));
         details.append(...lines);
       }
+      const opened=captain?.cases.map(item=>item.player || (item.opening?'opening':''));
+      if(opened && lastCaptain && opened.length===lastCaptain.length){
+        opened.forEach((value,i)=>{if(value && value!==lastCaptain[i])tone(value==='opening'?440:1046,value==='opening'?.15:.24);});
+      }
+      lastCaptain=opened;
       if(!spin){
+        if(map?.selected && lastSpin?.map && lastSpin.winner===map.selected && !lastSpin.done){
+          tone(1046,.24);lastSpin.done=true;
+        }
+        lastSpin=null;
         if(mode && state.preview){redraw=()=>renderDrawCanvas({mapWheel:!!map,mapPick:!!map,paintMapWheelSlice:mapSlice,wheel:el('wheel'),reel:el('case-reel'),mode,names:state.preview.names.map(name=>({name})),angle:0,highlight:-1});redraw();}
         return;
       }
       const received=performance.now(),names=spin.names.map(name=>({name})),target=3240-(spin.index+.5)*360/names.length;
+      if(lastSpin?.id!==spin.started){
+        lastSpin={id:spin.started,map:!!map,winner:spin.names[spin.index],highlight:-1,tick:0,
+          done:serverTime>spin.started+spin.duration+500};
+      }
       function paint(){
         const elapsed=serverTime-spin.started+performance.now()-received;
         const fraction=spin.duration?Math.max(0,Math.min(1,elapsed/spin.duration)):1;
         const angle=target*(1-(1-fraction)**4);
         const highlight=fraction===1?spin.index:Math.floor(((360-angle%360)%360)/360*names.length)%names.length;
         renderDrawCanvas({mapWheel:!!map,mapPick:!!map,paintMapWheelSlice:mapSlice,wheel:el('wheel'),reel:el('case-reel'),mode:spin.mode,names,angle,highlight});
+        if(fraction<1 && highlight!==lastSpin.highlight && (map || performance.now()-lastSpin.tick>65)){
+          tone(850,map ? .035 : .025);lastSpin.tick=performance.now();
+        }
+        lastSpin.highlight=highlight;
+        if(fraction===1 && !lastSpin.done){
+          const complete=map || (size===5 ? spin.names.length<=total/size : (total-spin.names.length+1)%size===0);
+          tone(complete?1046:784,.24);lastSpin.done=true;
+        }
         if(fraction<1)frame=requestAnimationFrame(paint);
         else {
           const winner=spin.names[spin.index],team=state.teams.find(t=>t.players.includes(winner));
