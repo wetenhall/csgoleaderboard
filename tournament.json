@@ -21,20 +21,20 @@
       "tag": "01",
       "players": [
         {
-          "id": "p6",
-          "name": "sAM"
-        },
-        {
-          "id": "p1",
-          "name": "finesse"
-        },
-        {
-          "id": "p5",
-          "name": "COACHIE GORI"
-        },
-        {
           "id": "p2",
           "name": "cantlon"
+        },
+        {
+          "id": "p3",
+          "name": "Dan"
+        },
+        {
+          "id": "p4",
+          "name": "Ramsten"
+        },
+        {
+          "id": "p10",
+          "name": "hans"
         },
         {
           "id": "p9",
@@ -48,20 +48,20 @@
       "tag": "02",
       "players": [
         {
-          "id": "p3",
-          "name": "Dan"
+          "id": "p6",
+          "name": "sAM"
+        },
+        {
+          "id": "p5",
+          "name": "COACHIE GORI"
+        },
+        {
+          "id": "p1",
+          "name": "finesse"
         },
         {
           "id": "p7",
           "name": "LilRibe"
-        },
-        {
-          "id": "p10",
-          "name": "hans"
-        },
-        {
-          "id": "p4",
-          "name": "Ramsten"
         },
         {
           "id": "p8",
@@ -85,7 +85,7 @@
       ],
       "result": null,
       "label": "Single Game · 5v5",
-      "map": "Nuke"
+      "map": "Cobblestone"
     }
   ],
   "history": [],
@@ -100,7 +100,7 @@
   "qualifiersPerGroup": 2,
   "teamSize": 5,
   "mode": "squads",
-  "serverAddress": "121.127.45.137:26410",
+  "serverAddress": "",
   "gameProvider": "manual",
   "leetifyProfiles": {
     "cantlon": "https://leetify.com/app/profile/76561198169191946",
@@ -133,18 +133,9 @@
     }
   },
   "mapPool": [
-    "Mirage",
-    "Dust2",
-    "Nuke",
-    "Ancient",
-    "Anubis",
-    "Vertigo",
-    "Cache",
-    "Office",
     "Cobblestone"
   ],
   "mapMethod": "wheel",
   "mapVeto": [],
-  "discordEventId": "185855e6-2a1a-42d9-8d5d-5b2c1375d4d8",
-  "serverPassword": "2z3Bh"
+  "discordEventId": "185855e6-2a1a-42d9-8d5d-5b2c1375d4d8"
 }
