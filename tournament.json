@@ -100,7 +100,7 @@
   "qualifiersPerGroup": 2,
   "teamSize": 5,
   "mode": "squads",
-  "serverAddress": "",
+  "serverAddress": "121.127.45.130:25827",
   "gameProvider": "manual",
   "leetifyProfiles": {
     "cantlon": "https://leetify.com/app/profile/76561198169191946",
@@ -141,5 +141,6 @@
   ],
   "mapMethod": "wheel",
   "mapVeto": [],
-  "discordEventId": "185855e6-2a1a-42d9-8d5d-5b2c1375d4d8"
+  "discordEventId": "185855e6-2a1a-42d9-8d5d-5b2c1375d4d8",
+  "serverPassword": "k0ssv"
 }
