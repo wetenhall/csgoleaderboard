@@ -326,7 +326,7 @@ if (typeof module !== 'undefined') module.exports = { bestOfThreeFinal, undoResu
 if (typeof document !== 'undefined') (() => {
   const $ = id => document.getElementById(id);
   const repository=repositorySettings(document.querySelector('meta[name=dashboard-repository]')?.content,document.querySelector('meta[name=dashboard-branch]')?.content,location.hostname,location.pathname);
-  const localPreview=['localhost','127.0.0.1','[::1]'].includes(location.hostname);
+  const localPreview=location.protocol==='file:' || ['localhost','127.0.0.1','[::1]'].includes(location.hostname);
   const previewKey='friends-cup.local-tournament';
   const isOrganiser=()=>localPreview || Boolean(token);
   const api=repository?.api;
@@ -888,9 +888,9 @@ if (typeof document !== 'undefined') (() => {
     selectionCount();announce('Select your players, then lock the pool.');
   };
   $('load-pool').onclick=loadPlayerPool;
-  const teamColours=['#ff9b01','#67afd3','#b6a0ee','#73d1a9','#f18e97','#e1cf80'];
+
+  const teamColours=drawCanvasColours;
   let soundEnabled=true,audioContext=null;
-  function initials(name) { return name.trim().split(/\s+/).map(part=>part[0]).join('').slice(0,2).toUpperCase(); }
   function playTone(frequency,duration=0.035,waveform='sine',volume=0.045) {
     if(!soundEnabled || !audioContext || audioContext.state!=='running')return;
     try { const oscillator=audioContext.createOscillator(),gain=audioContext.createGain();
@@ -987,56 +987,13 @@ if (typeof document !== 'undefined') (() => {
     ctx.restore();
   }
   function paintWheel(names,angle=0,highlight=-1,mapWheel=false) {
-    wheelFrame = [names,angle,highlight,mapWheel];
-    if($('draw-animation').value==='case'){paintCaseReel(names,angle,highlight);return;}
-    const wheel=$('wheel'),ctx=wheel.getContext('2d'),n=names.length;
-    const label=mapWheel?'Map selection wheel':'Player selection wheel';
-    if(wheel.getAttribute('aria-label')!==label)wheel.setAttribute('aria-label',label);
-    ctx.clearRect(0,0,640,640);
-    ctx.save();ctx.translate(320,320);ctx.rotate(angle*Math.PI/180);
-    if(!n){ctx.fillStyle='#23262e';ctx.beginPath();ctx.arc(0,0,302,0,2*Math.PI);ctx.fill();}
-    names.forEach((p,i)=>{
-      const start=-Math.PI/2+i*2*Math.PI/n,active=i===highlight;
-      ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,302,start,start+2*Math.PI/n);ctx.closePath();
-      if(mapWheel){
-        paintMapWheelSlice(ctx,p.name,start+Math.PI/n,angle,n,active);
-        ctx.strokeStyle=active?'#ffe4ad':'#101316';ctx.lineWidth=active?5:2;ctx.stroke();
-        return;
-      }
-      ctx.fillStyle=active?'#ffe4ad':teamColours[i%teamColours.length];ctx.globalAlpha=active?1:0.78;ctx.fill();ctx.globalAlpha=1;
-      ctx.strokeStyle=active?'#fff5df':'#101316';ctx.lineWidth=active?5:2;ctx.stroke();
-      ctx.save();ctx.rotate(start+Math.PI/n);ctx.fillStyle='#101820';ctx.font='bold '+(n>24?12:18)+'px Rajdhani, Arial';ctx.textAlign='right';
-      ctx.fillText(p.name.length>19?p.name.slice(0,18)+'…':p.name,278,6);
-      if(n<=18){ctx.beginPath();ctx.arc(112,0,19,0,2*Math.PI);ctx.fillStyle='#111c29';ctx.fill();ctx.fillStyle='#fff';ctx.font='bold 12px Rajdhani, Arial';ctx.textAlign='center';ctx.fillText(initials(p.name),112,4);}
-      ctx.restore();
-    });ctx.restore();
-    ctx.beginPath();ctx.arc(320,320,302,0,2*Math.PI);ctx.strokeStyle='#ff9b01';ctx.lineWidth=5;ctx.stroke();
-    ctx.beginPath();ctx.arc(320,320,64,0,2*Math.PI);ctx.fillStyle='#1e202f';ctx.fill();ctx.strokeStyle='#65717b';ctx.lineWidth=2;ctx.stroke();
-    ctx.fillStyle='#ff9b01';ctx.textAlign='center';ctx.font='bold 19px Rajdhani, Arial';ctx.fillText(mapWheel?'MAP DRAW':n?'DRAFT':'PLAYER',320,316);ctx.font='500 12px Rajdhani, Arial';ctx.fillText(mapWheel?n+(n===1?' MAP':' MAPS'):n?n+' LEFT':'DRAW',320,338);
-  }
-  function paintCaseReel(names,angle,highlight){
-    const ctx=$('case-reel').getContext('2d'),width=1100,height=360,pitch=210,n=names.length;
-    ctx.clearRect(0,0,width,height);ctx.fillStyle='#0d1116';ctx.fillRect(0,0,width,height);
-    if(!n){ctx.fillStyle='#a9b4c1';ctx.textAlign='center';ctx.font='700 28px Rajdhani, sans-serif';ctx.fillText('LOAD PLAYERS TO OPEN THE DRAW',width/2,190);}
-    else {
-      const offset=angle===0 ? -.5 : angle/360*n;
-      for(let j=Math.floor(offset)-4;j<=Math.floor(offset)+4;j++){
-        const index=((n-1-j)%n+n)%n,centre=width/2+(j+.5-offset)*pitch,x=centre-98,active=Math.abs(centre-width/2)<pitch/2 && index===highlight,colour=teamColours[index%teamColours.length];
-        const gradient=ctx.createLinearGradient(0,44,0,314);gradient.addColorStop(0,active?'#514027':'#293444');gradient.addColorStop(1,'#171d27');ctx.fillStyle=gradient;ctx.fillRect(x,44,196,270);ctx.fillStyle=colour;ctx.fillRect(x,306,196,8);
-        ctx.strokeStyle=active?'#ffbc40':'#4c5868';ctx.lineWidth=active?4:1;ctx.strokeRect(x,44,196,270);
-        ctx.fillStyle=colour;ctx.globalAlpha=.14;ctx.beginPath();ctx.moveTo(centre,94);ctx.lineTo(centre+49,120);ctx.lineTo(centre+42,179);ctx.lineTo(centre,207);ctx.lineTo(centre-42,179);ctx.lineTo(centre-49,120);ctx.closePath();ctx.fill();ctx.globalAlpha=1;
-        ctx.textAlign='center';ctx.fillStyle=active?'#ffd18a':'#eaf0f6';ctx.font='700 45px Rajdhani, sans-serif';ctx.fillText(initials(names[index].name),centre,166);
-        ctx.font='600 13px Rajdhani, sans-serif';ctx.fillStyle='#aab8c7';ctx.fillText(draw?.format==='single' && !remaining.length?'MAP PICK':'PLAYER PICK',centre,227);
-        let size=27;ctx.font='700 '+size+'px Rajdhani, sans-serif';while(ctx.measureText(names[index].name).width>174 && size>12){size--;ctx.font='700 '+size+'px Rajdhani, sans-serif';}ctx.fillStyle='#f5f6f8';ctx.fillText(names[index].name,centre,265,174);
-      }
-      const shade=ctx.createLinearGradient(0,0,width,0);shade.addColorStop(0,'#0d1116');shade.addColorStop(.12,'#0d111600');shade.addColorStop(.88,'#0d111600');shade.addColorStop(1,'#0d1116');ctx.fillStyle=shade;ctx.fillRect(0,0,width,height);
-    }
-    ctx.fillStyle='#ff9b01';ctx.beginPath();ctx.moveTo(536,12);ctx.lineTo(564,12);ctx.lineTo(550,40);ctx.closePath();ctx.fill();ctx.fillRect(549,40,2,282);ctx.beginPath();ctx.moveTo(536,346);ctx.lineTo(564,346);ctx.lineTo(550,320);ctx.closePath();ctx.fill();
+    wheelFrame=[names,angle,highlight,mapWheel];
+    renderDrawCanvas({wheel:$('wheel'),reel:$('case-reel'),mode:$('draw-animation').value,names,angle,highlight,mapWheel,paintMapWheelSlice,mapPick:draw?.format==='single' && !remaining.length});
   }
   $('draw-animation').onchange=()=>{
     const reel=$('draw-animation').value==='case';if(['wheel','case'].includes($('team-creation').value))$('team-creation').value=reel?'case':'wheel';$('case-reel-wrap').hidden=!reel;document.querySelector('.wheel-wrap').hidden=reel;$('draw-stage').classList.toggle('case-style',reel);paintWheel(...wheelFrame);controls();
   };
-  function resetReveal(){ $('reveal-avatar').textContent='?';$('reveal-label').textContent='NEXT RECRUIT';$('reveal-name').textContent='Who’s joining your team?';$('player-reveal').classList.remove('revealed');setMapBackdrop($('player-reveal'));$('draw-progress').value=0;$('draw-progress-label').textContent='Load players to start'; }
+  function resetReveal(){ liveReveal=null;queueMicrotask(()=>sendLiveDraw()); $('reveal-avatar').textContent='?';$('reveal-label').textContent='NEXT RECRUIT';$('reveal-name').textContent='Who’s joining your team?';$('player-reveal').classList.remove('revealed');setMapBackdrop($('player-reveal'));$('draw-progress').value=0;$('draw-progress-label').textContent='Load players to start'; }
   function addDraftFaction(label,index){
     if($('tournament-format').value!=='single')return;
     label.classList.add('draft-faction-heading');
@@ -1044,6 +1001,7 @@ if (typeof document !== 'undefined') (() => {
     label.replaceChildren(caption,factionLogo(index));
   }
   function showDrawTeams(latestId=null) {
+    queueMicrotask(()=>sendLiveDraw());
     $('draw-teams').replaceChildren();const size=Number($('team-size').value),total=selected.length+remaining.length;
     const review=$('draft-swap-help');
     review.hidden=draw?.format!=='single' || remaining.length>0;
@@ -1226,6 +1184,20 @@ if (typeof document !== 'undefined') (() => {
       };root.append(button);
     });
   }
+  let liveReveal=null;
+  let liveEventId=null;
+  function sendLiveDraw(finalTeams){
+    if(!liveEventId || !$('discord-live-enabled').checked)return;
+    const teams=finalTeams?finalTeams.map(t=>({name:t.name,players:t.players.map(p=>p.name)})):
+      [...$('draw-teams').children].map((card,i)=>({name:card.querySelector('input')?.value || card.querySelector('h3')?.textContent || 'Team '+(i+1),players:[...card.querySelectorAll('.draft-slot.filled')].map(slot=>slot.lastElementChild.textContent)}));
+    window.teamRevealPublisher.send(liveEventId,{phase:finalTeams?'published':locked || !$('setup-stage-4').hidden?'drawing':'waiting',teams:locked||finalTeams?teams:[],spin:locked&&!finalTeams?liveReveal:null},$('discord-live-status'));
+  }
+  $('discord-live-enabled').checked=localStorage.getItem('discord-live-enabled')==='yes';
+  $('discord-live-enabled').onchange=()=>{
+    localStorage.setItem('discord-live-enabled',$('discord-live-enabled').checked?'yes':'no');
+    if(loadedDiscordEvent)liveEventId=loadedDiscordEvent.id;
+    if($('discord-live-enabled').checked)sendLiveDraw();else $('discord-live-status').textContent='';
+  };
   function lock(value){lastPick=null;locked=value;if(!value){rosterPlan=null;$('roster-reveal').replaceChildren();}['team-creation','team-size','pool-input','load-pool','start-draw'].forEach(id=>{$(id).disabled=value;});$('pool-list').querySelectorAll('input').forEach(i=>{i.disabled=value;});}
   $('start-draw').onclick=async()=>{
     if(busy)return;
@@ -1237,7 +1209,7 @@ if (typeof document !== 'undefined') (() => {
     if(ids.length<size*2 || ids.length%size)return;
     if(planned && ($('tournament-format').value!=='single' || size<2 || ids.length!==size*2))return;
     if(size===1 && $('tournament-format').value==='groups' && Number($('group-count').value)>0){try{soloDrawGroups(ids.length,Number($('group-count').value));}catch(error){announce(error.message);return;}}
-    captainDraft=null;$('captain-choices').replaceChildren();$('captain-case-grid').replaceChildren();manualAssignments=[];manualNames=[];rematchSource=null;drawnMap=null;remaining=pool.filter(p=>ids.includes(p.id));selected=[];draw=null;lock(true);resetReveal();
+    captainDraft=null;$('captain-choices').replaceChildren();$('captain-case-grid').replaceChildren();manualAssignments=[];manualNames=[];rematchSource=null;drawnMap=null;remaining=pool.filter(p=>ids.includes(p.id));selected=[];draw=null;liveEventId=loadedDiscordEvent?.id || null;liveReveal=null;lock(true);resetReveal();sendLiveDraw();
     if(planned){
       stopAutoSpin();
       rosterPlan={ratings:null,pairs:[]};
@@ -1297,6 +1269,8 @@ if (typeof document !== 'undefined') (() => {
     const index=randomIndex(remaining.length),picked=remaining[index],names=[...remaining];
     const duration=skippingAnimation || matchMedia('(prefers-reduced-motion: reduce)').matches?0:6800;
     const target=2880+360-(index+.5)*360/names.length;
+    liveReveal={mode:$('draw-animation').value,names:names.map(p=>p.name),index,started:Date.now(),duration};
+    sendLiveDraw();
     let previous=-1,lastTick=0;
     try {
       if(duration)await new Promise(resolve=>{
@@ -1362,7 +1336,7 @@ if (typeof document !== 'undefined') (() => {
   }
   $('group-count').onchange = $('qualifiers-per-group').onchange = ()=>{selectionCount();configureDraw();controls();};
   $('reset-draw').onclick=()=>{if(spinning || busy)return;if(selected.length && !confirm('Discard this unpublished draw?'))return;stopAutoSpin();captainDraft=null;$('captain-choices').replaceChildren();$('captain-case-grid').replaceChildren();manualAssignments=[];manualNames=[];$('manual-team-list').replaceChildren();rematchSource=null;drawnMap=null;selected=[];remaining=[];draw=null;gameNightUI?.renderDraft();lock(false);$('spin').disabled=true;$('draw-teams').replaceChildren();$('draw-fixtures').replaceChildren();$('wheel').style.transition='none';$('wheel').style.transform='none';paintWheel([]);selectionCount();controls();announce('Select your players to start a new draw.');};
-  $('publish-draw').onclick=async()=>{if($('publish-draw').disabled){announce($('publish-status').textContent);return;}try{const next=structuredClone(draw);next.gameProvider=$('game-provider').value;if(!rematchSource){next.serverAddress='';delete next.serverPassword;}if(loadedDiscordEvent){next.discordEventId=loadedDiscordEvent.id;next.name=loadedDiscordEvent.title;next.headers={...next.headers,banner:loadedDiscordEvent.title};}else if(rematchSource && current.discordEventId){next.discordEventId=current.discordEventId;}if(current.savedPlayers!==undefined)next.savedPlayers=structuredClone(current.savedPlayers);if(rematchSource && rematchSource!==JSON.stringify(current))throw Error('The saved match changed. Reload it and start the rematch again.');if(current.history)next.history=structuredClone(current.history);else delete next.history;if(rematchSource && completedCup(current,resolveTournament))next.history=archiveCup(current,resolveTournament,emptyTournament,((current.headers?.banner || current.name)+' · '+(current.matches[0].map || '5v5')).slice(0,120)).history;await publish(next,'Publish new player draw and tournament groups');stopAutoSpin();captainDraft=null;draw=null;selected=[];lock(false);$('captain-choices').replaceChildren();$('captain-case-grid').replaceChildren();manualAssignments=[];manualNames=[];rematchSource=null;gameNightUI?.renderDraft();$('draw-teams').querySelectorAll('input').forEach(input=>{input.disabled=true;});controls();setExpandedDraw(false);selectTab($('tab-leaderboard'));setupUI?.reset();setExpandedPublished(true);say('Teams published. Your '+(current.format==='single'?'match is ready on the Match tab.':'tournament is ready on the Leader board.'));}catch(error){announce(error.message,true);}};
+  $('publish-draw').onclick=async()=>{if($('publish-draw').disabled){announce($('publish-status').textContent);return;}try{const next=structuredClone(draw);next.gameProvider=$('game-provider').value;if(!rematchSource){next.serverAddress='';delete next.serverPassword;}if(loadedDiscordEvent){next.discordEventId=loadedDiscordEvent.id;next.name=loadedDiscordEvent.title;next.headers={...next.headers,banner:loadedDiscordEvent.title};}else if(rematchSource && current.discordEventId){next.discordEventId=current.discordEventId;}if(current.savedPlayers!==undefined)next.savedPlayers=structuredClone(current.savedPlayers);if(rematchSource && rematchSource!==JSON.stringify(current))throw Error('The saved match changed. Reload it and start the rematch again.');if(current.history)next.history=structuredClone(current.history);else delete next.history;if(rematchSource && completedCup(current,resolveTournament))next.history=archiveCup(current,resolveTournament,emptyTournament,((current.headers?.banner || current.name)+' · '+(current.matches[0].map || '5v5')).slice(0,120)).history;await publish(next,'Publish new player draw and tournament groups');sendLiveDraw(next.teams);liveEventId=null;stopAutoSpin();captainDraft=null;draw=null;selected=[];lock(false);$('captain-choices').replaceChildren();$('captain-case-grid').replaceChildren();manualAssignments=[];manualNames=[];rematchSource=null;gameNightUI?.renderDraft();$('draw-teams').querySelectorAll('input').forEach(input=>{input.disabled=true;});controls();setExpandedDraw(false);selectTab($('tab-leaderboard'));setupUI?.reset();setExpandedPublished(true);say('Teams published. Your '+(current.format==='single'?'match is ready on the Match tab.':'tournament is ready on the Leader board.'));}catch(error){announce(error.message,true);}};
   $('reset-edit-draw').onclick=()=>{
     if(busy || spinning || skippingAnimation)return;
     $('reset-draw').onclick();
@@ -1624,7 +1598,14 @@ if (typeof document !== 'undefined') (() => {
     $('map-options').querySelectorAll('input').forEach(input=>{input.checked=source.mapPool.includes(input.value);});updateMapCount();
     selected=Array.from({length:source.teamSize},(_,i)=>source.teams.map(team=>structuredClone(team.players[i]))).flat();remaining=[];draw=source;delete draw.activeMatchId;delete draw.mapVeto;delete draw.mapMethod;draw.matches.forEach(match=>{match.result=null;});drawOrder=source.teams.map(t=>t.id);drawnMap=null;lock(true);$('pool-count').textContent=(source.teamSize*2)+' players retained · Two teams of '+source.teamSize+' · Rematch';configureDraw();controls();setupUI?.showDraw();selectTab($('tab-team-setup'),true);$('draw-stage').scrollIntoView({block:'start'});announce('Same teams are ready. Spin for a new map or use map vetoes. A completed previous match is archived when you publish.');
   }});
-  setupUI=createSetupStages({onRender:positionSetupMusic,validateGame:()=> $('game-source').value==='discord' && !discordEventUI?.getSelectedEvent()?'Select a published Discord event to continue.':'',preparePlayers:()=>{
+  setupUI=createSetupStages({onRender:()=>{
+    positionSetupMusic();
+    if(!$('setup-stage-4').hidden && loadedDiscordEvent && !locked){
+      liveEventId=loadedDiscordEvent.id;liveReveal=null;sendLiveDraw();
+    }else if(liveEventId && !locked && $('setup-stage-4').hidden){
+      sendLiveDraw();liveEventId=null;
+    }
+  },validateGame:()=> $('game-source').value==='discord' && !discordEventUI?.getSelectedEvent()?'Select a published Discord event to continue.':'',preparePlayers:()=>{
     loadedDiscordEvent=discordEventUI?.getSelectedEvent() || null;
     if(!loadedDiscordEvent || locked || busy){controls();return;}
     const names=loadedDiscordEvent.players;

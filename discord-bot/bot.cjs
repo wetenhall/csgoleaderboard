@@ -17,6 +17,11 @@ function save(){fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSy
 function admin(i){return i.memberPermissions?.has(PermissionFlagsBits.Administrator) || (process.env.DISCORD_ADMIN_ROLE_ID && i.member.roles.cache.has(process.env.DISCORD_ADMIN_ROLE_ID));}
 const client=new Client({intents:[GatewayIntentBits.Guilds,GatewayIntentBits.GuildVoiceStates]});
 const counter=createCounter({client,data,save,admin});
+const liveDraw=process.env.DISCORD_LIVE_DRAW==='1'?require('./live-draw.cjs').createLiveDraw({
+  siteOrigin:new URL(process.env.SITE_URL).origin,
+  eventById:id=>data.events.find(e=>e.id===id && e.publishedAt && !e.cancelledAt && !e.discordDeletedAt),
+  applicationId:()=>client.application?.id
+}):null;
 function card(event){
   if(event.cancelledAt)return {embeds:[new EmbedBuilder().setTitle(event.title).setColor(0xed4245).setDescription('Event cancelled by an organiser. Registration and voting are closed.')],components:[],allowedMentions:{parse:[]}};
   const rows=[new ActionRowBuilder().addComponents(
@@ -25,6 +30,7 @@ function card(event){
     new ButtonBuilder().setCustomId('publish:'+event.id).setLabel('Publish game').setStyle(ButtonStyle.Success).setDisabled(!!event.publishedAt || event.players.length!==event.capacity))];
   if(event.publishedAt)rows.push(new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId('ops:wait:'+event.id).setLabel('Join waiting list').setStyle(ButtonStyle.Secondary),new ButtonBuilder().setCustomId('ops:leavewait:'+event.id).setLabel('Leave waiting list').setStyle(ButtonStyle.Secondary)));
   if(event.publishedAt && event.waitingList?.length)rows.push(new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId('ops:publishwait:'+event.id).setLabel('Publish waiting player').setStyle(ButtonStyle.Success)));
+  if(liveDraw && event.publishedAt)rows[0].addComponents(new ButtonBuilder().setCustomId('watch:'+event.id).setLabel('Watch team creation').setStyle(ButtonStyle.Primary));
   if(event.publishedAt)rows.push(new ActionRowBuilder().addComponents(new ButtonBuilder().setLabel('View tournament').setStyle(ButtonStyle.Link).setURL(process.env.SITE_URL)));
   return {embeds:[new EmbedBuilder().setTitle(event.title).setColor(0xffaa1d).setDescription(event.players.length?event.players.map((p,i)=>(i+1)+'. '+escapeMarkdown(p.name)).join('\n'):'No players registered yet.').setFooter({text:event.players.length+'/'+event.capacity+' players · '+(event.waitingList?.length||0)+' waiting · '+(event.publishedAt?'Published · roster locked':'Submit your gaming name to register. Names become public when published.')})],components:rows,allowedMentions:{parse:[]}};
 }
@@ -122,6 +128,12 @@ client.on(Events.InteractionCreate,async i=>{
     }
     if(!i.isButton() && !i.isModalSubmit())return;
     const [action,id]=i.customId.split(':'),event=data.events.find(e=>e.id===id);if(!event || event.cancelledAt)throw Error('Event unavailable or cancelled.');
+    if(action==='watch' && liveDraw && event.publishedAt){
+      const response=await i.launchActivity({withResponse:true});
+      const instance=response.resource?.activityInstance?.instanceId || response.interaction.activityInstanceId;
+      if(instance)liveDraw.attach(instance,event.id);
+      return;
+    }
     if(action==='register'){
       if(event.publishedAt)throw Error('Registration is closed.');
       const input=new TextInputBuilder().setCustomId('name').setLabel('Gaming name · Submit registers you to play').setStyle(TextInputStyle.Short).setRequired(true).setMaxLength(40).setValue((event.players.find(p=>p.userId===i.user.id)?.name || i.member.displayName).slice(0,40));
