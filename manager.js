@@ -1180,13 +1180,36 @@ if (typeof document !== 'undefined') (() => {
   function sendLiveDraw(finalTeams){
     if(!watchingDraw || !$('discord-live-enabled').checked)return;
     if(!finalTeams && ($('waiting-screen').open || !locked || $('tab-team-setup').getAttribute('aria-selected')!=='true' || $('setup-stage-4').hidden)){syncWatchScreen();return;}
-    const teams=finalTeams?finalTeams.map(t=>({name:t.name,players:t.players.map(p=>p.name)})):
+    let teams=finalTeams?finalTeams.map(t=>({name:t.name,players:t.players.map(p=>p.name)})):
       [...$('draw-teams').children].map((card,i)=>({name:card.querySelector('input')?.value || card.querySelector('h3')?.textContent || 'Team '+(i+1),players:[...card.querySelectorAll('.draft-slot.filled')].map(slot=>slot.lastElementChild.textContent)}));
     const mapStage=!finalTeams && locked && draw?.format==='single' && !remaining.length;
     const mapNames=mapStage?(gameNightUI?.mapCandidates() || []):[];
     const map=mapStage?{method:draw.mapMethod || '',selected:drawnMap || '',bans:(draw.mapVeto || []).map(b=>typeof b==='string'?b:b.map).filter(Boolean)}:null;
-    const spin=mapStage?(liveReveal?.map && (spinning || drawnMap===liveReveal.names[liveReveal.index])?liveReveal:null):liveReveal;
-    window.teamRevealPublisher.send('current',{music:watchMusic(),map,phase:finalTeams?'published':locked || !$('setup-stage-4').hidden?'drawing':'waiting',teams:locked||finalTeams?teams:[],preview:locked && !finalTeams?{mode:$('draw-animation').value,names:mapStage?mapNames:remaining.map(p=>p.name)}:null,spin:locked&&!finalTeams?spin:null},$('discord-live-status'));
+    const method=$('team-creation').value,methodLabel=$('team-creation').selectedOptions[0].textContent;
+    const size=Number($('team-size').value),total=remaining.length+selected.length;
+    const notes=[];
+    const textList=(root,selector)=>Array.from(root.querySelectorAll(selector),node=>node.textContent.trim()).filter(Boolean);
+    const planned=method==='rivalry' || method==='balanced';
+    if(!draw && !finalTeams && planned){
+      const panel=$('roster-reveal');
+      teams=Array.from(panel.querySelectorAll('.roster-reveal-team'),card=>({name:card.querySelector('h4').textContent,players:textList(card,'li')}));
+      notes.push(...textList(panel,'.rivalry-pairs strong, [role="status"]'));
+      for(const field of panel.querySelectorAll('.roster-rating'))notes.push(field.querySelector('legend').textContent+' · '+field.querySelector('.roster-rating-value').textContent);
+    }else if(!draw && !finalTeams && method==='manual'){
+      teams=manualNames.map((name,i)=>({name,players:manualAssignments.slice(i*size,(i+1)*size).map(id=>selected.find(p=>p.id===id)?.name).filter(Boolean)}));
+    }else if(!mapStage && method==='captains'){
+      notes.push($('captain-case-status').textContent,...textList($('captain-case-grid'),'button.captain-case'));
+    }
+    if(mapStage){
+      const panel=document.querySelector('.map-draw-options');
+      if(panel && !panel.hidden)notes.push(...textList(panel,'h3,[role="status"],.map-vote-voters strong,.map-picker-card'));
+    }
+    const detail={method,label:methodLabel,total,size,notes:notes.filter(Boolean).slice(0,128).map(line=>line.slice(0,256))};
+    const animateTeam=['wheel','case'].includes(method);
+    const animateMap=mapStage && ['wheel','case','player-vote'].includes(map.method) && mapNames.length>0;
+    const animation=mapStage?(map.method==='wheel'?'wheel':'case'):$('draw-animation').value;
+    const spin=mapStage?(animateMap && liveReveal?.map && liveReveal.mode===animation && (spinning || drawnMap===liveReveal.names[liveReveal.index])?liveReveal:null):(animateTeam?liveReveal:null);
+    window.teamRevealPublisher.send('current',{detail,music:watchMusic(),map,phase:finalTeams?'published':locked || !$('setup-stage-4').hidden?'drawing':'waiting',teams:locked||finalTeams?teams:[],preview:locked && !finalTeams && (mapStage?animateMap:animateTeam)?{mode:animation,names:mapStage?mapNames:remaining.map(p=>p.name)}:null,spin:locked&&!finalTeams?spin:null},$('discord-live-status'));
   }
   $('discord-live-enabled').checked=localStorage.getItem('discord-live-enabled')!=='no';
   $('discord-live-enabled').onchange=()=>{
@@ -1627,6 +1650,15 @@ if (typeof document !== 'undefined') (() => {
   }
   setInterval(checkViewerUpdates,30000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)void checkViewerUpdates();});
+  let watchUpdateTimer;
+  function queueMethodUpdate(){
+    clearTimeout(watchUpdateTimer);
+    watchUpdateTimer=setTimeout(()=>{if(locked)syncWatchScreen();},40);
+  }
+  for(const panel of document.querySelectorAll('#roster-reveal,#manual-teams,#captain-case-grid,#captain-choices,.map-draw-options,.map-method-control')){
+    new MutationObserver(queueMethodUpdate).observe(panel,{subtree:true,childList:true,characterData:true});
+    panel.addEventListener('change',queueMethodUpdate);panel.addEventListener('input',queueMethodUpdate);
+  }
   new MutationObserver(syncWatchScreen).observe($('waiting-screen'),{attributes:true,attributeFilter:['open']});
   window.addEventListener('focus',syncWatchScreen);
   setInterval(()=>{if(!document.hidden)syncWatchScreen();},10000);

@@ -72,7 +72,7 @@ function createLiveDraw({siteOrigin,eventById,applicationId,readPort=4180,writeP
     try{
       let size=0;const chunks=[];
       for await(const chunk of req){size+=chunk.length;if(size>65536)return reply(res,413);chunks.push(chunk);}
-      const {phase,teams,spin,preview,title,match,map,music}=JSON.parse(Buffer.concat(chunks));
+      const {phase,teams,spin,preview,title,match,map,music,detail}=JSON.parse(Buffer.concat(chunks));
       const name=s=>typeof s==='string' && s.length<=128;
       if(!['waiting','drawing','published'].includes(phase)||!Array.isArray(teams)||teams.length>64||
         !teams.every(t=>name(t.name)&&Array.isArray(t.players)&&t.players.length<=64&&t.players.every(name)))return reply(res,400);
@@ -83,7 +83,8 @@ function createLiveDraw({siteOrigin,eventById,applicationId,readPort=4180,writeP
       const validMatch=phase==='published' && match && teams.length===2 && name(match.map) && ['Upcoming','Final','Playing now'].includes(match.status) && Array.isArray(match.order) && ['0,1','1,0'].includes(match.order.join(',')) && Number.isInteger(match.size) && (!match.scores || (Array.isArray(match.scores)&&match.scores.length===2&&match.scores.every(Number.isInteger)));
       const selection=phase==='drawing' && map && name(map.method) && name(map.selected)?{method:map.method,selected:map.selected,bans:Array.isArray(map.bans)?map.bans.filter(name).slice(0,64):[]}:null;
       const track=music && Number.isFinite(music.position) && music.position>=0 && Number.isFinite(music.at) && Number.isFinite(music.volume)?{playing:music.playing===true,position:music.position,at:music.at,volume:Math.max(0,Math.min(1,music.volume))}:null;
-      current={phase,map:selection,music:track,title:name(title)&&title?title:'Live team creation',match:validMatch?{map:match.map,status:match.status,order:match.order,size:match.size,scores:match.scores,winner:match.winner}:null,preview:pool,teams:teams.map(({name,players})=>({name,players})),spin:spin?{mode:spin.mode,names:spin.names,index:spin.index,started:spin.started,duration:spin.duration}:null};
+      const draft=detail && ['wheel','case','captains','manual','rivalry','balanced','random'].includes(detail.method) && name(detail.label) && Number.isInteger(detail.size) && detail.size>0 && detail.size<=64 && Number.isInteger(detail.total) && detail.total>=0 && detail.total<=64 && Array.isArray(detail.notes)?{method:detail.method,label:detail.label,size:detail.size,total:detail.total,notes:detail.notes.filter(v=>typeof v==='string' && v.length<=256).slice(0,128)}:null;
+      current={phase,detail:draft,map:selection,music:track,title:name(title)&&title?title:'Live team creation',match:validMatch?{map:match.map,status:match.status,order:match.order,size:match.size,scores:match.scores,winner:match.winner}:null,preview:pool,teams:teams.map(({name,players})=>({name,players})),spin:spin?{mode:spin.mode,names:spin.names,index:spin.index,started:spin.started,duration:spin.duration}:null};
       reply(res,204);
     }catch{reply(res,400);}
   });

@@ -43,10 +43,10 @@
       }
       const map=state.map,spin=state.spin,mode=spin?.mode || (map && (!state.preview?.names.length || map.selected)?null:state.preview?.mode);
       el('draw-stage').classList.toggle('map-selection-stage',!!map);
-      document.querySelector('.draw-stage-toolbar>span').textContent=map?'MAP SELECTION':'LIVE TEAM DRAW';
+      document.querySelector('.draw-stage-toolbar>span').textContent=map?'MAP SELECTION':state.detail?.label || 'LIVE TEAM DRAW';
       const picked=state.teams.reduce((count,team)=>count+team.players.length,0);
-      const total=picked+(map?0:(state.preview?.names.length || 0));
-      const size=state.teams.length?Math.ceil(total/state.teams.length):0;
+      const total=state.detail?.total ?? (picked+(map?0:(state.preview?.names.length || 0)));
+      const size=state.detail?.size ?? (state.teams.length?Math.ceil(total/state.teams.length):0);
       function node(tag,cls,text){
         const result=document.createElement(tag);result.className=cls;result.textContent=text;return result;
       }
@@ -82,7 +82,19 @@
         const method={veto:'Teams are banning maps',duel:'Discord map duel','player-vote':'Discord player vote'}[map.method];
         el('reveal-name').textContent=map.selected || (spin?'Selecting a map…':method || (mode?'Ready to select a map':'Waiting for map selection method'));
         el('draw-announcement').textContent=map.bans.length?'Banned: '+map.bans.join(', '):'';
-      }else el('draw-announcement').textContent='';
+       }else{
+        el('draw-announcement').textContent='';
+        if(!mode && state.detail){
+          el('reveal-label').textContent=state.detail.label;
+          el('reveal-name').textContent=({rivalry:'Rivalry Draw',balanced:'Balanced Reveal',manual:'Manual team assignments',captains:'Captain case draft',random:'Assigning teams'})[state.detail.method] || state.detail.label;
+          el('reveal-avatar').textContent='';
+        }
+      }
+      const details=el('watch-method-details');details.replaceChildren();details.hidden=!state.detail?.notes.length;
+      if(state.detail?.notes.length){
+        const lines=state.detail.notes.map(line=>node('div','',line));
+        details.append(...lines);
+      }
       if(!spin){
         if(mode && state.preview){redraw=()=>renderDrawCanvas({mapWheel:!!map,mapPick:!!map,paintMapWheelSlice:mapSlice,wheel:el('wheel'),reel:el('case-reel'),mode,names:state.preview.names.map(name=>({name})),angle:0,highlight:-1});redraw();}
         return;
