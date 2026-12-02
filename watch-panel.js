@@ -41,6 +41,7 @@ const WatchPanel=(()=>{
       el.alt='';
     }else{
       if(Array.isArray(r.children))el.append(...r.children.map(display));
+      if(el.classList.contains('match-glitch-label'))el.dataset.glitch=el.textContent;
       if(typeof r.map==='string' && r.map)setMapBackdrop(el,r.map);
       if(/^#[0-9a-f]{6}$/i.test(r.colour))el.style.setProperty('--team-colour',r.colour);
     }
