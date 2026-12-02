@@ -21,24 +21,24 @@
       "tag": "01",
       "players": [
         {
-          "id": "p5",
-          "name": "COACHIE GORI"
-        },
-        {
-          "id": "p8",
-          "name": "BRAN"
-        },
-        {
-          "id": "p3",
-          "name": "Dan"
+          "id": "p7",
+          "name": "LilRibe"
         },
         {
           "id": "p9",
           "name": "Moothammed"
         },
         {
-          "id": "p2",
-          "name": "cantlon"
+          "id": "p8",
+          "name": "BRAN"
+        },
+        {
+          "id": "p6",
+          "name": "sAM"
+        },
+        {
+          "id": "p4",
+          "name": "Ramsten"
         }
       ]
     },
@@ -48,24 +48,24 @@
       "tag": "02",
       "players": [
         {
-          "id": "p7",
-          "name": "LilRibe"
+          "id": "p5",
+          "name": "COACHIE GORI"
         },
         {
           "id": "p10",
           "name": "hans"
         },
         {
-          "id": "p6",
-          "name": "sAM"
-        },
-        {
-          "id": "p4",
-          "name": "Ramsten"
+          "id": "p2",
+          "name": "cantlon"
         },
         {
           "id": "p1",
           "name": "finesse"
+        },
+        {
+          "id": "p3",
+          "name": "Dan"
         }
       ]
     }
@@ -85,7 +85,7 @@
       ],
       "result": null,
       "label": "Single Game · 5v5",
-      "map": "Dust2"
+      "map": "Ancient"
     }
   ],
   "history": [],
@@ -100,7 +100,7 @@
   "qualifiersPerGroup": 2,
   "teamSize": 5,
   "mode": "squads",
-  "serverAddress": "121.127.45.131:25476",
+  "serverAddress": "",
   "gameProvider": "manual",
   "leetifyProfiles": {
     "cantlon": "https://leetify.com/app/profile/76561198169191946",
@@ -134,14 +134,12 @@
   },
   "mapPool": [
     "Mirage",
-    "Dust2",
+    "Inferno",
     "Nuke",
     "Ancient",
-    "Anubis",
-    "Vertigo"
+    "Anubis"
   ],
-  "mapMethod": "case",
+  "mapMethod": "wheel",
   "mapVeto": [],
-  "discordEventId": "185855e6-2a1a-42d9-8d5d-5b2c1375d4d8",
-  "serverPassword": "zn6o7w"
+  "discordEventId": "185855e6-2a1a-42d9-8d5d-5b2c1375d4d8"
 }
