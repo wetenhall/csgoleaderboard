@@ -7,14 +7,30 @@
     await sdk.ready();
     let last='',frame=0,redraw=null,blocked=false;
     const images=new Map(),audio=el('watch-music'),enable=el('enable-music');
-    enable.onclick=async()=>{try{await audio.play();blocked=false;enable.hidden=true;}catch{enable.hidden=false;}};
+    let muted=false,hostPlaying=false;
+    try{muted=localStorage.getItem('watch-music-muted')==='yes';}catch{}
+    function updateMusicButton(){
+      audio.muted=muted;
+      enable.hidden=false;
+      enable.textContent=muted?'Unmute music':blocked && hostPlaying?'Enable music':'Mute music';
+      enable.setAttribute('aria-pressed',String(muted));
+    }
+    updateMusicButton();
+    enable.onclick=async()=>{
+      if(muted || !blocked || !hostPlaying)muted=!muted;
+      try{localStorage.setItem('watch-music-muted',muted?'yes':'no');}catch{}
+      updateMusicButton();
+      if(muted)audio.pause();
+      else if(hostPlaying){try{await audio.play();blocked=false;}catch{blocked=true;}updateMusicButton();}
+    };
     function syncMusic(music,now){
-      if(!music?.playing){audio.pause();enable.hidden=true;return;}
+      hostPlaying=Boolean(music?.playing);updateMusicButton();
+      if(muted || !hostPlaying){audio.pause();return;}
       audio.volume=music.volume;
       const position=music.position+Math.max(0,now-music.at)/1000;
       if(Number.isFinite(audio.duration) && audio.duration>0 && Math.abs(audio.currentTime-position%audio.duration)>1)audio.currentTime=position%audio.duration;
-      if(blocked){enable.hidden=false;return;}
-      if(audio.paused)audio.play().catch(()=>{blocked=true;enable.hidden=false;});
+      if(blocked)return;
+      if(audio.paused)audio.play().catch(()=>{blocked=true;updateMusicButton();});
     }
     function mapSlice(ctx,name,mid,angle,count,active){
       const url=mapImageUrl(name);
@@ -27,11 +43,39 @@
       const waiting=state.phase==='waiting';
       el('waiting-screen').open=waiting;
       const published=state.phase==='published';
-      el('live-draw-watch').hidden=waiting || published;
+      const rivalry=state.phase==='drawing' && !state.map && state.detail?.rivalryView;
+      el('live-draw-watch').hidden=waiting || published || Boolean(rivalry);
+      el('rivalry-watch').hidden=!rivalry;
       const enteringPublished=published && el('published-watch').hidden;
       el('published-watch').hidden=!published;
       document.body.classList.toggle('viewing-match',published);
       document.body.classList.toggle('has-match-broadcast',published);
+      if(rivalry){
+        cancelAnimationFrame(frame);
+        el('watch-summary').textContent=rivalry.summary;
+        const root=el('watch-rivals');root.replaceChildren();
+        if(rivalry.revealing){
+          root.append(node('p','rules',rivalry.status));
+          const board=node('div','roster-reveal-board','');
+          for(const team of state.teams){
+            const card=node('section','roster-reveal-team',''),list=node('ol','','');
+            team.players.forEach(player=>list.append(node('li','player-arrives',player)));
+            card.append(node('h4','',team.name),list);board.append(card);
+          }
+          root.append(board);
+        }else{
+          root.append(node('p','rules','Pair players you want on opposite teams. Unpaired players fill the remaining slots at random.'));
+          const builder=node('div','rivalry-builder','');
+          ['First rival','Second rival'].forEach((label,i)=>{
+            const field=node('label','',label),select=node('select','','');select.disabled=true;
+            select.append(node('option','',rivalry.picks[i] || 'Choose a player'));field.append(select);builder.append(field);
+          });
+          const list=node('ul','rivalry-pairs','');
+          for(const pair of rivalry.pairs){const row=node('li','','');row.append(node('strong','',pair));list.append(row);}
+          root.append(builder,list);
+        }
+        return;
+      }
       if(published){
         cancelAnimationFrame(frame);el('published-title').textContent=state.title;const root=el('bracket');root.replaceChildren();
         const teams=new Map(state.teams.map((t,i)=>[i,{name:t.name,players:t.players.map((name,p)=>({id:i+'-'+p,name}))}]));
@@ -50,10 +94,26 @@
       function node(tag,cls,text){
         const result=document.createElement(tag);result.className=cls;result.textContent=text;return result;
       }
+      const captain=map?null:state.detail?.captainView;
+      el('spectator-captains').hidden=!captain;
+      document.querySelector('.wheel-panel').hidden=Boolean(captain);
+      el('draw-stage').classList.toggle('captain-style',Boolean(captain));
+      if(captain){
+        el('watch-captain-names').replaceChildren(...captain.names.map((name,i)=>node('span','eyebrow','Team 0'+(i+1)+' captain · '+(name||'Choosing')+'  ')));
+        el('watch-captain-status').textContent=(state.detail.notes[0]||'').replace(' Click a case on behalf of the captain.','');
+        el('watch-cases').replaceChildren(...captain.cases.map((item,i)=>{
+          const card=node('div','captain-case'+(item.player?' case-opened':'')+(item.opening?' case-opening':''),'');
+          const img=node('img','captain-case-art','');img.src='assets/images/csgo-chroma-2-case.png';img.alt='';
+          card.append(img,node('span','case-number','CASE '+String(i+1).padStart(2,'0')));
+          if(item.player)card.append(node('strong','',item.player),node('small','',item.team));
+          return card;
+        }));
+      }
       el('draw-teams').replaceChildren(...state.teams.map((team,index)=>{
         const card=node('div','draw-team',''),heading=node('label','','');
         card.style.setProperty('--team-colour',drawCanvasColours[index%drawCanvasColours.length]);
         const name=document.createElement('input');name.value=team.name;name.readOnly=true;name.tabIndex=-1;name.setAttribute('aria-label',team.name);
+        if(captain && state.teams.length===2){heading.classList.add('draft-faction-heading');heading.append(factionLogo(index));card.classList.toggle('on-the-clock',captain.turn===index);}
         heading.append(name);card.append(heading);
         const slots=state.phase==='published'?team.players.length:Math.max(team.players.length,size);
         for(let i=0;i<slots;i++){
@@ -90,7 +150,7 @@
           el('reveal-avatar').textContent='';
         }
       }
-      const details=el('watch-method-details');details.replaceChildren();details.hidden=!state.detail?.notes.length;
+      const details=el('watch-method-details');details.replaceChildren();details.hidden=Boolean(captain) || !state.detail?.notes.length;
       if(state.detail?.notes.length){
         const lines=state.detail.notes.map(line=>node('div','',line));
         details.append(...lines);

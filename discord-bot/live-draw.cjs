@@ -35,6 +35,7 @@ function createLiveDraw({siteOrigin,eventById,applicationId,readPort=4180,writeP
     const stream=fs.createReadStream(musicFile,{start,end});
     res.on('close',()=>stream.destroy());stream.on('error',()=>res.destroy());stream.pipe(res);
   }
+  files.set('/assets/images/csgo-chroma-2-case.png',['../assets/images/csgo-chroma-2-case.png','image/png']);
   files.set('/app.js',['../app.js','text/javascript']);
   const reader=http.createServer(async(req,res)=>{
     const url=new URL(req.url,'http://localhost');
@@ -84,6 +85,15 @@ function createLiveDraw({siteOrigin,eventById,applicationId,readPort=4180,writeP
       const selection=phase==='drawing' && map && name(map.method) && name(map.selected)?{method:map.method,selected:map.selected,bans:Array.isArray(map.bans)?map.bans.filter(name).slice(0,64):[]}:null;
       const track=music && Number.isFinite(music.position) && music.position>=0 && Number.isFinite(music.at) && Number.isFinite(music.volume)?{playing:music.playing===true,position:music.position,at:music.at,volume:Math.max(0,Math.min(1,music.volume))}:null;
       const draft=detail && ['wheel','case','captains','manual','rivalry','balanced','random'].includes(detail.method) && name(detail.label) && Number.isInteger(detail.size) && detail.size>0 && detail.size<=64 && Number.isInteger(detail.total) && detail.total>=0 && detail.total<=64 && Array.isArray(detail.notes)?{method:detail.method,label:detail.label,size:detail.size,total:detail.total,notes:detail.notes.filter(v=>typeof v==='string' && v.length<=256).slice(0,128)}:null;
+      const rv=detail?.rivalryView;
+      const shortText=v=>typeof v==='string' && v.length<=512;
+      if(draft?.method==='rivalry' && rv && shortText(rv.summary) && shortText(rv.status) && Array.isArray(rv.picks) && rv.picks.length<=2 && rv.picks.every(shortText) && Array.isArray(rv.pairs) && rv.pairs.length<=32 && rv.pairs.every(shortText)){
+        draft.rivalryView={summary:rv.summary,status:rv.status,revealing:rv.revealing===true,picks:rv.picks,pairs:rv.pairs};
+      }
+      const cv=detail?.captainView;
+      if(draft?.method==='captains' && cv && Array.isArray(cv.names) && cv.names.length<=2 && cv.names.every(name) && Array.isArray(cv.cases) && cv.cases.length<=64 && cv.cases.every(c=>c && name(c.player) && name(c.team))){
+        draft.captainView={names:cv.names,turn:[0,1].includes(cv.turn)?cv.turn:-1,cases:cv.cases.map(c=>({opening:c.opening===true,player:c.player,team:c.team}))};
+      }
       current={phase,detail:draft,map:selection,music:track,title:name(title)&&title?title:'Live team creation',match:validMatch?{map:match.map,status:match.status,order:match.order,size:match.size,scores:match.scores,winner:match.winner}:null,preview:pool,teams:teams.map(({name,players})=>({name,players})),spin:spin?{mode:spin.mode,names:spin.names,index:spin.index,started:spin.started,duration:spin.duration}:null};
       reply(res,204);
     }catch{reply(res,400);}

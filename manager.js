@@ -1198,13 +1198,25 @@ if (typeof document !== 'undefined') (() => {
     }else if(!draw && !finalTeams && method==='manual'){
       teams=manualNames.map((name,i)=>({name,players:manualAssignments.slice(i*size,(i+1)*size).map(id=>selected.find(p=>p.id===id)?.name).filter(Boolean)}));
     }else if(!mapStage && method==='captains'){
-      notes.push($('captain-case-status').textContent,...textList($('captain-case-grid'),'button.captain-case'));
+      notes.push($('captain-case-status').textContent);
     }
     if(mapStage){
       const panel=document.querySelector('.map-draw-options');
       if(panel && !panel.hidden)notes.push(...textList(panel,'h3,[role="status"],.map-vote-voters strong,.map-picker-card'));
     }
-    const detail={method,label:methodLabel,total,size,notes:notes.filter(Boolean).slice(0,128).map(line=>line.slice(0,256))};
+    const captainView=method==='captains' && !mapStage?{
+      names:[...$('captain-choices').querySelectorAll('select')].map(select=>select.value?select.selectedOptions[0].textContent:''),
+      turn:captainDraft && captainDraft.turn<captainDraft.cases.length?captainDraft.turn%2:-1,
+      cases:[...$('captain-case-grid').children].map(card=>({opening:card.classList.contains('case-opening'),player:card.querySelector('strong')?.textContent || '',team:card.querySelector('small')?.textContent || ''}))
+    }:null;
+    const rivalryView=method==='rivalry' && !draw && !finalTeams?{
+      summary:$('setup-summary').textContent,
+      picks:[...$('roster-reveal').querySelectorAll('.rivalry-builder select')].map(select=>select.selectedOptions[0]?.textContent || 'Choose a player'),
+      pairs:textList($('roster-reveal'),'.rivalry-pairs strong'),
+      revealing:!!$('roster-reveal').querySelector('.roster-reveal-board'),
+      status:$('roster-reveal').querySelector('[role="status"]')?.textContent || ''
+    }:null;
+    const detail={method,label:methodLabel,captainView,rivalryView,total,size,notes:notes.filter(Boolean).slice(0,128).map(line=>line.slice(0,256))};
     const animateTeam=['wheel','case'].includes(method);
     const animateMap=mapStage && ['wheel','case','player-vote'].includes(map.method) && mapNames.length>0;
     const animation=mapStage?(map.method==='wheel'?'wheel':'case'):$('draw-animation').value;
