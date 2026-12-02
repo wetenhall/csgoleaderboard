@@ -10,7 +10,19 @@
       el('connection-error').hidden=true;
       const waiting=state.phase==='waiting';
       el('waiting-screen').open=waiting;
-      document.querySelector('main').hidden=waiting;
+      const published=state.phase==='published';
+      document.querySelector('main').hidden=waiting || published;
+      el('published-watch').hidden=!published;
+      document.body.classList.toggle('viewing-match',published);
+      document.body.classList.toggle('has-match-broadcast',published);
+      if(published){
+        cancelAnimationFrame(frame);el('published-title').textContent=state.title;const root=el('bracket');root.replaceChildren();
+        const teams=new Map(state.teams.map((t,i)=>[i,{name:t.name,players:t.players.map((name,p)=>({id:i+'-'+p,name}))}]));
+        const m=state.match;
+        if(m){renderPublishedSquads(root,{teamSize:m.size,activeMatchId:m.status==='Playing now'?'live':null},{id:'live',ids:m.order,map:m.map,result:m.scores?{scores:m.scores}:null,winner:m.winner},teams);}
+        else{const grid=element('div','single-match-squads');for(const team of teams.values()){const card=element('article','single-squad'),head=element('div','single-squad-heading'),roster=element('ol','single-squad-players');head.append(element('h3','',team.name));team.players.forEach(p=>roster.append(element('li','',p.name)));card.append(head,roster);grid.append(card);}root.append(grid);}
+        return;
+      }
       const spin=state.spin,mode=spin?.mode || state.preview?.mode;
       const picked=state.teams.reduce((count,team)=>count+team.players.length,0);
       const total=picked+(state.preview?.names.length || 0);

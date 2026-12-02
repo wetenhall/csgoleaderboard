@@ -21,7 +21,8 @@ function createLiveDraw({siteOrigin,eventById,applicationId,readPort=4180,writeP
     res.writeHead(status,{'Content-Type':type,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});
     res.end(body);
   }
-  const reader=http.createServer((req,res)=>{
+  files.set('/app.js',['../app.js','text/javascript']);
+  const reader=http.createServer(async(req,res)=>{
     const url=new URL(req.url,'http://localhost');
     if(req.method!=='GET')return reply(res,405);
     if(url.pathname==='/config')return reply(res,200,JSON.stringify({clientId:applicationId(),brand}));
@@ -33,7 +34,13 @@ function createLiveDraw({siteOrigin,eventById,applicationId,readPort=4180,writeP
       const page=fs.readFileSync(path.join(__dirname,'viewer.html'),'utf8').replace('<!-- waiting-screen -->',waiting);
       return reply(res,200,page,'text/html');
     }
-    const file=files.get(url.pathname);
+    if(/^\/map-art\/(?:de|cs)_[a-z0-9_]+_png\.png$/.test(url.pathname)){
+      try{const image=await fetch('https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/main/images/thumbs/'+url.pathname.split('/').pop(),{signal:AbortSignal.timeout(8000)});
+        if(!image.ok)return reply(res,404);res.writeHead(200,{'Content-Type':'image/png','Cache-Control':'public, max-age=86400'});return res.end(Buffer.from(await image.arrayBuffer()));
+      }catch{return reply(res,502);}
+    }
+    const art=/^\/assets\/images\/(?:faction-(?:t|ct)|agents\/[a-z-]+)\.png$/.test(url.pathname);
+    const file=art?['..'+url.pathname,'image/png']:files.get(url.pathname);
     if(!file)return reply(res,404);
     fs.readFile(path.join(__dirname,file[0]),(err,data)=>reply(res,err?500:200,err?undefined:data,file[1]));
   });
@@ -50,7 +57,7 @@ function createLiveDraw({siteOrigin,eventById,applicationId,readPort=4180,writeP
     try{
       let size=0;const chunks=[];
       for await(const chunk of req){size+=chunk.length;if(size>65536)return reply(res,413);chunks.push(chunk);}
-      const {phase,teams,spin,preview}=JSON.parse(Buffer.concat(chunks));
+      const {phase,teams,spin,preview,title,match}=JSON.parse(Buffer.concat(chunks));
       const name=s=>typeof s==='string' && s.length<=128;
       if(!['waiting','drawing','published'].includes(phase)||!Array.isArray(teams)||teams.length>64||
         !teams.every(t=>name(t.name)&&Array.isArray(t.players)&&t.players.length<=64&&t.players.every(name)))return reply(res,400);
@@ -58,7 +65,8 @@ function createLiveDraw({siteOrigin,eventById,applicationId,readPort=4180,writeP
         !spin.names.every(name)||!Number.isInteger(spin.index)||spin.index<0||spin.index>=spin.names.length||
         !Number.isFinite(spin.started)||![0,6800].includes(spin.duration)))return reply(res,400);
       const pool=preview && ['wheel','case'].includes(preview.mode) && Array.isArray(preview.names) && preview.names.length<=64 && preview.names.every(name)?{mode:preview.mode,names:preview.names}:null;
-      current={phase,preview:pool,teams:teams.map(({name,players})=>({name,players})),spin:spin?{mode:spin.mode,names:spin.names,index:spin.index,started:spin.started,duration:spin.duration}:null};
+      const validMatch=phase==='published' && match && teams.length===2 && name(match.map) && ['Upcoming','Final','Playing now'].includes(match.status) && Array.isArray(match.order) && ['0,1','1,0'].includes(match.order.join(',')) && Number.isInteger(match.size) && (!match.scores || (Array.isArray(match.scores)&&match.scores.length===2&&match.scores.every(Number.isInteger)));
+      current={phase,title:name(title)&&title?title:'Live team creation',match:validMatch?{map:match.map,status:match.status,order:match.order,size:match.size,scores:match.scores,winner:match.winner}:null,preview:pool,teams:teams.map(({name,players})=>({name,players})),spin:spin?{mode:spin.mode,names:spin.names,index:spin.index,started:spin.started,duration:spin.duration}:null};
       reply(res,204);
     }catch{reply(res,400);}
   });

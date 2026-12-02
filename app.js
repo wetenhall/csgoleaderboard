@@ -337,6 +337,7 @@ function mapImageUrl(map) {
   };
   const name = map?.toLowerCase().replace(/[^a-z0-9]/g, '');
   const key = name === 'dustii' ? 'dust2' : name;
+  if(typeof document!=='undefined' && document.body?.hasAttribute('data-spectator') && Object.hasOwn(thumbnails,key))return '/map-art/'+thumbnails[key]+'_png.png';
   return Object.hasOwn(thumbnails, key)
     ? 'https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/main/images/thumbs/'+thumbnails[key]+'_png.png'
     : '';
@@ -440,6 +441,55 @@ async function downloadMatchImage(data) {
   const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=(match.map || 'custom').replace(/[^a-z0-9_-]+/gi,'-')+'-'+data.teamSize+'v'+data.teamSize+'-match.png';link.click();setTimeout(()=>URL.revokeObjectURL(url),10000);
 }
 
+function renderPublishedSquads(bracketRoot,data,match,teams){
+    const hero=element('div','single-match-map match-broadcast');
+    const status=match.result?'Final':data.activeMatchId===match.id?'Playing now':'Upcoming';
+    setMapBackdrop(hero,match.map);
+    const meta=element('div','match-broadcast-meta');
+    const statusBadge=element('span','match-broadcast-status',status);
+    statusBadge.dataset.status=status.toLowerCase().replaceAll(' ','-');
+    meta.append(element('span','eyebrow','Custom '+data.teamSize+'v'+data.teamSize),statusBadge);
+    const scoreboard=element('div','match-scoreboard');
+    const scoreLabel=match.result?match.result.scores.join(' to '):'No score recorded';
+    const score=element('div','match-broadcast-score',match.result?match.result.scores.join(' : '):'VS');
+    score.classList.toggle('match-pending-score',!match.result);
+    score.setAttribute('aria-label',scoreLabel);
+    const mapHeading=element('h3');
+    mapHeading.append(mapImageUrl(match.map)?glitchLabel(match.map):match.map || 'Map pending');
+    hero.append(meta,mapHeading,scoreboard,element('div','match-broadcast-connect'));
+    bracketRoot.append(hero);
+    const squads=element('div','single-match-squads');
+    match.ids.forEach((id,i)=>{
+      const team=teams.get(id),card=element('article','single-squad'+(match.winner===id?' is-winner':''));
+      const side=element('div','match-scoreboard-team'+(match.winner===id?' is-winner':''));
+      const name=element('strong');
+      name.append(glitchLabel(team.name));
+      const logo=factionLogo(i,match.result?'Started as':'Join');
+      side.append(logo,name);
+      scoreboard.append(side);
+      if(i===0)scoreboard.append(score);
+      const heading=element('div','single-squad-heading');
+      heading.append(logo.cloneNode(),element('h3','',team.name),element('span','eyebrow',match.winner===id?'Winners':team.players.length+' player'+(team.players.length===1?'':'s')));
+      card.append(heading);
+      const roster=element('ol','single-squad-players');
+      team.players.forEach((player,index)=>{
+        const row=element('li','',player.name);
+        const portraitPath=rosterPortraitPath(i,index);
+        if(portraitPath){
+          const portrait=element('img','roster-portrait');
+          if(i===1 || index>=3)portrait.classList.add('roster-portrait-bust');
+          portrait.src=portraitPath;
+          portrait.alt='';
+          row.prepend(portrait);
+        }
+        row.dataset.playerId=player.id;
+        if(team.captainId===player.id)row.append(element('small','roster-captain','Captain'));
+        roster.append(row);
+      });
+      card.append(roster);squads.append(card);
+    });
+    bracketRoot.append(squads);
+}
 function renderTournament(data) {
   document.body.classList.toggle('has-match-broadcast',data.format==='single' && data.teamSize>=2 && data.teams.length>0);
   document.getElementById('bracket-heading').textContent=data.format==='single'?'Custom match':'Playoffs';
@@ -539,53 +589,7 @@ function renderTournament(data) {
   bracketRoot.classList.toggle('single-squads',singleSquads);
   bracketRoot.classList.toggle('double-bracket',data.format==='double');
   if(singleSquads){
-    const match=matches[0],hero=element('div','single-match-map match-broadcast');
-    const status=match.result?'Final':data.activeMatchId===match.id?'Playing now':'Upcoming';
-    setMapBackdrop(hero,match.map);
-    const meta=element('div','match-broadcast-meta');
-    const statusBadge=element('span','match-broadcast-status',status);
-    statusBadge.dataset.status=status.toLowerCase().replaceAll(' ','-');
-    meta.append(element('span','eyebrow','Custom '+data.teamSize+'v'+data.teamSize),statusBadge);
-    const scoreboard=element('div','match-scoreboard');
-    const scoreLabel=match.result?match.result.scores.join(' to '):'No score recorded';
-    const score=element('div','match-broadcast-score',match.result?match.result.scores.join(' : '):'VS');
-    score.classList.toggle('match-pending-score',!match.result);
-    score.setAttribute('aria-label',scoreLabel);
-    const mapHeading=element('h3');
-    mapHeading.append(mapImageUrl(match.map)?glitchLabel(match.map):match.map || 'Map pending');
-    hero.append(meta,mapHeading,scoreboard,element('div','match-broadcast-connect'));
-    bracketRoot.append(hero);
-    const squads=element('div','single-match-squads');
-    match.ids.forEach((id,i)=>{
-      const team=teams.get(id),card=element('article','single-squad'+(match.winner===id?' is-winner':''));
-      const side=element('div','match-scoreboard-team'+(match.winner===id?' is-winner':''));
-      const name=element('strong');
-      name.append(glitchLabel(team.name));
-      const logo=factionLogo(i,match.result?'Started as':'Join');
-      side.append(logo,name);
-      scoreboard.append(side);
-      if(i===0)scoreboard.append(score);
-      const heading=element('div','single-squad-heading');
-      heading.append(logo.cloneNode(),element('h3','',team.name),element('span','eyebrow',match.winner===id?'Winners':team.players.length+' player'+(team.players.length===1?'':'s')));
-      card.append(heading);
-      const roster=element('ol','single-squad-players');
-      team.players.forEach((player,index)=>{
-        const row=element('li','',player.name);
-        const portraitPath=rosterPortraitPath(i,index);
-        if(portraitPath){
-          const portrait=element('img','roster-portrait');
-          if(i===1 || index>=3)portrait.classList.add('roster-portrait-bust');
-          portrait.src=portraitPath;
-          portrait.alt='';
-          row.prepend(portrait);
-        }
-        row.dataset.playerId=player.id;
-        if(team.captainId===player.id)row.append(element('small','roster-captain','Captain'));
-        roster.append(row);
-      });
-      card.append(roster);squads.append(card);
-    });
-    bracketRoot.append(squads);
+    renderPublishedSquads(bracketRoot,data,matches[0],teams);
     const download=element('button','secondary match-image-download','Download match image');download.type='button';
     download.onclick=async()=>{download.disabled=true;try{await downloadMatchImage(data);}catch(error){download.textContent='Download failed · Try again';console.error(error);}finally{download.disabled=false;}};
     const actions=element('div','match-published-actions');actions.append(download);bracketRoot.append(actions);
@@ -617,7 +621,7 @@ function renderTournament(data) {
     card.append(teamEmblem(team), details); document.getElementById('teams').append(card);
   });
 }
-if (typeof document !== 'undefined') {
+if (typeof document !== 'undefined' && !document.body.hasAttribute('data-spectator')) {
   if (window.matchMedia) {
     const motion = window.matchMedia('(any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference)');
     const backdrop = document.body.style;
