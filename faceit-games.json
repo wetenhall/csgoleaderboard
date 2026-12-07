@@ -1,8 +1,41 @@
 {
   "version": 1,
   "hubId": "72f315f4-d4a0-4fe4-b520-b5076e6d9627",
-  "updatedAt": "2026-11-27T17:49:16.180Z",
+  "updatedAt": "2026-12-07T20:09:06.181Z",
   "games": [
+    {
+      "id": "1-d845b8fd-a6cd-49d0-99f0-e89e7dc893cc:0",
+      "matchId": "1-d845b8fd-a6cd-49d0-99f0-e89e7dc893cc",
+      "provider": "faceit",
+      "map": "aim_redline_faceit",
+      "finishedAt": 1796347464,
+      "teams": [
+        {
+          "name": "Team",
+          "score": 10,
+          "players": [
+            {
+              "name": "Aatori",
+              "kills": 10,
+              "deaths": 13,
+              "assists": 0
+            }
+          ]
+        },
+        {
+          "name": "Team",
+          "score": 13,
+          "players": [
+            {
+              "name": "justcarrypls",
+              "kills": 13,
+              "deaths": 10,
+              "assists": 0
+            }
+          ]
+        }
+      ]
+    },
     {
       "id": "1-433bc3c0-f752-42df-ba17-e388ec90e956:0",
       "matchId": "1-433bc3c0-f752-42df-ba17-e388ec90e956",
