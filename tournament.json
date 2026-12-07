@@ -13,28 +13,33 @@
     "Part",
     "Sam"
   ],
-  "name": "gays united",
+  "name": "10 bee 10",
   "teams": [
     {
       "id": "t1",
       "name": "Team 01",
       "tag": "01",
+      "captainId": "p4",
       "players": [
         {
+          "id": "p4",
+          "name": "Moothammed"
+        },
+        {
+          "id": "p2",
+          "name": "cantlon"
+        },
+        {
+          "id": "p9",
+          "name": "OnlyBrans"
+        },
+        {
           "id": "p3",
-          "name": "Ramsten"
+          "name": "Aatori"
         },
         {
-          "id": "p7",
-          "name": "finesse"
-        },
-        {
-          "id": "p5",
+          "id": "p8",
           "name": "Dan"
-        },
-        {
-          "id": "p1",
-          "name": "GR4YZEE"
         }
       ]
     },
@@ -42,22 +47,27 @@
       "id": "t2",
       "name": "Team 02",
       "tag": "02",
+      "captainId": "p5",
       "players": [
         {
-          "id": "p2",
-          "name": "little german boy"
+          "id": "p5",
+          "name": "Ramsten"
         },
         {
-          "id": "p8",
-          "name": "OnlyBrans"
-        },
-        {
-          "id": "p4",
-          "name": "Moothammed"
+          "id": "p7",
+          "name": "ECKS"
         },
         {
           "id": "p6",
-          "name": "cantlon"
+          "name": "Coach gørø / NOT ON MY WATCH"
+        },
+        {
+          "id": "p1",
+          "name": "GR4YZEE"
+        },
+        {
+          "id": "p10",
+          "name": "zzz"
         }
       ]
     }
@@ -76,22 +86,22 @@
         }
       ],
       "result": null,
-      "label": "Single Game · 4v4",
-      "map": "Nuke"
+      "label": "Single Game · 5v5",
+      "map": "Vertigo"
     }
   ],
   "history": [],
   "headers": {
     "brand": "Pull up gang",
-    "banner": "gays united",
+    "banner": "10 bee 10",
     "registrationTitle": "Register to play",
     "registrationDescription": "Enter your player name to register for the next 1v1 tournament.\n\nDate: Thursday 29th October \nTime: 7pm GMT"
   },
   "registrationEnabled": false,
   "format": "single",
   "qualifiersPerGroup": 2,
-  "teamSize": 4,
-  "mode": "quads",
+  "teamSize": 5,
+  "mode": "squads",
   "serverAddress": "",
   "gameProvider": "manual",
   "leetifyProfiles": {
@@ -129,9 +139,13 @@
     "Dust2",
     "Nuke",
     "Ancient",
-    "Anubis"
+    "Anubis",
+    "Vertigo",
+    "Cache",
+    "Train",
+    "Overpass"
   ],
-  "mapMethod": "wheel",
+  "mapMethod": "case",
   "mapVeto": [],
-  "discordEventId": "aa335c84-c77b-446d-8ae3-aba430ba6e54"
+  "discordEventId": "956bbc10-26b9-40f1-8f7a-0f5161ea47eb"
 }
