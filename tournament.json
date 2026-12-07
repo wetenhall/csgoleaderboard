@@ -87,7 +87,7 @@
       ],
       "result": null,
       "label": "Single Game · 5v5",
-      "map": "Vertigo"
+      "map": "Cache"
     }
   ],
   "history": [],
@@ -145,7 +145,7 @@
     "Train",
     "Overpass"
   ],
-  "mapMethod": "case",
+  "mapMethod": "wheel",
   "mapVeto": [],
   "discordEventId": "956bbc10-26b9-40f1-8f7a-0f5161ea47eb"
 }
