@@ -13,32 +13,31 @@
     "Part",
     "Sam"
   ],
-  "name": "10 bee 10",
+  "name": "Tuesday 5v5",
   "teams": [
     {
       "id": "t1",
       "name": "Team 01",
       "tag": "01",
-      "captainId": "p4",
       "players": [
         {
-          "id": "p4",
+          "id": "p8",
+          "name": "Aatori"
+        },
+        {
+          "id": "p5",
+          "name": "finesse (goro)"
+        },
+        {
+          "id": "p7",
           "name": "Moothammed"
         },
         {
           "id": "p2",
-          "name": "cantlon"
+          "name": "Deutscher Führer"
         },
         {
-          "id": "p9",
-          "name": "OnlyBrans"
-        },
-        {
-          "id": "p3",
-          "name": "Aatori"
-        },
-        {
-          "id": "p8",
+          "id": "p10",
           "name": "Dan"
         }
       ]
@@ -47,27 +46,26 @@
       "id": "t2",
       "name": "Team 02",
       "tag": "02",
-      "captainId": "p5",
       "players": [
         {
-          "id": "p5",
-          "name": "Ramsten"
+          "id": "p4",
+          "name": "cantlon"
         },
         {
-          "id": "p7",
-          "name": "ECKS"
+          "id": "p9",
+          "name": "Spongoat"
         },
         {
-          "id": "p6",
-          "name": "Coach gørø / NOT ON MY WATCH"
+          "id": "p3",
+          "name": "Alex W"
         },
         {
           "id": "p1",
           "name": "GR4YZEE"
         },
         {
-          "id": "p10",
-          "name": "zzz"
+          "id": "p6",
+          "name": "Ramsten"
         }
       ]
     }
@@ -87,13 +85,13 @@
       ],
       "result": null,
       "label": "Single Game · 5v5",
-      "map": "Cache"
+      "map": "Anubis"
     }
   ],
   "history": [],
   "headers": {
     "brand": "Pull up gang",
-    "banner": "10 bee 10",
+    "banner": "Tuesday 5v5",
     "registrationTitle": "Register to play",
     "registrationDescription": "Enter your player name to register for the next 1v1 tournament.\n\nDate: Thursday 29th October \nTime: 7pm GMT"
   },
@@ -140,12 +138,9 @@
     "Nuke",
     "Ancient",
     "Anubis",
-    "Vertigo",
-    "Cache",
-    "Train",
-    "Overpass"
+    "Cache"
   ],
-  "mapMethod": "wheel",
+  "mapMethod": "case",
   "mapVeto": [],
-  "discordEventId": "956bbc10-26b9-40f1-8f7a-0f5161ea47eb"
+  "discordEventId": "456a7252-a1e4-4e56-bc47-9e4b46fe8b52"
 }
