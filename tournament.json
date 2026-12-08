@@ -21,24 +21,24 @@
       "tag": "01",
       "players": [
         {
-          "id": "p8",
-          "name": "Aatori"
+          "id": "p3",
+          "name": "Alex W"
         },
         {
-          "id": "p5",
-          "name": "finesse (goro)"
+          "id": "p9",
+          "name": "Spongoat"
         },
         {
-          "id": "p7",
-          "name": "Moothammed"
-        },
-        {
-          "id": "p2",
-          "name": "Deutscher Führer"
+          "id": "p1",
+          "name": "GR4YZEE"
         },
         {
           "id": "p10",
           "name": "Dan"
+        },
+        {
+          "id": "p2",
+          "name": "Deutscher Führer"
         }
       ]
     },
@@ -52,20 +52,20 @@
           "name": "cantlon"
         },
         {
-          "id": "p9",
-          "name": "Spongoat"
+          "id": "p8",
+          "name": "Aatori"
         },
         {
-          "id": "p3",
-          "name": "Alex W"
-        },
-        {
-          "id": "p1",
-          "name": "GR4YZEE"
+          "id": "p5",
+          "name": "finesse (goro)"
         },
         {
           "id": "p6",
           "name": "Ramsten"
+        },
+        {
+          "id": "p7",
+          "name": "Moothammed"
         }
       ]
     }
@@ -85,7 +85,7 @@
       ],
       "result": null,
       "label": "Single Game · 5v5",
-      "map": "Anubis"
+      "map": "Mirage"
     }
   ],
   "history": [],
@@ -140,7 +140,7 @@
     "Anubis",
     "Cache"
   ],
-  "mapMethod": "case",
+  "mapMethod": "wheel",
   "mapVeto": [],
   "discordEventId": "456a7252-a1e4-4e56-bc47-9e4b46fe8b52"
 }
