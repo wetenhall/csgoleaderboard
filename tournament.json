@@ -13,33 +13,33 @@
     "Part",
     "Sam"
   ],
-  "name": "saturday 5v4",
+  "name": "5v5 custom wasteman",
   "teams": [
     {
       "id": "t1",
       "name": "Team 01",
       "tag": "01",
-      "captainId": "p3",
+      "captainId": "p9",
       "players": [
         {
-          "id": "p3",
-          "name": "cantlon"
-        },
-        {
-          "id": "p2",
-          "name": "Alex W"
+          "id": "p9",
+          "name": "prec1css"
         },
         {
           "id": "p1",
-          "name": "GR4YZEE"
-        },
-        {
-          "id": "p9",
-          "name": "Ramsten"
+          "name": "Froppo"
         },
         {
           "id": "p7",
-          "name": "Wellyboots"
+          "name": "spastistics"
+        },
+        {
+          "id": "p3",
+          "name": "Alex W"
+        },
+        {
+          "id": "p8",
+          "name": "part"
         }
       ]
     },
@@ -47,27 +47,27 @@
       "id": "t2",
       "name": "Team 02",
       "tag": "02",
-      "captainId": "p4",
+      "captainId": "p10",
       "players": [
         {
-          "id": "p4",
+          "id": "p10",
+          "name": "ChAbAs"
+        },
+        {
+          "id": "p2",
           "name": "Moothammed"
         },
         {
-          "id": "p6",
-          "name": "wont shut up"
-        },
-        {
           "id": "p5",
-          "name": "part"
+          "name": "Ramsten"
         },
         {
-          "id": "p8",
-          "name": "Froppo"
-        },
-        {
-          "id": "p10",
+          "id": "p6",
           "name": "Aatori"
+        },
+        {
+          "id": "p4",
+          "name": "cantlon"
         }
       ]
     }
@@ -87,13 +87,13 @@
       ],
       "result": null,
       "label": "Single Game · 5v5",
-      "map": "Ancient"
+      "map": "Nuke"
     }
   ],
   "history": [],
   "headers": {
     "brand": "Pull up gang",
-    "banner": "saturday 5v4",
+    "banner": "5v5 custom wasteman",
     "registrationTitle": "Register to play",
     "registrationDescription": "Enter your player name to register for the next 1v1 tournament.\n\nDate: Thursday 29th October \nTime: 7pm GMT"
   },
@@ -144,5 +144,5 @@
   ],
   "mapMethod": "wheel",
   "mapVeto": [],
-  "discordEventId": "d48db678-9002-41c3-aa46-20ed5fa9b475"
+  "discordEventId": "31d31e31-d451-40f3-aaab-c49d905015a2"
 }
