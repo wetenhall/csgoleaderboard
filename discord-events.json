@@ -369,7 +369,22 @@
         "sAMgpt 25k",
         "fireman sam"
       ],
-      "publishedAt": "2026-12-12T18:14:44.554Z"
+      "publishedAt": "2026-12-12T18:14:44.554Z",
+      "captainVoteRequest": {
+        "id": "bc4aed4c-105b-44ef-b09b-0b8adaddd640",
+        "players": [
+          "part",
+          "cantlon",
+          "Dan",
+          "Aatori",
+          "raatori",
+          "zZz",
+          "ECKS",
+          "Alex W",
+          "sAMgpt 25k",
+          "fireman sam"
+        ]
+      }
     }
   ],
   "faceitRefreshRequest": {
