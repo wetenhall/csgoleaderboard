@@ -13,7 +13,7 @@
     "Part",
     "Sam"
   ],
-  "name": "10 spasticsx",
+  "name": "MONDAY 5s",
   "teams": [
     {
       "id": "t1",
@@ -22,23 +22,23 @@
       "players": [
         {
           "id": "p6",
-          "name": "Alex W"
-        },
-        {
-          "id": "p9",
-          "name": "sAMgpt"
-        },
-        {
-          "id": "p3",
-          "name": "Dan"
+          "name": "ECKS"
         },
         {
           "id": "p4",
-          "name": "aatori is a little rat nibbling on deez"
+          "name": "Ramsten"
         },
         {
-          "id": "p1",
-          "name": "cantlon"
+          "id": "p2",
+          "name": "GR4YZEE"
+        },
+        {
+          "id": "p8",
+          "name": "Pez 🇬🇧"
+        },
+        {
+          "id": "p10",
+          "name": "Niall"
         }
       ]
     },
@@ -48,24 +48,24 @@
       "tag": "02",
       "players": [
         {
-          "id": "p8",
-          "name": "ArmV1"
-        },
-        {
           "id": "p5",
-          "name": "Aatori"
+          "name": "Moothammed"
         },
         {
-          "id": "p10",
-          "name": "Neil"
+          "id": "p3",
+          "name": "Spongoat"
         },
         {
-          "id": "p2",
-          "name": "Ramsten"
+          "id": "p1",
+          "name": "cantlon"
         },
         {
           "id": "p7",
-          "name": "pengu"
+          "name": "OnlyBrans"
+        },
+        {
+          "id": "p9",
+          "name": "Samuel"
         }
       ]
     }
@@ -85,13 +85,13 @@
       ],
       "result": null,
       "label": "Single Game · 5v5",
-      "map": "Ancient"
+      "map": "Dust2"
     }
   ],
   "history": [],
   "headers": {
     "brand": "Pull up gang",
-    "banner": "10 spasticsx",
+    "banner": "MONDAY 5s",
     "registrationTitle": "Register to play",
     "registrationDescription": "Enter your player name to register for the next 1v1 tournament.\n\nDate: Thursday 29th October \nTime: 7pm GMT"
   },
@@ -142,5 +142,5 @@
   ],
   "mapMethod": "wheel",
   "mapVeto": [],
-  "discordEventId": "b7d5c1a7-0f4b-4742-afa7-364b6b24f153"
+  "discordEventId": "85d162de-03a0-4943-86b6-636b0f5499ce"
 }
