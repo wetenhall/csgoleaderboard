@@ -13,7 +13,7 @@
     "Part",
     "Sam"
   ],
-  "name": "monday v2",
+  "name": "tuesday 5v5",
   "teams": [
     {
       "id": "t1",
@@ -21,24 +21,24 @@
       "tag": "01",
       "players": [
         {
-          "id": "p8",
-          "name": "Almost banned"
+          "id": "p1",
+          "name": "Sam"
         },
         {
-          "id": "p1",
-          "name": "cantlon"
+          "id": "p5",
+          "name": "Tubesta"
+        },
+        {
+          "id": "p8",
+          "name": "EGGS"
         },
         {
           "id": "p9",
-          "name": "Niall"
+          "name": "Dan"
         },
         {
-          "id": "p10",
-          "name": "Aatori"
-        },
-        {
-          "id": "p7",
-          "name": "ECKS"
+          "id": "p2",
+          "name": "Froppo"
         }
       ]
     },
@@ -48,24 +48,24 @@
       "tag": "02",
       "players": [
         {
-          "id": "p3",
-          "name": "OnlyBrans"
+          "id": "p7",
+          "name": "Gomez"
         },
         {
-          "id": "p5",
-          "name": "Bran HATER HE'S A NIGGER"
+          "id": "p3",
+          "name": "cantlon"
         },
         {
           "id": "p6",
-          "name": "GR4YZEE"
-        },
-        {
-          "id": "p2",
-          "name": "sAMgpt 5K"
+          "name": "nokje"
         },
         {
           "id": "p4",
-          "name": "Spongoat"
+          "name": "Alex W"
+        },
+        {
+          "id": "p10",
+          "name": "Aatori"
         }
       ]
     }
@@ -85,13 +85,13 @@
       ],
       "result": null,
       "label": "Single Game · 5v5",
-      "map": "Anubis"
+      "map": "Dust2"
     }
   ],
   "history": [],
   "headers": {
     "brand": "Pull up gang",
-    "banner": "monday v2",
+    "banner": "tuesday 5v5",
     "registrationTitle": "Register to play",
     "registrationDescription": "Enter your player name to register for the next 1v1 tournament.\n\nDate: Thursday 29th October \nTime: 7pm GMT"
   },
@@ -134,6 +134,7 @@
   },
   "mapPool": [
     "Mirage",
+    "Dust2",
     "Nuke",
     "Ancient",
     "Anubis",
@@ -141,5 +142,5 @@
   ],
   "mapMethod": "wheel",
   "mapVeto": [],
-  "discordEventId": "5d9237a8-28d5-4cda-86f0-4748a7ef6efa"
+  "discordEventId": "c4e07bef-d102-4649-a8dc-6c0b2f67dd32"
 }
