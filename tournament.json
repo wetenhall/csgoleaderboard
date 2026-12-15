@@ -13,7 +13,7 @@
     "Part",
     "Sam"
   ],
-  "name": "tuesday 5v5",
+  "name": "tues 2v2 v2",
   "teams": [
     {
       "id": "t1",
@@ -21,24 +21,24 @@
       "tag": "01",
       "players": [
         {
-          "id": "p1",
-          "name": "Sam"
-        },
-        {
-          "id": "p5",
+          "id": "p4",
           "name": "Tubesta"
         },
         {
-          "id": "p8",
-          "name": "EGGS"
-        },
-        {
           "id": "p9",
-          "name": "Dan"
+          "name": "Aatori"
         },
         {
-          "id": "p2",
-          "name": "Froppo"
+          "id": "p5",
+          "name": "nokje"
+        },
+        {
+          "id": "p8",
+          "name": "AIDAN IS SCARED OF SPONGO JUST SHAT HIS"
+        },
+        {
+          "id": "p1",
+          "name": "cantlon"
         }
       ]
     },
@@ -48,24 +48,24 @@
       "tag": "02",
       "players": [
         {
-          "id": "p7",
-          "name": "Gomez"
-        },
-        {
-          "id": "p3",
-          "name": "cantlon"
-        },
-        {
           "id": "p6",
-          "name": "nokje"
+          "name": "jodi"
         },
         {
-          "id": "p4",
-          "name": "Alex W"
+          "id": "p7",
+          "name": "Dan"
         },
         {
           "id": "p10",
-          "name": "Aatori"
+          "name": "sAMgpt 5K"
+        },
+        {
+          "id": "p2",
+          "name": "Alex W"
+        },
+        {
+          "id": "p3",
+          "name": "pegger"
         }
       ]
     }
@@ -85,13 +85,13 @@
       ],
       "result": null,
       "label": "Single Game · 5v5",
-      "map": "Dust2"
+      "map": "Nuke"
     }
   ],
   "history": [],
   "headers": {
     "brand": "Pull up gang",
-    "banner": "tuesday 5v5",
+    "banner": "tues 2v2 v2",
     "registrationTitle": "Register to play",
     "registrationDescription": "Enter your player name to register for the next 1v1 tournament.\n\nDate: Thursday 29th October \nTime: 7pm GMT"
   },
@@ -100,7 +100,7 @@
   "qualifiersPerGroup": 2,
   "teamSize": 5,
   "mode": "squads",
-  "serverAddress": "152.233.60.2:26704",
+  "serverAddress": "",
   "gameProvider": "manual",
   "leetifyProfiles": {
     "cantlon": "https://leetify.com/app/profile/76561198169191946",
@@ -137,11 +137,10 @@
     "Dust2",
     "Nuke",
     "Ancient",
-    "Anubis",
-    "Cache"
+    "Cache",
+    "Overpass"
   ],
   "mapMethod": "wheel",
   "mapVeto": [],
-  "discordEventId": "c4e07bef-d102-4649-a8dc-6c0b2f67dd32",
-  "serverPassword": "wulc8n"
+  "discordEventId": "a282b251-e4d3-4e27-a3a3-fc4627933a23"
 }
