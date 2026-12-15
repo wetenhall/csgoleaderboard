@@ -13,7 +13,7 @@
     "Part",
     "Sam"
   ],
-  "name": "tues v3",
+  "name": "Tuesday V2",
   "teams": [
     {
       "id": "t1",
@@ -22,23 +22,23 @@
       "players": [
         {
           "id": "p6",
-          "name": "Aatori"
+          "name": "Dan"
+        },
+        {
+          "id": "p4",
+          "name": "OnlyBrans"
+        },
+        {
+          "id": "p1",
+          "name": "GR4YZEE"
+        },
+        {
+          "id": "p9",
+          "name": "ECKS"
         },
         {
           "id": "p3",
           "name": "nokje"
-        },
-        {
-          "id": "p8",
-          "name": "Alex W"
-        },
-        {
-          "id": "p9",
-          "name": "Almost banned"
-        },
-        {
-          "id": "p1",
-          "name": "sAMgpt 5K"
         }
       ]
     },
@@ -49,23 +49,23 @@
       "players": [
         {
           "id": "p5",
-          "name": "ECKS"
-        },
-        {
-          "id": "p4",
-          "name": "wont shut up"
-        },
-        {
-          "id": "p10",
-          "name": "Dan"
+          "name": "Ramsten"
         },
         {
           "id": "p2",
-          "name": "cantlon"
+          "name": "Moothammed"
         },
         {
           "id": "p7",
-          "name": "jodi-neko"
+          "name": "Alex W"
+        },
+        {
+          "id": "p10",
+          "name": "Tubesta"
+        },
+        {
+          "id": "p8",
+          "name": "Sam lvl 10 25k"
         }
       ]
     }
@@ -91,7 +91,7 @@
   "history": [],
   "headers": {
     "brand": "Pull up gang",
-    "banner": "tues v3",
+    "banner": "Tuesday V2",
     "registrationTitle": "Register to play",
     "registrationDescription": "Enter your player name to register for the next 1v1 tournament.\n\nDate: Thursday 29th October \nTime: 7pm GMT"
   },
@@ -100,7 +100,7 @@
   "qualifiersPerGroup": 2,
   "teamSize": 5,
   "mode": "squads",
-  "serverAddress": "152.233.60.6:26372",
+  "serverAddress": "",
   "gameProvider": "manual",
   "leetifyProfiles": {
     "cantlon": "https://leetify.com/app/profile/76561198169191946",
@@ -135,11 +135,12 @@
   "mapPool": [
     "Mirage",
     "Dust2",
+    "Inferno",
+    "Nuke",
     "Ancient",
-    "Cache"
+    "Anubis"
   ],
   "mapMethod": "wheel",
   "mapVeto": [],
-  "discordEventId": "1fde3848-8dee-4aea-a31c-10443a17c587",
-  "serverPassword": "n25jdf"
+  "discordEventId": "02780550-1032-4028-a6ec-302154d9d67c"
 }
