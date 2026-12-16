@@ -21,24 +21,24 @@
       "tag": "01",
       "players": [
         {
-          "id": "p7",
-          "name": "ECKS"
+          "id": "p4",
+          "name": "Moothammed"
+        },
+        {
+          "id": "p2",
+          "name": "Spongoat"
+        },
+        {
+          "id": "p1",
+          "name": "Dan"
         },
         {
           "id": "p9",
           "name": "sAMgpt 5K"
         },
         {
-          "id": "p4",
-          "name": "Moothammed"
-        },
-        {
-          "id": "p3",
-          "name": "Almost banned"
-        },
-        {
-          "id": "p2",
-          "name": "Spongoat"
+          "id": "p8",
+          "name": "Aatori"
         }
       ]
     },
@@ -48,24 +48,24 @@
       "tag": "02",
       "players": [
         {
-          "id": "p6",
-          "name": "cantlon"
+          "id": "p5",
+          "name": "GR4YZEE"
         },
         {
           "id": "p10",
           "name": "Coach gørø / NOT ON MY WATCH"
         },
         {
-          "id": "p1",
-          "name": "Dan"
+          "id": "p7",
+          "name": "ECKS"
         },
         {
-          "id": "p8",
-          "name": "Aatori"
+          "id": "p6",
+          "name": "cantlon"
         },
         {
-          "id": "p5",
-          "name": "GR4YZEE"
+          "id": "p3",
+          "name": "Almost banned"
         }
       ]
     }
@@ -85,7 +85,7 @@
       ],
       "result": null,
       "label": "Single Game · 5v5",
-      "map": "Mirage"
+      "map": "Ancient"
     }
   ],
   "history": [],
