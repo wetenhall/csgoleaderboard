@@ -21,24 +21,24 @@
       "tag": "01",
       "players": [
         {
+          "id": "p9",
+          "name": "sAMgpt 5K"
+        },
+        {
+          "id": "p2",
+          "name": "Spongoat"
+        },
+        {
           "id": "p5",
           "name": "GR4YZEE"
         },
         {
-          "id": "p8",
-          "name": "Aatori"
+          "id": "p7",
+          "name": "ECKS"
         },
         {
           "id": "p6",
           "name": "cantlon"
-        },
-        {
-          "id": "p10",
-          "name": "Coach gørø / NOT ON MY WATCH"
-        },
-        {
-          "id": "p7",
-          "name": "ECKS"
         }
       ]
     },
@@ -48,16 +48,16 @@
       "tag": "02",
       "players": [
         {
-          "id": "p9",
-          "name": "sAMgpt 5K"
-        },
-        {
           "id": "p3",
           "name": "Almost banned"
         },
         {
-          "id": "p2",
-          "name": "Spongoat"
+          "id": "p8",
+          "name": "Aatori"
+        },
+        {
+          "id": "p10",
+          "name": "Coach gørø / NOT ON MY WATCH"
         },
         {
           "id": "p4",
@@ -85,7 +85,7 @@
       ],
       "result": null,
       "label": "Single Game · 5v5",
-      "map": "Nuke"
+      "map": "Dust2"
     }
   ],
   "history": [],
