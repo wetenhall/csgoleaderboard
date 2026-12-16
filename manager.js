@@ -704,6 +704,22 @@ if (typeof document !== 'undefined') (() => {
           }catch(error){message.textContent=error.message;control.disabled=false;}
         };
         body.append(control,message);
+        if(tracking){
+          const link=element('button','secondary',current.customSession.leetifyMatchId?'Change Leetify match':'Use Leetify match link');
+          link.type='button';
+          link.onclick=async()=>{
+            const value=prompt('Paste the Leetify match URL if the game is missing from player history. Leave blank to resume automatic search.',current.customSession.leetifyMatchId||'');
+            if(value===null)return;
+            try{
+              const next=structuredClone(current);
+              if(value.trim())next.customSession.leetifyMatchId=leetifyMatchId(value.trim().replace(/\/details-general\/?(?:[?#].*)?$/i,''));
+              else delete next.customSession.leetifyMatchId;
+              await publish(next,'Update Leetify lookup for tracked fixture');
+            }catch(error){message.textContent=error.message;}
+          };
+          if(current.customSession.leetifyMatchId)message.textContent='Checking the linked match against this fixture. Reload saved data after import.';
+          body.append(link);
+        }
       }
       const solo=current.teamSize===1 && !match.result?.importSource;
       const form = element('form','result-form'); const scores = names.map((name,i) => numeric(`${name} — ${solo?'kills':'rounds won'}`,match.result?.scores[i],99));

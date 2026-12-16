@@ -58,7 +58,7 @@ test('profile follows UUID through name changes, including empty records',()=>{
   assert.deepEqual(customProfile(data,'empty'),{games:[],maps:[]});
   assert.equal(customProfile(data,people[3].id).games[0].outcome,'Loss');
 });
-test('worker ignores inactive games, persists once, retries a GitHub conflict, and assigns correct slots',async()=>{
+for(const direct of [false,true])test('worker verifies '+(direct?'a linked match':'player history')+' and persists once across GitHub retries',async()=>{
   const data=makeTournament(people.map((p,i)=>({id:'p'+i,name:'Player '+i})),2,{name:'Test'},undefined,0,['Nuke'],2,'single');
   const fixture=data.matches[0].id;
   let stored=[],calls=0,saved,conflict=true;
@@ -69,7 +69,10 @@ test('worker ignores inactive games, persists once, retries a GitHub conflict, a
       if(opt.method==='GET')return Response.json(stored);
       stored.push(JSON.parse(opt.body));return new Response(null,{status:201});
     }
-    if(url.includes('profile/matches'))return Response.json([match]);
+    if(url.includes('profile/matches')){
+      assert.equal(direct,false);
+      return Response.json([match]);
+    }
     if(url.includes('v2/matches'))return Response.json(match);
     throw Error('unexpected request');
   });
@@ -80,6 +83,7 @@ test('worker ignores inactive games, persists once, retries a GitHub conflict, a
   await cloud.sync(io);assert.equal(calls,0);
   const roster=data.matches[0].sources.map(s=>data.teams.find(t=>t.id===s.team));
   data.activeMatchId=fixture;data.customSession={...session,fixture,slots:roster.map(t=>t.players.map(p=>p.id))};
+  if(direct)data.customSession.leetifyMatchId=match.id;
   await assert.rejects(cloud.sync(io),/conflict/);
   conflict=false;await cloud.sync(io);
   assert.equal(stored.length,1);
