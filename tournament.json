@@ -25,16 +25,16 @@
           "name": "Almost banned"
         },
         {
-          "id": "p6",
-          "name": "cantlon"
-        },
-        {
           "id": "p2",
           "name": "Spongoat"
         },
         {
-          "id": "p8",
-          "name": "Aatori"
+          "id": "p10",
+          "name": "Coach gørø / NOT ON MY WATCH"
+        },
+        {
+          "id": "p9",
+          "name": "sAMgpt 5K"
         },
         {
           "id": "p7",
@@ -52,20 +52,20 @@
           "name": "Moothammed"
         },
         {
-          "id": "p10",
-          "name": "Coach gørø / NOT ON MY WATCH"
+          "id": "p5",
+          "name": "GR4YZEE"
         },
         {
           "id": "p1",
           "name": "Dan"
         },
         {
-          "id": "p9",
-          "name": "sAMgpt 5K"
+          "id": "p6",
+          "name": "cantlon"
         },
         {
-          "id": "p5",
-          "name": "GR4YZEE"
+          "id": "p8",
+          "name": "Aatori"
         }
       ]
     }
@@ -85,7 +85,7 @@
       ],
       "result": null,
       "label": "Single Game · 5v5",
-      "map": "Dust2"
+      "map": "Mirage"
     }
   ],
   "history": [],
