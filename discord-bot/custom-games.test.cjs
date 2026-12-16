@@ -168,3 +168,25 @@ for(const direct of [false,true])test('worker verifies '+(direct?'a linked match
   assert.ok(!saved.customSession);
   assert.ok(!JSON.stringify(saved).includes(people[0].steam_id));
 });
+
+test('6v6 Discord singles track linked players once and sort every voice slot',()=>{
+  const {trackPublishedSingle}=require('../manager.js');
+  const {resolveTournament}=require('../app.js');
+  const {voicePlan}=require('./game-night.cjs');
+  const players=Array.from({length:12},(_,i)=>({id:'p'+i,name:'Player '+i,userId:String(i)}));
+  const d=makeTournament(players,6,{name:'Lobby'},undefined,0,['Nuke'],2,'single');
+  d.discordEventId='event';
+  d.verifiedRoster={};
+  for(const team of d.teams)for(const p of team.players){p.guest=true;d.verifiedRoster[p.name]=null;}
+  assert.equal(trackPublishedSingle(d,resolveTournament),false);
+  const player=d.teams[1].players[5];
+  delete player.guest;
+  d.verifiedRoster[player.name]=randomUUID();
+  assert.equal(trackPublishedSingle({...d,gameProvider:'faceit'},resolveTournament),false);
+  assert.equal(trackPublishedSingle(d,resolveTournament),true);
+  assert.equal(trackPublishedSingle(d,resolveTournament),false);
+  assert.deepEqual(d.customSession.ids.flat().filter(Boolean),[d.verifiedRoster[player.name]]);
+  const plan=voicePlan(d,{id:'event',players});
+  assert.deepEqual(plan.map(t=>t.members.length),[6,6]);
+  assert.equal(new Set(plan.flatMap(t=>t.members)).size,12);
+});

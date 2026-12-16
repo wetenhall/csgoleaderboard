@@ -190,5 +190,48 @@
     "Lieutenant Dan": "98179c83-413b-4ffb-a4a2-9db5f151eda8",
     "ECKS": "850289ef-7aef-413c-9899-0c5c499526c0",
     "Aatori": "5f6d80b9-0478-4325-b104-9e1a6b9fc4f7"
+  },
+  "activeMatchId": "f1",
+  "customSession": {
+    "id": "94add1e3-7b73-493c-b894-bda13f6764a4",
+    "at": "2026-12-16T22:02:52Z",
+    "fixture": "f1",
+    "map": "Mirage",
+    "ids": [
+      [
+        "275653d5-bc6d-49d5-9560-9cd4429ac724",
+        "0709a62e-796d-42a3-adaa-db63651f3377",
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        "98179c83-413b-4ffb-a4a2-9db5f151eda8",
+        "79eae635-cdcc-4fb6-a809-55acfb583e78",
+        "5f6d80b9-0478-4325-b104-9e1a6b9fc4f7",
+        "69e52f37-1066-49ef-b339-ea4aa7ce0d72",
+        "850289ef-7aef-413c-9899-0c5c499526c0",
+        null
+      ]
+    ],
+    "slots": [
+      [
+        "p5",
+        "p7",
+        "p3",
+        "p1",
+        "p4",
+        "p2"
+      ],
+      [
+        "p10",
+        "p8",
+        "p12",
+        "p9",
+        "p11",
+        "p6"
+      ]
+    ]
   }
 }

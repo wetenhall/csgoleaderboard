@@ -301,6 +301,21 @@ function validateData(data, resolve) {
   }
   return data;
 }
+function trackPublishedSingle(data,resolve,at=new Date().toISOString()){
+  if(data.format!=='single' || data.gameProvider==='faceit' || !data.discordEventId ||
+    !data.verifiedRoster || data.customSession || data.matches.length!==1)return false;
+  const state=resolve(data),match=state.matches[0];
+  if(!match.map || match.result || !match.ids.every(id=>state.teams.has(id)))return false;
+  const teams=match.ids.map(id=>state.teams.get(id).players);
+  const ids=teams.map(team=>team.map(p=>p.guest?null:
+    Object.hasOwn(data.verifiedRoster,p.name)?data.verifiedRoster[p.name]:undefined));
+  const tracked=ids.flat().filter(id=>id!==null);
+  if(!tracked.length || tracked.some(id=>typeof id!=='string' || !/^[a-f0-9-]{36}$/.test(id)) ||
+     new Set(tracked).size!==tracked.length)return false;
+  data.activeMatchId=match.id;
+  data.customSession={id:crypto.randomUUID(),at,fixture:match.id,map:match.map,ids,slots:teams.map(t=>t.map(p=>p.id))};
+  return true;
+}
 // Each published draw owns one History entry. Keep the active draw editable.
 function updateGameHistory(data,resolve){
   const state=resolve(data);
@@ -355,7 +370,7 @@ function drawPublishReason(draw,state) {
   if(draw.format==='single' && !state.drawnMap)return 'Choose a map selection method, confirm it, then select the match map before publishing.';
   return '';
 }
-if (typeof module !== 'undefined') module.exports = { bestOfThreeFinal, undoResultChange, drawPublishReason, makeTournament, orderedMatches, playerTotals, validateData, applyResult, MAP_POOLS, assignMaps, emptyTournament, tournamentAwards, updateHeaders, repositorySettings, soloDrawGroups, drawTeamMembers };
+if (typeof module !== 'undefined') module.exports = { trackPublishedSingle, bestOfThreeFinal, undoResultChange, drawPublishReason, makeTournament, orderedMatches, playerTotals, validateData, applyResult, MAP_POOLS, assignMaps, emptyTournament, tournamentAwards, updateHeaders, repositorySettings, soloDrawGroups, drawTeamMembers };
 if (typeof document !== 'undefined') (() => {
   const $ = id => document.getElementById(id);
   const repository=repositorySettings(document.querySelector('meta[name=dashboard-repository]')?.content,document.querySelector('meta[name=dashboard-branch]')?.content,location.hostname,location.pathname);
@@ -519,11 +534,12 @@ if (typeof document !== 'undefined') (() => {
   }
   const decode = content => new TextDecoder().decode(Uint8Array.from(atob(content.replace(/\s/g,'')),c=>c.charCodeAt(0)));
   const encode = data => btoa(Array.from(new TextEncoder().encode(JSON.stringify(data,null,2)+'\n'),b=>String.fromCharCode(b)).join(''));
-  async function publish(next, message) {
+  async function publish(next, message, newDraw=false) {
     if (!isOrganiser() || busy) throw Error('Connect as organiser before publishing.');
     if(next.discordEventId && next.verifiedRoster){
       for(const p of next.teams.flatMap(t=>t.players))if(next.verifiedRoster[p.name]===null)p.guest=true;
     }
+    if(newDraw && !localPreview && typeof customArchive!=='undefined' && customArchive)trackPublishedSingle(next,resolveTournament);
     if(next.activeMatchId){const active=resolveTournament(next).matches.find(m=>m.id===next.activeMatchId);if(!active || active.result || active.skipped || !active.ids.every(Boolean))delete next.activeMatchId;}
     if(next.customSession && (next.customSession.fixture!==next.activeMatchId || next.gameProvider==='faceit'))delete next.customSession;
     validateData(next, resolveTournament);
@@ -727,7 +743,7 @@ if (typeof document !== 'undefined') (() => {
       if(typeof customArchive!=='undefined' && customArchive && isOrganiser() && !localPreview && !match.result && current.gameProvider!=='faceit'){
         const tracking=current.customSession?.fixture===match.id;
         const control=element('button','secondary',tracking?'Stop custom tracking':'Start custom game · Auto-score');
-        const message=element('p','rules',tracking?'Waiting for Leetify. Reload saved data after the game.':'Start before the first round. Guests are excluded from player stats.');
+        const message=element('p','rules',tracking?'Waiting for Leetify. If a finished game is missing from player history, use its match link below. Reload saved data after import.':'Start before the first round. Guests are excluded from player stats.');
         control.type='button';
         control.onclick=async()=>{
           control.disabled=true;
@@ -748,7 +764,7 @@ if (typeof document !== 'undefined') (() => {
             if(value===null)return;
             try{
               const next=structuredClone(current);
-              if(value.trim())next.customSession.leetifyMatchId=leetifyMatchId(value.trim().replace(/\/details-general\/?(?:[?#].*)?$/i,''));
+              if(value.trim())next.customSession.leetifyMatchId=leetifyMatchId(value.trim().replace(/\/(?:details-general|your-match)\/?(?:[?#].*)?$/i,''));
               else delete next.customSession.leetifyMatchId;
               await publish(next,'Update Leetify lookup for tracked fixture');
             }catch(error){message.textContent=error.message;}
@@ -1470,7 +1486,7 @@ if (typeof document !== 'undefined') (() => {
   $('publish-draw').onclick=async()=>{if($('publish-draw').disabled){announce($('publish-status').textContent);return;}try{const next=structuredClone(draw);next.gameProvider=$('game-provider').value;if(!rematchSource){next.serverAddress='';delete next.serverPassword;}if(loadedDiscordEvent){next.discordEventId=loadedDiscordEvent.id;if(loadedDiscordEvent.playerIds)next.verifiedRoster=structuredClone(loadedDiscordEvent.playerIds);
     const profiles={...current.leetifyProfiles,...Object.fromEntries(Object.entries(loadedDiscordEvent.steamIds||{}).map(([name,id])=>[name.normalize('NFKC').toLowerCase(),'https://leetify.com/app/profile/'+id]))};
     if(Object.keys(profiles).length)next.leetifyProfiles=profiles;
-    next.name=loadedDiscordEvent.title;next.headers={...next.headers,banner:loadedDiscordEvent.title};}else if(rematchSource && current.discordEventId){next.discordEventId=current.discordEventId;next.verifiedRoster=current.verifiedRoster;}if(current.savedPlayers!==undefined)next.savedPlayers=structuredClone(current.savedPlayers);if(rematchSource && rematchSource!==JSON.stringify(current))throw Error('The saved match changed. Reload it and start the rematch again.');if(current.history)next.history=structuredClone(current.history);else delete next.history;if(rematchSource && !current.autoHistoryId && completedCup(current,resolveTournament))next.history=archiveCup(current,resolveTournament,emptyTournament,((current.headers?.banner || current.name)+' · '+(current.matches[0].map || '5v5')).slice(0,120)).history;await publish(next,'Publish new player draw and tournament groups');sendLiveDraw(next.teams);watchingDraw=false;stopAutoSpin();captainDraft=null;draw=null;selected=[];lock(false);$('captain-choices').replaceChildren();$('captain-case-grid').replaceChildren();manualAssignments=[];manualNames=[];rematchSource=null;gameNightUI?.renderDraft();$('draw-teams').querySelectorAll('input').forEach(input=>{input.disabled=true;});controls();setExpandedDraw(false);selectTab($('tab-leaderboard'));setupUI?.reset();setExpandedPublished(true);say('Teams published. Your '+(current.format==='single'?'match is ready on the Match tab.':'tournament is ready on the Leader board.'));}catch(error){announce(error.message,true);}};
+    next.name=loadedDiscordEvent.title;next.headers={...next.headers,banner:loadedDiscordEvent.title};}else if(rematchSource && current.discordEventId){next.discordEventId=current.discordEventId;next.verifiedRoster=current.verifiedRoster;}if(current.savedPlayers!==undefined)next.savedPlayers=structuredClone(current.savedPlayers);if(rematchSource && rematchSource!==JSON.stringify(current))throw Error('The saved match changed. Reload it and start the rematch again.');if(current.history)next.history=structuredClone(current.history);else delete next.history;if(rematchSource && !current.autoHistoryId && completedCup(current,resolveTournament))next.history=archiveCup(current,resolveTournament,emptyTournament,((current.headers?.banner || current.name)+' · '+(current.matches[0].map || '5v5')).slice(0,120)).history;await publish(next,'Publish new player draw and tournament groups',true);sendLiveDraw(next.teams);watchingDraw=false;stopAutoSpin();captainDraft=null;draw=null;selected=[];lock(false);$('captain-choices').replaceChildren();$('captain-case-grid').replaceChildren();manualAssignments=[];manualNames=[];rematchSource=null;gameNightUI?.renderDraft();$('draw-teams').querySelectorAll('input').forEach(input=>{input.disabled=true;});controls();setExpandedDraw(false);selectTab($('tab-leaderboard'));setupUI?.reset();setExpandedPublished(true);say('Teams published. Your '+(current.customSession?'match is tracking Leetify. Use Fixtures to link a missing game.':current.format==='single'?'match is ready on the Match tab.':'tournament is ready on the Leader board.'));}catch(error){announce(error.message,true);}};
   $('reset-edit-draw').onclick=()=>{
     if(busy || spinning || skippingAnimation)return;
     $('reset-draw').onclick();

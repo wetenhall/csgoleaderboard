@@ -50,7 +50,7 @@ function createOperations({cloud,client,data,save,admin,update,serial,refreshImp
     if(categories.size!==1)throw Error('Sort VC requires exactly one Discord category named custom games.');
     const category=categories.first();
     if(e.customGamesVoiceCategory!==category.id){e.customGamesVoiceCategory=category.id;save();}
-    e.voiceChannels ||= {};let moved=0,offline=0,unlinked=0;const failures=[];
+    e.voiceChannels ||= {};let already=0,moved=0,offline=0,unlinked=0;const failures=[];
     const reserved=new Set(Object.values(e.voiceChannels));
     for(const team of plan){
       let channel=e.voiceChannels[team.teamId]?await channelOrNull(guild,e.voiceChannels[team.teamId]):null;
@@ -63,7 +63,7 @@ function createOperations({cloud,client,data,save,admin,update,serial,refreshImp
           [...room.members.keys()].every(id=>team.members.includes(id)) &&
           room.permissionsFor(me)?.has([PermissionFlagsBits.ViewChannel,PermissionFlagsBits.Connect,PermissionFlagsBits.MoveMembers])
         );
-        channel=matches.find(room=>room.members.size>0) || matches.first();
+        channel=matches.sort((a,b)=>b.members.size-a.members.size).first();
         if(!channel){
           channel=await guild.channels.create({name:team.name,type:ChannelType.GuildVoice,parent:category.id,reason:'Organiser requested team voice channels'});
           e.voiceChannels[team.teamId]=channel.id;
@@ -76,8 +76,22 @@ function createOperations({cloud,client,data,save,admin,update,serial,refreshImp
       }
       if(!channel.permissionsFor(me)?.has([PermissionFlagsBits.ViewChannel,PermissionFlagsBits.Connect,PermissionFlagsBits.MoveMembers])){failures.push(team.name+': channel permissions blocked moving');continue;}
       unlinked+=tournament.teams.find(t=>t.id===team.teamId).players.length-team.members.length;
-      for(const id of team.members){const voice=guild.voiceStates.cache.get(id);if(!voice?.channelId){offline++;continue;}if(voice.channelId===channel.id)continue;try{await (await guild.members.fetch(id)).voice.setChannel(channel,'Organiser clicked Sort VC');moved++;}catch{failures.push('Could not move a registered player into '+team.name);}}
-    }return 'Sort VC complete: '+moved+' moved, '+offline+' not in voice, '+unlinked+' without a unique Discord registration link.'+(failures.length?'\n'+failures.slice(0,8).join('\n'):'');
+      for(const id of team.members){
+        const name=e.players.find(p=>p.userId===id)?.name || 'Player';
+        let voice=guild.voiceStates.cache.get(id);
+        if(!voice?.channelId && guild.voiceStates.fetch){
+          try{voice=await guild.voiceStates.fetch(id,{force:true});}
+          catch(err){if(err.status!==404){failures.push(name+' voice status unavailable');continue;}}
+        }
+        if(!voice?.channelId){offline++;failures.push(name+' is not in voice');continue;}
+        if(voice.channelId===channel.id){already++;continue;}
+        try{
+          const member=await guild.members.fetch(id);
+          await member.voice.setChannel(channel,'Organiser clicked Sort VC');
+          moved++;
+        }catch(err){failures.push(name+' could not move into '+team.name+' ('+(err.code||'Discord error')+')');}
+      }
+    }return 'Sort VC complete: '+moved+' moved, '+already+' already in place out of '+plan.reduce((n,t)=>n+t.members.length,0)+' linked players, '+offline+' not in voice, '+unlinked+' without a unique Discord registration link.'+(failures.length?'\n'+failures.slice(0,8).join('\n'):'');
   }
   async function cleanup(e){const guild=await client.guilds.fetch(env.DISCORD_GUILD_ID);let removed=0,occupied=0;e.voiceChannels ||= {};const trackedCategories=new Set([e.voiceCategory,e.customGamesVoiceCategory].filter(Boolean));for(const [team,id] of Object.entries(e.voiceChannels)){const channel=await channelOrNull(guild,id);if(!channel){delete e.voiceChannels[team];save();continue;}if(channel.type!==ChannelType.GuildVoice || !trackedCategories.has(channel.parentId))continue;if(channel.members.size){occupied++;continue;}await channel.delete('Organiser requested game-night cleanup');delete e.voiceChannels[team];removed++;save();}if(e.voiceCategory && e.voiceCategory!==e.customGamesVoiceCategory && !Object.keys(e.voiceChannels).length){const category=await guild.channels.fetch(e.voiceCategory).catch(()=>null);if(category && category.type===ChannelType.GuildCategory && !category.children.cache.size){await category.delete('Organiser requested cleanup');delete e.voiceCategory;save();}}return removed+' empty team channels removed; '+occupied+' occupied channels kept.';}
   async function syncCard(e,key,payload){const signature=JSON.stringify(payload),old=e[key];if(old?.signature===signature)return;const channel=await client.channels.fetch(e.channelId),registration=await channel.messages.fetch(e.messageId);let message=old?.id?await channel.messages.fetch(old.id).catch(error=>{if(error.code!==10008)throw error;return null;}):null;if(message)await message.edit(payload);else message=await registration.reply({...payload,allowedMentions:{parse:[],repliedUser:false}});e[key]={id:message.id,signature};save();}
