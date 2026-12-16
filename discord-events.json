@@ -528,6 +528,27 @@
       "steamIds": {
         "GR4YZEE": "76561197962400947"
       }
+    },
+    {
+      "id": "df214f39-fad4-4cd8-bdb9-acc146b70afb",
+      "title": "5v5 16th Dec",
+      "players": [
+        "Dan",
+        "Spongoat",
+        "Almost banned",
+        "Moothammed",
+        "GR4YZEE",
+        "cantlon",
+        "ECKS",
+        "Aatori",
+        "sAMgpt 5K",
+        "Coach gørø / NOT ON MY WATCH"
+      ],
+      "publishedAt": "2026-12-16T16:59:45.373Z",
+      "steamIds": {
+        "GR4YZEE": "76561197962400947",
+        "Coach gørø / NOT ON MY WATCH": "76561198754188705"
+      }
     }
   ],
   "faceitRefreshRequest": {
