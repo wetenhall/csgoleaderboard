@@ -24,7 +24,15 @@ function candidate(raw,session,teams,source,now=Date.now()){
     for(const p of team){
       const row=stats.get(p.steam_id);
       if(row?.initial_team_number!==numbers[side])return;
-      players.push({id:p.id,side,kills:row.total_kills,deaths:row.total_deaths,assists:row.total_assists});
+      // The archive is public. Only copy explicitly supported numeric stats.
+      const entry={id:p.id,side,kills:row.total_kills,deaths:row.total_deaths,assists:row.total_assists};
+      const fields={kd:'kd_ratio',adr:'dpr',multi2k:'multi2k',multi3k:'multi3k',
+        multi4k:'multi4k',multi5k:'multi5k',leetify:'leetify_rating',
+        kast:'kast_percentage',hltv:'hltv_rating',performance:'personal_performance'};
+      for(const [key,field] of Object.entries(fields)){
+        if(Number.isFinite(row[field]))entry[key]=row[field];
+      }
+      players.push(entry);
     }
   }
   return {session_id:session.id,match_id:game.matchId,finished_at:raw.finished_at,map:session.map,

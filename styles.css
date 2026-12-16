@@ -1651,3 +1651,8 @@ body:has(#tab-custom[aria-selected=true]) :is(.intro,.overview){display:none}
 .custom-metrics{clear:both;display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px}
 .custom-metrics div{background:var(--bg);padding:12px;color:var(--muted)}
 .custom-metrics strong{display:block;font:700 23px var(--ui);color:var(--accent)}
+.custom-averages{margin-top:10px}
+.custom-averages div{display:flex;flex-direction:column;justify-content:space-between}
+.custom-averages span{font:600 15px var(--ui)}
+.custom-averages small{font-size:12px;color:var(--muted)}
+#custom-profile-content .custom-averages+p{color:var(--muted);font-size:14px}

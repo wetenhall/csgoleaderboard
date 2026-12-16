@@ -34,6 +34,25 @@ const match={id:randomUUID(),map_name:'de_nuke',started_at:iso(-1700000),finishe
   team_scores:[{team_number:1,score:5},{team_number:2,score:13}],
   stats:people.map((p,i)=>({name:'in-game alias',steam64_id:p.steam_id,initial_team_number:i<2?2:1,total_kills:15-i,total_assists:i,total_deaths:10}))};
 const game=candidate(match,session,teams,'custom');
+test('per-game averages preserve zeroes, skip absent values and use only public stats',()=>{
+  const {customAverages,customProfile,formatCustomStat}=require('../custom-archive.js');
+  const raw=structuredClone(match);
+  Object.assign(raw.stats[0],{dpr:73.04,multi2k:2,multi3k:0,multi4k:1,multi5k:0,leetify_rating:-0.0519,kd_ratio:1.5});
+  const first=candidate(raw,session,teams,'custom');
+  Object.assign(raw.stats[0],{dpr:90,multi2k:0,leetify_rating:0.01,kd_ratio:0.5});
+  const second=candidate(raw,session,teams,'custom');
+  const games=customProfile({games:[first,second,game]},people[0].id).games;
+  const avg=Object.fromEntries(customAverages(games).map(m=>[m.key,m]));
+  assert.equal(avg.adr.count,2);
+  assert.equal(formatCustomStat('adr',avg.adr.value,true),'81.52');
+  assert.equal(avg.multi2k.value,1);
+  assert.equal(avg.multi5k.value,0);
+  assert.equal(avg.kast.value,null);
+  assert.equal(formatCustomStat('leetify',avg.leetify.value),'-2.10');
+  assert.equal(formatCustomStat('leetify',0.015),'+1.50');
+  assert.equal(formatCustomStat('hltv',null),'—');
+  assert.ok(!JSON.stringify(first).includes('steam64_id'));
+});
 test('exact identities resolve reversed sides and archive no Steam identifiers',()=>{
   assert.deepEqual(game.scores,[13,5]);
   assert.ok(candidate({...match,started_at:undefined},session,teams,'custom'));

@@ -11,6 +11,30 @@ function customTotals({players,games}){
   }
   return [...rows.values()].sort((a,b)=>b.wins-a.wins||b.kills-a.kills||a.name.localeCompare(b.name));
 }
+const customMetrics=[
+  ['kills','Kills'],['assists','Assists'],['deaths','Deaths'],['kd','K/D'],
+  ['adr','ADR'],['kast','KAST'],['multi2k','2K'],['multi3k','3K'],
+  ['multi4k','4K'],['multi5k','5K'],['hltv','HLTV Rating'],
+  ['leetify','Leetify Rating'],['performance','Personal Performance']
+];
+function metricValue(p,key){
+  if(Number.isFinite(p[key]))return p[key];
+  if(key==='kd' && p.deaths>0)return p.kills/p.deaths;
+  return null;
+}
+function customAverages(games){
+  return customMetrics.map(([key,label])=>{
+    const values=games.map(({player})=>metricValue(player,key)).filter(Number.isFinite);
+    return {key,label,count:values.length,value:values.length?values.reduce((a,b)=>a+b,0)/values.length:null};
+  });
+}
+function formatCustomStat(key,value,average=false){
+  if(!Number.isFinite(value))return '—';
+  if(key==='leetify')return (value>0?'+':'')+(100*value).toFixed(2);
+  if(key==='kast')return value.toFixed(1)+'%';
+  if(!average && ['kills','assists','deaths','multi2k','multi3k','multi4k','multi5k'].includes(key))return String(value);
+  return value.toFixed(2);
+}
 function customProfile(data,id){
   const games=[],maps=new Map();
   for(const game of data.games){
@@ -25,7 +49,7 @@ function customProfile(data,id){
   }
   return {games,maps:[...maps.values()].sort((a,b)=>b.games-a.games)};
 }
-if(typeof module!=='undefined')module.exports={customTotals,customProfile};
+if(typeof module!=='undefined')module.exports={customTotals,customProfile,customAverages,formatCustomStat};
 const customArchive=typeof document==='undefined'?null:(()=>{
   const root=document.getElementById('panel-custom');
   const config=document.querySelector('meta[name="custom-archive"]');
@@ -75,7 +99,16 @@ const customArchive=typeof document==='undefined'?null:(()=>{
       for(const [label,value] of [['Games',row.games],['Win rate',Math.round(row.wins/row.games*100)+'%'],['K/D',ratio(row.kills,row.deaths)],['K / D / A',[row.kills,row.deaths,row.assists].join(' / ')]]){
         const metric=node('div');metric.append(node('span',label),node('strong',value));stats.append(metric);
       }
+      const averages=node('div');averages.className='custom-metrics custom-averages';
+      for(const {key,label,value,count} of customAverages(games)){
+        const metric=node('div');
+        metric.append(node('span',label),node('strong',formatCustomStat(key,value,true)));
+        if(count && count<games.length)metric.append(node('small',count+' of '+games.length+' games'));
+        averages.append(metric);
+      }
       content.append(stats,node('p',row.wins+' wins · '+(row.games-row.wins-row.draws)+' losses · '+row.draws+' draws'),
+        node('h3','Per-game averages'),averages,
+        node('p','Each game counts equally. A dash means no data. Missing stats are excluded from that average.'),
         node('h3','Maps'),table(['Map','Games','Wins','K/D'],maps.map(m=>[m.name,m.games,m.wins,ratio(m.kills,m.deaths)])),
         node('h3','Match history'),table(['Date','Map','Result','K','D','A'],games.map(({game,player,scores,outcome})=>
           [new Date(game.date).toLocaleDateString(),game.map,outcome+' · '+scores.join('–'),player.kills,player.deaths,player.assists])));
@@ -109,8 +142,9 @@ const customArchive=typeof document==='undefined'?null:(()=>{
         summary.append(node('strong',game.map+'  ·  '+game.scores.join(' – ')),node('span',new Date(game.date).toLocaleString()));
         card.append(summary);
         for(const side of [0,1]){
-          card.append(table(['Team '+(side+1)+' · '+game.scores[side]+' rounds','Kills','Deaths','Assists'],
-            game.players.filter(p=>p.side===side).map(p=>[nameButton(p.id),p.kills,p.deaths,p.assists])));
+          const columns=customMetrics.filter(([key])=>game.players.some(p=>Number.isFinite(metricValue(p,key))));
+          card.append(table(['Team '+(side+1)+' · '+game.scores[side]+' rounds',...columns.map(([,label])=>label)],
+            game.players.filter(p=>p.side===side).map(p=>[nameButton(p.id),...columns.map(([key])=>formatCustomStat(key,metricValue(p,key)))])));
         }
         list.append(card);
       }
