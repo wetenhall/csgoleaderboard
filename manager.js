@@ -6,6 +6,12 @@ const MAP_POOLS = {
   4: ['Mirage','Dust2','Inferno','Nuke','Ancient','Anubis','Vertigo','Cache','Train','Overpass','Office','Italy','Cobblestone'],
   5: ['Mirage','Dust2','Inferno','Nuke','Ancient','Anubis','Vertigo','Cache','Train','Overpass','Office','Italy','Cobblestone']
 };
+// Discord registration allows up to 64 players. Larger teams use one shared map pool.
+const MAX_SINGLE_SIZE=32;
+for(let n=6;n<=MAX_SINGLE_SIZE;n++)MAP_POOLS[n]=MAP_POOLS[5];
+function validTeamSize(size,format){
+  return Number.isInteger(size) && size>=1 && size<=(format==='single'?MAX_SINGLE_SIZE:5);
+}
 function assignMaps(data, maps) {
   if (data.teamSize === 1) {
     delete data.mapPool;
@@ -87,12 +93,12 @@ function bestOfThreeFinal(data){
 }
 function drawTeamMembers(players,size,total=players.length) {
   const count=total/size;
-  return Array.from({length:count},(_,i)=>size===5?players.filter((player,index)=>index%count===i):players.slice(i*size,(i+1)*size));
+  return Array.from({length:count},(_,i)=>size>=5?players.filter((player,index)=>index%count===i):players.slice(i*size,(i+1)*size));
 }
 function makeTournament(players, size, template, groupOrder, groupCount = players.length / size < 6 ? 1 : 2, maps = MAP_POOLS[size], qualifiersPerGroup = 2, format = 'groups') {
-  if (![1, 2, 3, 4, 5].includes(size) || players.length < size * 2 || players.length % size || new Set(players.map(p => p.id)).size !== players.length) throw Error('Select enough unique players for at least two complete teams.');
+  if (!validTeamSize(size,format) || players.length < size * 2 || players.length % size || new Set(players.map(p => p.id)).size !== players.length) throw Error('Select enough unique players for at least two complete teams.');
   if(!['groups','knockout','double','single'].includes(format))throw Error('Invalid tournament format.');
-  if(format==='single' && (size<2 || players.length!==size*2))throw Error('Single Game needs exactly '+(size*2)+' players in two '+size+'v'+size+' teams (2v2–5v5 only).');
+  if(format==='single' && (size<2 || players.length!==size*2))throw Error('Single Game needs exactly '+(size*2)+' players in two '+size+'v'+size+' teams (2v2–32v32 only).');
   if(format==='knockout' || format==='double' || format==='single')groupCount=0;
   const data = structuredClone(template);
   delete data.retiredPlayers;delete data.resultRevisions;delete data.autoHistoryId;delete data.customSession;delete data.verifiedRoster;delete data.discordEventId;delete data.activeMatchId;delete data.mapMethod;delete data.mapVeto;
@@ -134,7 +140,7 @@ function makeTournament(players, size, template, groupOrder, groupCount = player
   if(format==='double')data.matches=doubleElimination(ids);
   if(format==='single')data.matches[0].label='Single Game · '+size+'v'+size;
   data.teamSize = size;
-  data.mode = size === 1 ? '1v1' : size === 2 ? 'duos' : size === 3 ? 'trios' : size === 4 ? 'quads' : 'squads';
+  data.mode = size === 1 ? '1v1' : size === 2 ? 'duos' : size === 3 ? 'trios' : size === 4 ? 'quads' : size===5 ? 'squads' : size+'v'+size;
   return assignMaps(data,maps);
 }
 function roundRobinPairs(teams) {
@@ -248,7 +254,7 @@ function validateData(data, resolve) {
   if(data.teams.some(t=>t.captainId!==undefined && !t.players?.some(p=>p.id===t.captainId)))throw Error('Captain must belong to their team.');
   if(data.teams.some(t=>(t.players || []).some(p=>p.rating!==undefined && (!Number.isInteger(p.rating) || p.rating<1 || p.rating>5))))throw Error('Player ratings must be from 1 to 5.');
   if (data.headers !== undefined) updateHeaders(data,data.headers?.brand,data.headers?.banner);
-  if(data.format==='single' && (![2,3,4,5].includes(data.teamSize) || data.teams.length!==2 || data.groups.length!==0 || data.matches.length!==1 || data.matches[0].id!=='f1'))throw Error('Single Game needs two complete teams and exactly one fixture.');
+  if(data.format==='single' && ((!validTeamSize(data.teamSize,data.format) || data.teamSize<2) || data.teams.length!==2 || data.groups.length!==0 || data.matches.length!==1 || data.matches[0].id!=='f1'))throw Error('Single Game needs two complete teams and exactly one fixture.');
   if(data.history!==undefined){
     if(!Array.isArray(data.history) || new Set(data.history.map(e=>e?.id)).size!==data.history.length)throw Error('Invalid tournament history.');
     for(const entry of data.history){
@@ -280,7 +286,7 @@ function validateData(data, resolve) {
   }
   const players = data.teams.flatMap(t => t.players || []);
   if(data.retiredPlayers!==undefined && (!Array.isArray(data.retiredPlayers) || data.retiredPlayers.some(p=>!p || typeof p.id!=='string' || typeof p.name!=='string' || !p.name.trim() || p.name.length>40 || !teamIds.includes(p.teamId)) || new Set([...players,...data.retiredPlayers].map(p=>p.id)).size!==players.length+data.retiredPlayers.length))throw Error('Invalid substituted player history.');
-  if (players.length && (![1,2,3,4,5].includes(data.teamSize) || data.teams.some(t => t.players?.length !== data.teamSize) || new Set(players.map(p => p.id)).size !== players.length || players.some(p => typeof p.name !== 'string' || !p.name.trim() || p.name.length > 40))) throw Error('Invalid player rosters.');
+  if (players.length && (!validTeamSize(data.teamSize,data.format) || data.teams.some(t => t.players?.length !== data.teamSize) || new Set(players.map(p => p.id)).size !== players.length || players.some(p => typeof p.name !== 'string' || !p.name.trim() || p.name.length > 40))) throw Error('Invalid player rosters.');
   const state = resolve(data);
   if (orderedMatches(state.matches).some(m => !m)) throw Error('Missing scheduled match.');
   for (const match of state.matches) {
@@ -898,9 +904,20 @@ if (typeof document !== 'undefined') (() => {
     $('pool-count').textContent=`${count} selected · ${teams} ${size===1?'solo players':size===2?'complete duo teams':size+'v'+size+' teams'}`+(extra ? ` · Select ${size-extra} more or deselect ${extra} to make full teams.` : teams<2 ? ' · At least 2 entrants needed.' : $('tournament-format').value==='double' ? ' · Ready for double elimination.' : ' · Choose your group count before publishing.');$('start-draw').disabled=locked || teams<2 || extra!==0;
   }
   function selectedMaps() { return [...$('map-options').querySelectorAll('input:checked')].map(input=>input.value); }
+  const largeTeams=element('optgroup');
+  largeTeams.label='Large teams · Single game';
+  for(let size=6;size<=MAX_SINGLE_SIZE;size++){
+    const mode=size+'v'+size;
+    largeTeams.append(new Option(mode+' · '+(size*2)+' players',String(size)));
+    $('career-mode').append(new Option(mode,mode));
+  }
+  $('team-size').append(largeTeams);
   function renderMapOptions() {
     $('map-options').replaceChildren();
     const solo = Number($('team-size').value) === 1;
+    const large=Number($('team-size').value)>5;
+    for(const option of $('tournament-format').options)if(option.value!=='single')option.disabled=large;
+    if(large)$('tournament-format').value='single';
     $('team-creation-label').hidden=false;
     for(const value of ['manual','captains'])$('team-creation').querySelector('option[value="'+value+'"]').disabled=solo;
     if(solo && ['manual','captains'].includes($('team-creation').value))$('team-creation').value='wheel';
@@ -935,7 +952,7 @@ if (typeof document !== 'undefined') (() => {
   function updateMapCount() { const count=selectedMaps().length; $('map-count').textContent=count ? count+' maps selected' : 'Select at least one map before publishing.'; }
   $('tournament-format').onchange=()=>{if($('tournament-format').value!=='groups')$('group-count').value='0';else $('group-count').value='1';renderMapOptions();selectionCount();controls();};
   $('team-size').onchange=()=>{
-    if(Number($('team-size').value)===5){
+    if(Number($('team-size').value)>=5){
       const singleOption=$('tournament-format').querySelector('option[value="single"]');
       singleOption.hidden=singleOption.disabled=false;
       $('tournament-format').value='single';$('group-count').value='0';
@@ -1072,7 +1089,7 @@ if (typeof document !== 'undefined') (() => {
       });
       return;
     }
-    const nextTeam=captainDraft?captainDraft.turn%2:size===5?selected.length%(total/size):Math.floor(selected.length/size);
+    const nextTeam=captainDraft?captainDraft.turn%2:size>=5?selected.length%(total/size):Math.floor(selected.length/size);
     $('draw-progress-label').textContent=total?selected.length+' of '+total+' players selected · '+(remaining.length?'Next: Team '+String(nextTeam+1).padStart(2,'0'):'All teams complete'):'Load players to start';
     const drawnTeams=draw?draw.teams.map(t=>t.players):captainDraft?captainDraft.teams.map(t=>t.players):drawTeamMembers(selected,size,total);
     let swapSelection, dragPlayer;
@@ -1397,10 +1414,10 @@ if (typeof document !== 'undefined') (() => {
       });
       paintWheel(names,target,index);
       lastPick={remaining:[...remaining],captainDraft:null};
-      remaining.splice(index,1);selected.push(picked);const size=Number($('team-size').value),team=size===5?(selected.length-1)%((selected.length+remaining.length)/size)+1:Math.ceil(selected.length/size);
+      remaining.splice(index,1);selected.push(picked);const size=Number($('team-size').value),team=size>=5?(selected.length-1)%((selected.length+remaining.length)/size)+1:Math.ceil(selected.length/size);
       const destination=size===1 && $('tournament-format').value==='groups' && Number($('group-count').value)>0?'Group '+String.fromCharCode(65+(selected.length-1)%Number($('group-count').value)):'Team '+String(team).padStart(2,'0');
       $('reveal-avatar').textContent=initials(picked.name);$('reveal-name').textContent=picked.name;$('reveal-label').textContent='JOINING '+destination.toUpperCase();$('player-reveal').classList.add('revealed');
-      const teamComplete=size===5?drawTeamMembers(selected,size,selected.length+remaining.length)[team-1].length===size:selected.length%size===0;
+      const teamComplete=size>=5?drawTeamMembers(selected,size,selected.length+remaining.length)[team-1].length===size:selected.length%size===0;
       playTone(teamComplete?1046:784,0.24);
       announce(picked.name+' joins '+destination+'. '+(size!==1 && teamComplete?'Team complete! ':'')+remaining.length+' players remaining.');
       if(!remaining.length){
@@ -1616,6 +1633,11 @@ if (typeof document !== 'undefined') (() => {
     if(locked || busy || spinning || !isOrganiser())return false;
     if(!loadedDiscordEvent)customPlayerNames=$('pool-input').value;
     loadedDiscordEvent=event;
+    if(event && event.players.length>=4 && event.players.length<=64 && event.players.length%2===0 &&
+      (event.players.length>=12 || Number($('team-size').value)>5)){
+      $('team-size').value=String(event.players.length/2);
+      $('team-size').onchange();
+    }
     $('pool-input').value=event?event.players.join('\n'):customPlayerNames;
     pool=[];selected=[];remaining=[];$('pool-list').replaceChildren();
     if($('pool-input').value.trim())loadPlayerPool();else selectionCount();
@@ -1705,7 +1727,7 @@ if (typeof document !== 'undefined') (() => {
     const source=structuredClone(current);discordEventUI?.resetChoice();loadedDiscordEvent=null;resetDrawState();rematchSource=JSON.stringify(current);
     $('team-creation').value=$('draw-animation').value;$('team-size').value=String(source.teamSize);$('tournament-format').value='single';$('group-count').value='0';renderMapOptions();
     $('map-options').querySelectorAll('input').forEach(input=>{input.checked=source.mapPool.includes(input.value);});updateMapCount();
-    selected=Array.from({length:source.teamSize},(_,i)=>source.teams.map(team=>structuredClone(team.players[i]))).flat();remaining=[];draw=source;delete draw.activeMatchId;delete draw.mapVeto;delete draw.mapMethod;draw.matches.forEach(match=>{match.result=null;});drawOrder=source.teams.map(t=>t.id);drawnMap=null;lock(true);$('pool-count').textContent=(source.teamSize*2)+' players retained · Two teams of '+source.teamSize+' · Rematch';configureDraw();controls();setupUI?.showDraw();selectTab($('tab-team-setup'),true);$('draw-stage').scrollIntoView({block:'start'});announce('Same teams are ready. Spin for a new map or use map vetoes. A completed previous match is archived when you publish.');
+    selected=Array.from({length:source.teamSize},(_,i)=>source.teams.map(team=>structuredClone(team.players[i]))).flat();remaining=[];draw=source;delete draw.autoHistoryId;delete draw.resultRevisions;delete draw.customSession;delete draw.activeMatchId;delete draw.mapVeto;delete draw.mapMethod;draw.matches.forEach(match=>{match.result=null;});drawOrder=source.teams.map(t=>t.id);drawnMap=null;lock(true);$('pool-count').textContent=(source.teamSize*2)+' players retained · Two teams of '+source.teamSize+' · Rematch';configureDraw();controls();setupUI?.showDraw();selectTab($('tab-team-setup'),true);$('draw-stage').scrollIntoView({block:'start'});announce('Same teams are ready. Spin for a new map or use map vetoes. A completed previous match is archived when you publish.');
   }});
   setupUI=createSetupStages({onRender:()=>{
     positionSetupMusic();queueMicrotask(syncWatchScreen);

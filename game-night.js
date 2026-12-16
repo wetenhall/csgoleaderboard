@@ -27,7 +27,7 @@ function balanceRosters(teams,random=Math.random,{defaultRating=3,maxRating=5}={
   if(players.some(p=>!Number.isInteger(rating(p)) || rating(p)<1 || rating(p)>maxRating))throw Error('Skill ratings must be whole numbers from 1 to '+maxRating+'.');
   const shuffled=players.map(p=>({p,key:random()})).sort((a,b)=>a.key-b.key).map(x=>x.p);
   let rosters;
-  if(teams.length===2){
+  if(teams.length===2 && size<=9){
     const total=players.reduce((sum,p)=>sum+rating(p),0);let best=Infinity,pick=[],ties=0;
     function choose(start,chosen,sum){if(chosen.length===size){const difference=Math.abs(total-2*sum);if(difference<best){best=difference;pick=[...chosen];ties=1;}else if(difference===best && random()<1/++ties)pick=[...chosen];return;}for(let i=start;i<=shuffled.length-(size-chosen.length);i++)choose(i+1,[...chosen,i],sum+rating(shuffled[i]));}
     choose(0,[],0);const indexes=new Set(pick);rosters=[shuffled.filter((p,i)=>indexes.has(i)),shuffled.filter((p,i)=>!indexes.has(i))];
@@ -40,7 +40,7 @@ function balanceRosters(teams,random=Math.random,{defaultRating=3,maxRating=5}={
 function rivalryRosters(players,pairs,random=Math.random){
   const size=players.length/2,byId=new Map(players.map(player=>[player.id,player]));
   const rosters=[[],[]],paired=new Set();
-  if(!Number.isInteger(size) || size<2 || size>5 || byId.size!==players.length || !pairs.length)throw Error('Select two complete teams and at least one rivalry.');
+  if(!Number.isInteger(size) || size<2 || size>32 || byId.size!==players.length || !pairs.length)throw Error('Select two complete teams and at least one rivalry.');
   for(const [first,second] of pairs){
     if(first===second || !byId.has(first) || !byId.has(second) || paired.has(first) || paired.has(second))throw Error('Each player can be in one rivalry.');
     paired.add(first);paired.add(second);
@@ -77,13 +77,13 @@ function advanceMapVeto(maps,teams,bans,map){
   return {bans:next,selected:left.length===1?left[0]:null};
 }
 function manualRosters(players,assignments,size){
-  if(![2,3,4,5].includes(size) || players.length<size*2 || players.length%size || assignments.length!==players.length)throw Error('Select enough players for complete teams.');
+  if(!Number.isInteger(size) || size<2 || size>32 || players.length<size*2 || players.length%size || assignments.length!==players.length)throw Error('Select enough players for complete teams.');
   const byId=new Map(players.map(p=>[p.id,p]));
   if(byId.size!==players.length || new Set(assignments).size!==players.length || assignments.some(id=>!byId.has(id)))throw Error('Assign every selected player once, with no empty slots.');
   return Array.from({length:players.length/size},(_,i)=>assignments.slice(i*size,(i+1)*size).map(id=>structuredClone(byId.get(id))));
 }
 function createCaptainCases(players,size,captains,caseOrder){
-  if(![2,3,4,5].includes(size) || players.length!==size*2 || new Set(players.map(p=>p.id)).size!==players.length)throw Error('Captain cases need exactly two complete teams.');
+  if(!Number.isInteger(size) || size<2 || size>32 || players.length!==size*2 || new Set(players.map(p=>p.id)).size!==players.length)throw Error('Captain cases need exactly two complete teams.');
   const byId=new Map(players.map(p=>[p.id,p]));
   if(captains.length!==2 || captains[0]===captains[1] || captains.some(id=>!byId.has(id)))throw Error('Choose two different captains from the selected players.');
   const remaining=players.filter(p=>!captains.includes(p.id));

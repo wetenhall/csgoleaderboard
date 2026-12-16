@@ -41,15 +41,20 @@ test('remembered organiser token persists on device and clears both device and l
   context.storeToken('');assert.equal(persistent.has('repo'),false);
   context.localStorage.setItem=()=>{throw Error('Storage unavailable');};assert.equal(context.storeToken('test-key'),false);
 });
-test('Single Game games support 2v2 through 5v5 with exactly two teams and a working result',()=>{
+test('Single Game games support 2v2 through 32v32 with exactly two teams and a working result',()=>{
   const {makeTournament,validateData,applyResult}=require('./manager.js');
-  for(const size of [2,3,4,5]){
+  for(const size of [2,3,4,5,6,7,8,10,32]){
     const players=Array.from({length:size*2},(_,i)=>({id:'p'+i,name:'Player '+i}));
     const cup=makeTournament(players,size,{name:'Custom match'},undefined,4,['Nuke'],2,'single');
     assert.equal(cup.groups.length,0);assert.equal(cup.matches.length,1);assert.equal(cup.matches[0].label,'Single Game · '+size+'v'+size);
     assert.ok(cup.teams.every(team=>team.players.length===size));validateData(cup,resolveTournament);
     const done=applyResult(cup,'f1',{teams:resolveTournament(cup).matches[0].ids,scores:[13,9]},resolveTournament).next;
     assert.equal(completedCup(done,resolveTournament),true);
+    assert.equal(done.history.length,1);
+    if(size>5){
+      assert.equal(require('./extras.js').cupMode(done.history[0].tournament),size+'v'+size);
+      assert.throws(()=>makeTournament(players,size,{name:'Invalid'},undefined,0,['Nuke'],2,'knockout'));
+    }
     assert.throws(()=>makeTournament([...players,...players.map(p=>({...p,id:p.id+'x'}))],size,{name:'Bad'},undefined,0,['Nuke'],2,'single'),/exactly/);
   }
 });
@@ -699,7 +704,7 @@ test('5v5 Single Game requires ten players and publishes one rotating-team fixtu
  const done=applyResult(cup,'f1',{teams:['t1','t2'],scores:[13,9]},resolveTournament).next;
  assert.equal(completedCup(done,resolveTournament),true);
  assert.throws(()=>makeTournament(players,2,{name:'Bad'},undefined,0,['Nuke'],2,'single'),/exactly 4/);
- assert.throws(()=>makeTournament(players.slice(0,2),1,{name:'Bad'},undefined,0,[],2,'single'),/2v2–5v5 only/);
+ assert.throws(()=>makeTournament(players.slice(0,2),1,{name:'Bad'},undefined,0,[],2,'single'),/2v2–32v32 only/);
  assert.throws(()=>makeTournament([...players,...players.map(p=>({...p,id:p.id+'x'}))],5,{name:'Bad'},undefined,0,['Nuke'],2,'single'),/exactly 10/);
  const bad=structuredClone(cup);bad.matches.push({...bad.matches[0],id:'f2'});assert.throws(()=>validateData(bad,resolveTournament),/exactly one/);
 });
