@@ -1630,3 +1630,24 @@ body:has(#tab-register[aria-selected=true]) :is(.intro,.overview) { display:none
 
 #draw-stage.rivalry-planning :is(.wheel-panel,.draw-roster,.draw-action-bar,.draw-animation-label,.draw-publish-actions){display:none}
 #draw-stage.rivalry-planning > #roster-reveal{grid-column:1/-1}
+body:has(#tab-custom[aria-selected=true]) :is(.intro,.overview){display:none}
+#panel-custom section{margin-block:20px}
+.custom-search{display:flex;align-items:center;gap:12px;margin-block:16px}
+.custom-search input{width:min(240px,60%);padding:9px}
+.custom-scroll{overflow-x:auto;margin-block:12px}
+.custom-scroll table{width:100%;min-width:0;white-space:nowrap;font-variant-numeric:tabular-nums}
+.custom-scroll :is(td,th){padding:10px;text-align:right}
+.custom-scroll :is(td,th):first-child{text-align:left}
+.custom-scroll button.custom-player{background:transparent;color:var(--accent);border:0;padding:4px 0;text-transform:none;font:700 18px var(--ui);letter-spacing:normal;cursor:pointer}
+.custom-player:hover{text-decoration:underline}
+#custom-games details{background:var(--panel);border:1px solid var(--border);margin-block:8px;padding:12px}
+#custom-games summary{cursor:pointer;font-size:18px}
+#custom-games summary span{color:var(--muted);margin-left:18px;font-size:15px}
+#custom-profile{width:min(720px,95vw);max-height:88dvh;padding:24px;color:var(--text);background:var(--panel);border:1px solid var(--border);border-top:3px solid var(--accent);overflow:auto}
+#custom-profile::backdrop{background:#070b10cc}
+#custom-profile form{float:right}
+#custom-profile h2{overflow-wrap:anywhere;text-transform:none}
+#custom-profile h3{margin:22px 0 0}
+.custom-metrics{clear:both;display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px}
+.custom-metrics div{background:var(--bg);padding:12px;color:var(--muted)}
+.custom-metrics strong{display:block;font:700 23px var(--ui);color:var(--accent)}

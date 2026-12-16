@@ -1,0 +1,151 @@
+function customTotals({players,games}){
+  const rows=new Map(Object.entries(players).map(([id,name])=>[id,{id,name,games:0,wins:0,draws:0,kills:0,deaths:0,assists:0}]));
+  for(const game of games)for(const p of game.players){
+    const row=rows.get(p.id);
+    if(!row)continue;
+    row.games++;
+    const diff=game.scores[p.side]-game.scores[1-p.side];
+    if(diff>0)row.wins++;
+    if(diff===0)row.draws++;
+    for(const key of ['kills','deaths','assists'])row[key]+=p[key];
+  }
+  return [...rows.values()].sort((a,b)=>b.wins-a.wins||b.kills-a.kills||a.name.localeCompare(b.name));
+}
+function customProfile(data,id){
+  const games=[],maps=new Map();
+  for(const game of data.games){
+    const player=game.players.find(p=>p.id===id);
+    if(!player)continue;
+    const scores=[game.scores[player.side],game.scores[1-player.side]];
+    const outcome=scores[0]===scores[1]?'Draw':scores[0]>scores[1]?'Win':'Loss';
+    games.push({game,player,scores,outcome});
+    const map=maps.get(game.map)||{name:game.map,games:0,wins:0,kills:0,deaths:0};
+    map.games++;map.wins+=Number(outcome==='Win');map.kills+=player.kills;map.deaths+=player.deaths;
+    maps.set(game.map,map);
+  }
+  return {games,maps:[...maps.values()].sort((a,b)=>b.games-a.games)};
+}
+if(typeof module!=='undefined')module.exports={customTotals,customProfile};
+const customArchive=typeof document==='undefined'?null:(()=>{
+  const root=document.getElementById('panel-custom');
+  const config=document.querySelector('meta[name="custom-archive"]');
+  if(!root || !config)return null;
+  document.getElementById('tab-custom').hidden=false;
+  const status=document.getElementById('custom-status');
+  function node(tag,text){
+    const el=document.createElement(tag);
+    if(text!==undefined)el.textContent=text;
+    return el;
+  }
+  function table(headers,rows){
+    const wrap=node('div'),grid=node('table');
+    wrap.className='custom-scroll';
+    const tr=grid.createTHead().insertRow();
+    for(const h of headers)tr.append(node('th',h));
+    const body=grid.createTBody();
+    for(const row of rows){
+      const line=body.insertRow();
+      for(const value of row)line.insertCell().append(value instanceof Node?value:String(value));
+    }
+    wrap.append(grid);
+    return wrap;
+  }
+  const dialog=document.getElementById('custom-profile');
+  const content=document.getElementById('custom-profile-content');
+  const search=document.getElementById('custom-search');
+  let last='',archive,rows=[],selected;
+  function nameButton(id){
+    const button=node('button',archive.players[id]||'Unknown');
+    button.type='button';button.className='custom-player';
+    button.onclick=()=>showProfile(id);
+    return button;
+  }
+  function ratio(k,d){return d?(k/d).toFixed(2):'—';}
+  function showProfile(id){
+    const row=rows.find(r=>r.id===id);
+    if(!row)return;
+    selected=id;
+    const {games,maps}=customProfile(archive,id);
+    const title=node('h2',row.name);
+    title.id='custom-profile-name';
+    content.replaceChildren(title,node('p','Verified custom games only'));
+    if(!games.length)content.append(node('p','No completed custom games yet.'));
+    else{
+      const stats=node('div');stats.className='custom-metrics';
+      for(const [label,value] of [['Games',row.games],['Win rate',Math.round(row.wins/row.games*100)+'%'],['K/D',ratio(row.kills,row.deaths)],['K / D / A',[row.kills,row.deaths,row.assists].join(' / ')]]){
+        const metric=node('div');metric.append(node('span',label),node('strong',value));stats.append(metric);
+      }
+      content.append(stats,node('p',row.wins+' wins · '+(row.games-row.wins-row.draws)+' losses · '+row.draws+' draws'),
+        node('h3','Maps'),table(['Map','Games','Wins','K/D'],maps.map(m=>[m.name,m.games,m.wins,ratio(m.kills,m.deaths)])),
+        node('h3','Match history'),table(['Date','Map','Result','K','D','A'],games.map(({game,player,scores,outcome})=>
+          [new Date(game.date).toLocaleDateString(),game.map,outcome+' · '+scores.join('–'),player.kills,player.deaths,player.assists])));
+    }
+    if(!dialog.open)dialog.showModal();
+  }
+  function renderPlayers(){
+    const filtered=rows.filter(r=>r.name.toLowerCase().includes(search.value.trim().toLowerCase()));
+    document.getElementById('custom-career').replaceChildren(filtered.length?
+      table(['Steam player','Played','Wins','Draws','Losses','Kills','Deaths','Assists','K/D'],filtered.map(r=>[nameButton(r.id),r.games,r.wins,r.draws,r.games-r.wins-r.draws,r.kills,r.deaths,r.assists,ratio(r.kills,r.deaths)])):
+      node('p',rows.length?'No matching Steam players.':'Check in through Discord to appear here.'));
+  }
+  search.addEventListener('input',renderPlayers);
+  async function load(){
+    const response=await fetch(config.content+'/rest/v1/rpc/cs_archive',{method:'POST',headers:{apikey:config.dataset.key,'Content-Type':'application/json'},body:'{}',cache:'no-store',signal:AbortSignal.timeout(12000)});
+    if(!response.ok)throw Error('Cannot load verified Steam players. Check the Supabase configuration.');
+    return response.json();
+  }
+  async function refresh(){
+    try{
+      const data=await load(),key=JSON.stringify(data);
+      status.textContent=data.games.length+' verified games · '+Object.keys(data.players).length+' Steam players';
+      if(key===last)return;
+      archive=data;rows=customTotals(data);renderPlayers();
+      if(dialog.open)showProfile(selected);
+      const list=document.getElementById('custom-games');
+      list.replaceChildren();
+      if(!data.games.length)list.append(node('p','Completed custom games will appear here.'));
+      for(const game of data.games){
+        const card=node('details'),summary=node('summary');
+        summary.append(node('strong',game.map+'  ·  '+game.scores.join(' – ')),node('span',new Date(game.date).toLocaleString()));
+        card.append(summary);
+        for(const side of [0,1]){
+          card.append(table(['Team '+(side+1)+' · '+game.scores[side]+' rounds','Kills','Deaths','Assists'],
+            game.players.filter(p=>p.side===side).map(p=>[nameButton(p.id),p.kills,p.deaths,p.assists])));
+        }
+        list.append(card);
+      }
+      last=key;
+    }catch{status.textContent='Archive unavailable. Retrying in one minute.';}
+  }
+  if(!root.hidden)refresh();
+  new MutationObserver(()=>{if(!root.hidden)refresh();}).observe(root,{attributes:true,attributeFilter:['hidden']});
+  setInterval(()=>{if(!root.hidden&&!document.hidden)refresh();},60000);
+  async function start(data,match,state){
+    if(!match.map)throw Error('Choose a map before starting custom tracking.');
+    if(data.customSession)throw Error('Stop the tracked fixture before starting another.');
+    const {players}=await load();
+    const teams=match.ids.map(id=>state.teams.get(id).players);
+    const next=structuredClone(data);
+    const updates=[];
+    const ids=teams.map(team=>team.map(p=>{
+      const fixed=Object.hasOwn(data.verifiedRoster||{},p.name)?data.verifiedRoster[p.name]:null;
+      const matches=Object.keys(players).filter(id=>players[id]===p.name);
+      if(fixed && Object.hasOwn(players,fixed)){
+        if(players[fixed]!==p.name)updates.push({slot:p.id,old:p.name,name:players[fixed],id:fixed});
+        return fixed;
+      }
+      if(data.discordEventId || matches.length!==1)throw Error('Verify '+p.name+' via Discord and republish the roster. Custom draws require unique current Steam names.');
+      return matches[0];
+    }));
+    if(new Set(ids.flat()).size!==ids.flat().length)throw Error('A Steam player can only play once per game.');
+    for(const update of updates)delete next.verifiedRoster[update.old];
+    for(const update of updates){
+      next.teams.flatMap(t=>t.players).find(p=>p.id===update.slot).name=update.name;
+      Object.defineProperty(next.verifiedRoster,update.name,{value:update.id,enumerable:true,configurable:true,writable:true});
+    }
+    next.activeMatchId=match.id;
+    next.customSession={id:crypto.randomUUID(),at:new Date().toISOString(),fixture:match.id,map:match.map,ids,slots:teams.map(t=>t.map(p=>p.id))};
+    return next;
+  }
+  return {start};
+})();

@@ -1,4 +1,4 @@
-/* Published rosters contain gaming names only; Discord account IDs stay with the bot. */
+/* Published rosters contain gaming names and optional linked Steam IDs; Discord account IDs stay with the bot. */
 function validateDiscordEvents(data) {
   if(data?.version!==1 || !Array.isArray(data.events) || data.events.length>100)throw Error('Invalid Discord event file.');
   const ids=new Set();
@@ -11,6 +11,11 @@ function validateDiscordEvents(data) {
       const key=name.normalize('NFKC').toLocaleLowerCase('en');
       if(names.has(key))throw Error('Duplicate Discord player name.');names.add(key);
     }
+    if(event.playerIds!==undefined && (!event.playerIds || typeof event.playerIds!=='object' || Array.isArray(event.playerIds) ||
+      Object.keys(event.playerIds).length!==event.players.length || new Set(Object.values(event.playerIds)).size!==event.players.length ||
+      event.players.some(name=>!Object.hasOwn(event.playerIds,name) || !/^[a-f0-9-]{36}$/.test(event.playerIds[name]))))throw Error('Invalid verified roster.');
+    if(event.steamIds!==undefined && (!event.steamIds || typeof event.steamIds!=='object' || Array.isArray(event.steamIds) ||
+      Object.entries(event.steamIds).some(([name,id])=>!event.players.includes(name) || typeof id!=='string' || !/^[0-9]{17}$/.test(id))))throw Error('Invalid registered Steam profile.');
     if(event.captains!==undefined && (!Array.isArray(event.captains)||event.captains.length!==2||new Set(event.captains).size!==2||event.captains.some(name=>!event.players.includes(name))))throw Error('Voted captains must be two registered players.');
     if(event.mapVoteRequest!==undefined)validateMapVoteRequest(event.mapVoteRequest);
   }
@@ -77,6 +82,10 @@ async function requestDiscordMapVote(config,eventId,mode,maps,request=fetch){
   if(!response.ok)throw Error('Could not post the map vote request. Try again ('+response.status+').');
   return vote;
 }
+function newestDiscordEvents(events){
+  const published=event=>Date.parse(event.publishedAt)||0;
+  return [...events].reverse().sort((a,b)=>published(b)-published(a));
+}
 function createDiscordEventLoader({canLoad,load,notify,readEvents,clearEvents}) {
   const select=document.getElementById('discord-event'),refresh=document.getElementById('refresh-discord-events'),status=document.getElementById('discord-event-status');
   const source=document.getElementById('game-source'),choice=document.getElementById('discord-event-choice');
@@ -96,7 +105,7 @@ function createDiscordEventLoader({canLoad,load,notify,readEvents,clearEvents}) 
       let data=await readEvents?.();
       if(!data){const response=await fetch('discord-events.json?t='+Date.now(),{cache:'no-store'});if(!response.ok)throw Error('Could not load Discord events. Try Refresh after deployment finishes.');data=await response.json();}
       const next=validateDiscordEvents(data);if(id!==request)return;
-      const previous=select.value;events=next;select.replaceChildren(new Option('Select a Discord event',''));
+      const previous=select.value;events=newestDiscordEvents(next);select.replaceChildren(new Option('Select a Discord event',''));
       for(const event of events)select.add(new Option(event.title+' · '+event.players.length+' players',event.id));
       if(events.some(e=>e.id===previous))select.value=previous;
       fetching=false;if(previous && canLoad() && source.value==='discord')load(events.find(e=>e.id===previous) || null);render();
@@ -113,4 +122,4 @@ function createDiscordEventLoader({canLoad,load,notify,readEvents,clearEvents}) 
   };
   reload();return {render,getSelectedEvent:()=>source.value==='discord'?(events.find(event=>event.id===select.value) || null):null,resetChoice:()=>{sourceChosen=true;source.value='custom';select.value='';render();}};
 }
-if(typeof module!=='undefined')module.exports={validateDiscordEvents,validateMapVoteRequest,readPublishedDiscordEvents,clearPublishedDiscordEvents,requestDiscordCaptainVote,requestDiscordMapVote};
+if(typeof module!=='undefined')module.exports={newestDiscordEvents,validateDiscordEvents,validateMapVoteRequest,readPublishedDiscordEvents,clearPublishedDiscordEvents,requestDiscordCaptainVote,requestDiscordMapVote};

@@ -16,6 +16,9 @@ async function publishEvent(event,config,request=fetch){
   const headers={Authorization:'Bearer '+config.token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
   const publishedAt=new Date().toISOString();
   const next={id:event.id,title:event.title,players:event.players.map(p=>p.name),...(event.captainVote?.status==='confirmed' && event.captainVote.roster===JSON.stringify(event.players.map(p=>[p.userId,p.name]))?{captains:event.captainVote.captains.map(id=>event.players.find(p=>p.userId===id).name)}:{}),publishedAt};
+  if(event.players.every(p=>p.publicId))next.playerIds=Object.fromEntries(event.players.map(p=>[p.name,p.publicId]));
+  const linked=event.players.filter(p=>config.steamProfiles?.[p.userId]);
+  if(linked.length)next.steamIds=Object.fromEntries(linked.map(p=>[p.name,config.steamProfiles[p.userId]]));
   const readUrl=url+'?ref='+encodeURIComponent(config.branch);
   const conflict='The event file changed. Click Publish again to reload and retry.';
   let originalEvent;

@@ -1,5 +1,7 @@
 # Counter-Strike friends tournament dashboard
 
+See [Supabase setup](SUPABASE.md) for verified Steam check-in, automatic custom scoring and public player profiles.
+
 Team setup now uses four stages: Game (Custom game or Discord event), Options (team size, format and maps), Players (load/select and confirm the roster), and Create teams (draw method, team creation and publishing). Only the active stage is displayed. Going back from an active draw requires discarding it; changing confirmed options or players requires confirmation again. Saved tournament management is collapsed below the stages.
 
 Team setup supports 1v1, 2v2, 3v3, 4v4 and 5v5. Choose Groups → playoffs or Knockout → single elimination for any size. Random teams assigns the selected players instantly; wheel and case reel draws remain available. 3v3 and 4v4 also support manual teams, captain drafts and separate career records. Each tournament needs at least two complete teams. Single Game is available for 2v2, 3v3, 4v4 and 5v5, requiring exactly two complete teams. Random teams also selects the match map instantly. Double elimination remains available.

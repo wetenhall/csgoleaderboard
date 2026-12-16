@@ -1,10 +1,22 @@
+const {steamRegistrationName}=require('./player-profile.cjs');
 const {startCaptainVote,castCaptainVote,captainRanking,closeCaptainVote,resolveCaptainTie,validVote}=require('./captain-vote.cjs');
 const {openMapVote,castMapVote,closeMapVote,mapVoteCounts,websiteMapVote}=require('./map-vote.cjs');
 const {ActionRowBuilder,ButtonBuilder,ButtonStyle,StringSelectMenuBuilder,ModalBuilder,TextInputBuilder,TextInputStyle,EmbedBuilder,MessageFlags,ChannelType,PermissionFlagsBits,escapeMarkdown}=require('discord.js');
 const {randomUUID,createHash}=require('node:crypto');
 const {joinWaitingList,substitutePlayer,upcomingFixtures,recapData,voicePlan}=require('./game-night.cjs');
 const {resolveTournament}=require('../app.js');const {applyResult,validateData}=require('../manager.js');const {suggestImportFixtures,importedFixtureResult,importedGameUsage}=require('../fixture-import.js');
-function createOperations({client,data,save,admin,update,serial,refreshImports,env=process.env,request=fetch}){
+function updatePublishedRoster(entry,players,profiles={}){
+  entry.players=players.map(p=>p.name);
+  if(profiles===null){
+    delete entry.steamIds;
+    delete entry.playerIds;
+    if(players.every(p=>p.publicId))entry.playerIds=Object.fromEntries(players.map(p=>[p.name,p.publicId]));
+    return;
+  }
+  const links=players.map(p=>[p.name,profiles[p.userId]||entry.steamIds?.[p.name]]).filter(([,id])=>typeof id==='string');
+  if(links.length)entry.steamIds=Object.fromEntries(links);else delete entry.steamIds;
+}
+function createOperations({cloud,client,data,save,admin,update,serial,refreshImports,env=process.env,request=fetch}){
   const pending=new Map(),status={lastSync:null};
   const channelOrNull=async(guild,id)=>{try{return await guild.channels.fetch(id);}catch(error){if(error.code!==10003)throw error;return null;}};
   const btn=(action,id,label,style=ButtonStyle.Secondary)=>new ButtonBuilder().setCustomId('ops:'+action+':'+id).setLabel(label).setStyle(style);
@@ -33,15 +45,32 @@ function createOperations({client,data,save,admin,update,serial,refreshImports,e
   async function sortVoice(e,tournament){
     const guild=await client.guilds.fetch(env.DISCORD_GUILD_ID),me=await guild.members.fetchMe();if(!me.permissions.has(PermissionFlagsBits.ManageChannels)||!me.permissions.has(PermissionFlagsBits.MoveMembers))throw Error('Grant the bot Manage Channels and Move Members, plus View Channel and Connect in the voice category.');
     const plan=voicePlan(tournament,e);
-    const categories=(await guild.channels.fetch()).filter(channel=>channel?.type===ChannelType.GuildCategory && channel.name.trim().toLowerCase()==='custom games');
+    const channels=await guild.channels.fetch();
+    const categories=channels.filter(channel=>channel?.type===ChannelType.GuildCategory && channel.name.trim().toLowerCase()==='custom games');
     if(categories.size!==1)throw Error('Sort VC requires exactly one Discord category named custom games.');
     const category=categories.first();
     if(e.customGamesVoiceCategory!==category.id){e.customGamesVoiceCategory=category.id;save();}
     e.voiceChannels ||= {};let moved=0,offline=0,unlinked=0;const failures=[];
-    for(const team of plan){let channel=e.voiceChannels[team.teamId]?await channelOrNull(guild,e.voiceChannels[team.teamId]):null;
+    const reserved=new Set(Object.values(e.voiceChannels));
+    for(const team of plan){
+      let channel=e.voiceChannels[team.teamId]?await channelOrNull(guild,e.voiceChannels[team.teamId]):null;
       if(channel && channel.type!==ChannelType.GuildVoice)throw Error('A tracked team channel is no longer a voice channel.');
-      if(!channel){channel=await guild.channels.create({name:team.name,type:ChannelType.GuildVoice,parent:category.id,reason:'Organiser requested team voice channels'});e.voiceChannels[team.teamId]=channel.id;save();}
-      else {
+      if(!channel){
+        // Only track rooms created for this event. Cleanup deletes tracked rooms.
+        const matches=channels.filter(room=>
+          room?.type===ChannelType.GuildVoice && room.parentId===category.id &&
+          !reserved.has(room.id) && room.name.trim().toLowerCase()===team.name.trim().toLowerCase() &&
+          [...room.members.keys()].every(id=>team.members.includes(id)) &&
+          room.permissionsFor(me)?.has([PermissionFlagsBits.ViewChannel,PermissionFlagsBits.Connect,PermissionFlagsBits.MoveMembers])
+        );
+        channel=matches.find(room=>room.members.size>0) || matches.first();
+        if(!channel){
+          channel=await guild.channels.create({name:team.name,type:ChannelType.GuildVoice,parent:category.id,reason:'Organiser requested team voice channels'});
+          e.voiceChannels[team.teamId]=channel.id;
+          save();
+        }
+        reserved.add(channel.id);
+      } else {
         if(channel.parentId!==category.id)await channel.setParent(category.id,{lockPermissions:false,reason:'Move tracked team voice channel into custom games'});
         if(channel.name!==team.name)await channel.setName(team.name);
       }
@@ -104,7 +133,7 @@ function createOperations({client,data,save,admin,update,serial,refreshImports,e
       throw Error('This event has been cancelled.');
     }
     if(['wait','waitsubmit'].includes(action)&&!e.publishedAt)throw Error('The waiting list opens after this event is published.');
-    if(action==='wait'){await i.showModal(new ModalBuilder().setCustomId('ops:waitsubmit:'+id).setTitle('Join waiting list').addComponents(row(new TextInputBuilder().setCustomId('name').setLabel('Gaming name').setStyle(TextInputStyle.Short).setRequired(true).setMaxLength(40).setValue((e.waitingList?.find(p=>p.userId===i.user.id)?.name||i.member.displayName).slice(0,40)))));return true;}
+    if(action==='wait' && !cloud && !data.steamProfiles?.[i.user.id]){await i.showModal(new ModalBuilder().setCustomId('ops:waitsubmit:'+id).setTitle('Join waiting list').addComponents(row(new TextInputBuilder().setCustomId('name').setLabel('Gaming name').setStyle(TextInputStyle.Short).setRequired(true).setMaxLength(40).setValue((e.waitingList?.find(p=>p.userId===i.user.id)?.name||i.member.displayName).slice(0,40)))));return true;}
     if(editPanel)await i.deferUpdate();else await i.deferReply({flags:MessageFlags.Ephemeral});await serial(async()=>{
       if(e.cancelledAt)throw Error('This event has been cancelled.');
       if(mapAction){
@@ -143,7 +172,12 @@ function createOperations({client,data,save,admin,update,serial,refreshImports,e
         return i.editReply({content:'Event cancelled. Create a new event with /csgame. Existing website teams and results have been kept.',components:[]});
       }
       if(action==='panel')return i.editReply(panel(e));
-      if(action==='waitsubmit'){joinWaitingList(e,i.user.id,i.fields.getTextInputValue('name'));save();await update(e);return i.editReply('You are on the waiting list. Queue position: '+(e.waitingList.findIndex(p=>p.userId===i.user.id)+1)+'.');}
+      if(action==='waitsubmit'||action==='wait'){
+        const verified=cloud && await cloud.profile(i.user.id);
+        if(cloud && !verified)return i.editReply(await cloud.login(i.user.id));
+        const linked=cloud?null:data.steamProfiles?.[i.user.id];
+        const name=verified?verified.display_name:linked?await steamRegistrationName(linked,request):i.fields.getTextInputValue('name');
+        joinWaitingList(e,i.user.id,name);if(verified)e.waitingList.find(p=>p.userId===i.user.id).publicId=verified.id;save();await update(e);return i.editReply('You are on the waiting list. Queue position: '+(e.waitingList.findIndex(p=>p.userId===i.user.id)+1)+'.');}
       if(action==='leavewait'){if(e.offer?.userId===i.user.id)delete e.offer;e.waitingList=(e.waitingList||[]).filter(p=>p.userId!==i.user.id);save();await update(e);return i.editReply('Removed from the waiting list.');}
       if(action==='withdrawrequest'){if(!e.players.some(p=>p.userId===i.user.id))throw Error('You are not registered in this event.');e.withdrawalRequests=[...new Set([...(e.withdrawalRequests||[]),i.user.id])];save();await update(e);return i.editReply('Withdrawal requested. An organiser will confirm your replacement; your published slot is kept until then.');}
       if(action==='accept'){if(e.offer?.userId!==i.user.id)throw Error('This offer is for another waiting player.');if(Date.now()-Date.parse(e.offer.createdAt)>600000)throw Error('This offer expired. Ask an organiser to offer the place again.');e.offer.acceptedAt=new Date().toISOString();save();return i.editReply('Place accepted. An organiser must confirm the replacement.');}
@@ -160,8 +194,8 @@ function createOperations({client,data,save,admin,update,serial,refreshImports,e
       if(action==='rosterpick'){
         const token=i.customId.split(':')[3],entry=pending.get(token);if(!entry||entry.purpose!=='roster'||entry.userId!==i.user.id||entry.eventId!==e.id||entry.expires<Date.now())throw Error('Selection expired. Click Publish waiting player again.');
         const incoming=e.waitingList?.find(p=>p.userId===entry.inId),out=e.players.find(p=>p.userId===i.values[0]);if(!incoming||!out)throw Error('The roster changed. Open Publish waiting player again.');
-        const next=structuredClone(e);next.players[next.players.findIndex(p=>p.userId===out.userId)]={userId:incoming.userId,name:incoming.name};next.waitingList=next.waitingList.filter(p=>p.userId!==incoming.userId);next.withdrawalRequests=(next.withdrawalRequests||[]).filter(user=>user!==out.userId);delete next.offer;
-        const file=await read('discord-events.json'),published=file.data.events.find(event=>event.id===e.id);if(!published)throw Error('This event was removed from the site.');published.players=next.players.map(p=>p.name);delete published.captains;delete next.captainVote;
+        const next=structuredClone(e);next.players[next.players.findIndex(p=>p.userId===out.userId)]={userId:incoming.userId,name:incoming.name,...(incoming.publicId?{publicId:incoming.publicId}:{})};next.waitingList=next.waitingList.filter(p=>p.userId!==incoming.userId);next.withdrawalRequests=(next.withdrawalRequests||[]).filter(user=>user!==out.userId);delete next.offer;
+        const file=await read('discord-events.json'),published=file.data.events.find(event=>event.id===e.id);if(!published)throw Error('This event was removed from the site.');updatePublishedRoster(published,next.players,cloud?null:data.steamProfiles);delete published.captains;delete next.captainVote;
         await write({'discord-events.json':{sha:file.sha,data:file.data}},'Publish waiting player to event roster for team recreation');Object.assign(e,next);delete e.captainVote;delete e.offer;save();pending.delete(token);await update(e);
         return i.editReply(escapeMarkdown(incoming.name)+' replaced '+escapeMarkdown(out.name)+' in the published event roster. After deployment, refresh Discord events on the site, reload this event and recreate the teams. Existing teams and results are unchanged.');
       }
@@ -176,8 +210,8 @@ function createOperations({client,data,save,admin,update,serial,refreshImports,e
         if(!e.offer?.acceptedAt)throw Error('The substitute must accept the offer first.');const incoming=e.waitingList?.find(p=>p.userId===e.offer.userId);if(!incoming)throw Error('The waiting player has left.');
         const t=await read('tournament.json'),files={};let replacement;if(t.data.discordEventId!==e.id && t.data.history?.some(entry=>entry.tournament.discordEventId===e.id))throw Error('This event has already been archived. Start a new event for more games.');
         if(e.offer.outId){const linked=t.data.discordEventId===e.id;replacement=substitutePlayer(linked?t.data:{name:e.title,teams:[],groups:[],matches:[]},e,e.offer.outId,e.offer.userId);if(linked)files['tournament.json']={sha:t.sha,data:replacement.tournament};}
-        else {if(e.players.length>=e.capacity)throw Error('The vacant place has been filled.');replacement={event:structuredClone(e)};replacement.event.players.push({userId:incoming.userId,name:incoming.name});replacement.event.waitingList=replacement.event.waitingList.filter(p=>p.userId!==incoming.userId);delete replacement.event.offer;}
-        if(e.publishedAt){const f=await read('discord-events.json'),entry=f.data.events.find(x=>x.id===e.id);if(!entry)throw Error('The event was removed from the website. Refresh it before substituting.');entry.players=replacement.event.players.map(p=>p.name);delete entry.captains;delete replacement.event.captainVote;files['discord-events.json']={sha:f.sha,data:f.data};}
+        else {if(e.players.length>=e.capacity)throw Error('The vacant place has been filled.');replacement={event:structuredClone(e)};replacement.event.players.push({userId:incoming.userId,name:incoming.name,...(incoming.publicId?{publicId:incoming.publicId}:{})});replacement.event.waitingList=replacement.event.waitingList.filter(p=>p.userId!==incoming.userId);delete replacement.event.offer;}
+        if(e.publishedAt){const f=await read('discord-events.json'),entry=f.data.events.find(x=>x.id===e.id);if(!entry)throw Error('The event was removed from the website. Refresh it before substituting.');updatePublishedRoster(entry,replacement.event.players,cloud?null:data.steamProfiles);delete entry.captains;delete replacement.event.captainVote;files['discord-events.json']={sha:f.sha,data:f.data};}
         if(Object.keys(files).length)await write(files,'Confirm organiser-approved substitute');Object.assign(e,replacement.event);delete e.captainVote;delete e.offer;save();await update(e);return i.editReply('Substitute confirmed. Website teams update after deployment. Existing results keep the original players.');
       }
       if(action==='refresh'){await refreshImports();return i.editReply('FACEIT imports refreshed. Changed game lists appear after website deployment.');}
@@ -236,6 +270,6 @@ function createOperations({client,data,save,admin,update,serial,refreshImports,e
       await refreshVote(e);e.handledCaptainVoteRequest=r.id;save();
     }
   }
-  return {handle,sync,syncCaptainRequests,offer,sortVoice,cleanup};
+  return {read,write,handle,sync,syncCaptainRequests,offer,sortVoice,cleanup};
 }
 module.exports={createOperations};

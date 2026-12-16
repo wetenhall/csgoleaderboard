@@ -1,5 +1,7 @@
 # Discord registration bot
 
+When [Supabase mode](../SUPABASE.md) is enabled, /cssteam uses a private Steam login link. The manual profile and gaming-name instructions below apply only to legacy mode.
+
 After selecting a Discord event on the site and clicking Publish teams, the bot automatically replies beneath that event's registration card with a generated team-card PNG showing the confirmed teams, players, captains and Single Game map, with a compact summary and View game button. Card height adapts to the roster size; website visuals are unchanged. It checks the repository every 30 seconds while running. Republishing changed teams updates the same reply; score changes do not create new announcements. Custom games without a Discord event are not posted. Existing teams published before this feature need publishing again from their selected event to link them.
 
 The website stays on GitHub Pages. This Node.js bot connects to Discord using the Gateway, so no public HTTP endpoint or Interactions Endpoint URL is needed. Run one instance on an always-on computer or a Node hosting service with a persistent disk. It only requests the Guilds intent, not message-content access.
@@ -93,3 +95,11 @@ In the existing bot application's Discord Developer Portal, enable Activities an
 Deploy the updated GitHub Pages site. On the bot PC, open team creation for a custom game or a Discord roster. Broadcasting defaults to enabled. Allow local network access if prompted. Spectators join once using the watch party message. They see a waiting screen, the live draw and the final published rosters. Viewers joining during a spin catch up to its current position. A bot restart clears active sessions and live snapshots. Rejoin the watch party and resume the draw after restarting. For an unpublished Discord Activity, testers may need to be added in the Developer Portal and enable Developer Mode.
 
 The browser SDK in sdk.js is bundled from @discord/embedded-app-sdk 2.5.0 as an IIFE named DiscordActivity using esbuild. Licences are in sdk-LICENSE.txt.
+
+## Player Steam profiles and last games
+
+Run `/cssteam profile:<Steam profile URL or SteamID64>` once. Run it again to change the link. The bot stores the association in its existing DATA_FILE. Numeric profile URLs work directly. Custom steamcommunity.com/id/ links resolve through Steam Community, or through the Steam Web API when STEAM_WEB_API_KEY is configured.
+
+Use `/cslastgame` to show your latest processed Leetify match. Set LEETIFY_API_KEY if using an authenticated Leetify quota.
+
+When an organiser publishes a /csgame roster, linked players share their Steam IDs alongside their registered gaming names. Publishing the draw from that Discord event fills in the leaderboard’s Leetify profile links. Players without a Steam link can still register. Submitted profiles are self-reported.
