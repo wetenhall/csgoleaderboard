@@ -21,8 +21,12 @@
       "tag": "01",
       "players": [
         {
-          "id": "p1",
-          "name": "Dan"
+          "id": "p3",
+          "name": "Almost banned"
+        },
+        {
+          "id": "p5",
+          "name": "GR4YZEE"
         },
         {
           "id": "p10",
@@ -33,12 +37,8 @@
           "name": "Spongoat"
         },
         {
-          "id": "p3",
-          "name": "Almost banned"
-        },
-        {
-          "id": "p8",
-          "name": "Aatori"
+          "id": "p4",
+          "name": "Moothammed"
         }
       ]
     },
@@ -48,24 +48,24 @@
       "tag": "02",
       "players": [
         {
-          "id": "p7",
-          "name": "ECKS"
-        },
-        {
-          "id": "p4",
-          "name": "Moothammed"
+          "id": "p8",
+          "name": "Aatori"
         },
         {
           "id": "p6",
           "name": "cantlon"
         },
         {
-          "id": "p5",
-          "name": "GR4YZEE"
-        },
-        {
           "id": "p9",
           "name": "sAMgpt 5K"
+        },
+        {
+          "id": "p1",
+          "name": "Dan"
+        },
+        {
+          "id": "p7",
+          "name": "ECKS"
         }
       ]
     }
@@ -85,7 +85,7 @@
       ],
       "result": null,
       "label": "Single Game · 5v5",
-      "map": "Dust2"
+      "map": "Anubis"
     }
   ],
   "history": [],
