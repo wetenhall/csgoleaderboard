@@ -30,11 +30,20 @@ Deno.serve(async req => {
     q.set("openid.mode","check_authentication")
     const auth = await fetch(endpoint,{method:"POST",body:q,redirect:"error"})
     if (!auth.ok || !/^is_valid:true\r?$/m.test(await auth.text())) return fail()
-    const profile = await fetch("https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v2/?"+new URLSearchParams({
-      key:Deno.env.get("STEAM_WEB_API_KEY")!,steamids:id}))
-    const player = (await profile.json()).response.players[0]
-    const name = player.personaname.trim()
-    if (player.steamid!==id || !name || name.length>40 || /[\r\n]/.test(name)) return fail()
+    const key=Deno.env.get("STEAM_WEB_API_KEY")
+    let name=""
+    if(key){
+      const profile=await fetch("https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v2/?"+new URLSearchParams({key,steamids:id}))
+      const player=(await profile.json()).response.players[0]
+      if(player.steamid!==id)return fail()
+      name=player.personaname.trim()
+    }else{
+      const profile=await fetch("https://steamcommunity.com/profiles/"+id+"/?xml=1",{redirect:"error"})
+      const xml=await profile.text()
+      if(!profile.ok || !xml.includes("<steamID64>"+id+"</steamID64>"))return fail()
+      name=/<steamID>\s*<!\[CDATA\[([\s\S]*?)\]\]>\s*<\/steamID>/.exec(xml)?.[1]?.trim()||""
+    }
+    if (!name || name.length>40 || /[\r\n]/.test(name)) return fail()
     const {data} = await pending().delete().eq("ticket",ticket).gt("expires_at",new Date().toISOString()).select("discord_id").single()
     if (!data) return fail()
     const {error} = await db.from("cs_players").insert({discord_id:data.discord_id,steam_id:id,display_name:name})
