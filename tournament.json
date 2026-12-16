@@ -21,20 +21,20 @@
       "tag": "01",
       "players": [
         {
-          "id": "p7",
-          "name": "ECKS"
-        },
-        {
-          "id": "p10",
-          "name": "Coach gørø / NOT ON MY WATCH"
-        },
-        {
-          "id": "p3",
-          "name": "Almost banned"
+          "id": "p5",
+          "name": "GR4YZEE"
         },
         {
           "id": "p9",
           "name": "sAMgpt 5K"
+        },
+        {
+          "id": "p1",
+          "name": "Dan"
+        },
+        {
+          "id": "p3",
+          "name": "Almost banned"
         },
         {
           "id": "p8",
@@ -48,24 +48,24 @@
       "tag": "02",
       "players": [
         {
+          "id": "p6",
+          "name": "cantlon"
+        },
+        {
+          "id": "p10",
+          "name": "Coach gørø / NOT ON MY WATCH"
+        },
+        {
           "id": "p4",
           "name": "Moothammed"
-        },
-        {
-          "id": "p5",
-          "name": "GR4YZEE"
-        },
-        {
-          "id": "p1",
-          "name": "Dan"
         },
         {
           "id": "p2",
           "name": "Spongoat"
         },
         {
-          "id": "p6",
-          "name": "cantlon"
+          "id": "p7",
+          "name": "ECKS"
         }
       ]
     }
@@ -85,7 +85,7 @@
       ],
       "result": null,
       "label": "Single Game · 5v5",
-      "map": "Anubis"
+      "map": "Nuke"
     }
   ],
   "history": [],
