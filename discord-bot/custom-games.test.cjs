@@ -190,3 +190,44 @@ test('6v6 Discord singles track linked players once and sort every voice slot',(
   assert.deepEqual(plan.map(t=>t.members.length),[6,6]);
   assert.equal(new Set(plan.flatMap(t=>t.members)).size,12);
 });
+
+test('one linked history supplies Mirage 6v6 scores and seven Players & Games profiles',async()=>{
+  const {trackPublishedSingle}=require('../manager.js');
+  const {resolveTournament}=require('../app.js');
+  const roster=Array.from({length:12},(_,i)=>({id:'p'+i,name:'Player '+i}));
+  const data=makeTournament(roster,6,{name:'Mixed'},undefined,0,['Mirage'],2,'single');
+  data.discordEventId='mixed';
+  data.verifiedRoster={};
+  const directory=[],stats=[],games=[];
+  for(const [side,team] of data.teams.entries())for(const [slot,p] of team.players.entries()){
+    const steam_id=String(76561198000000000n+BigInt(stats.length));
+    const id=randomUUID();
+    if(slot<(side?5:2)){directory.push({id,steam_id});data.verifiedRoster[p.name]=id;}
+    else {p.guest=true;data.verifiedRoster[p.name]=null;}
+    stats.push({...match.stats[0],steam64_id:steam_id,initial_team_number:side?1:2,total_kills:slot+1});
+  }
+  assert.ok(trackPublishedSingle(data,resolveTournament,session.at));
+  const raw={...match,map_name:'de_mirage',stats};
+  const cloud=createCloud({SUPABASE_URL:'https://example.supabase.co',SUPABASE_SECRET_KEY:'sb_secret_test',LEETIFY_CUSTOM_SOURCE:'custom',LEETIFY_API_KEY:'fake'},async(url,opt)=>{
+    if(url.includes('cs_players'))return Response.json(directory);
+    if(url.includes('cs_games')){
+      if(opt.method==='GET')return Response.json([]);
+      games.push(JSON.parse(opt.body));return new Response(null,{status:201});
+    }
+    if(url.includes('profile/matches'))return Response.json(url.includes(directory[6].steam_id)?[raw]:[]);
+    if(url.includes('v2/matches'))return Response.json(raw);
+    throw Error('unexpected request');
+  });
+  let saved;
+  await cloud.sync({read:async()=>({data,sha:'test'}),write:async files=>{saved=files['tournament.json'].data;}});
+  const result=saved.matches[0].result;
+  assert.deepEqual(result.scores,result.teams.map(id=>id===data.teams[0].id?13:5));
+  assert.equal(games.length,1);
+  assert.equal(games[0].players.length,7);
+  const archive={players:Object.fromEntries(directory.map(p=>[p.id,p.id])),games};
+  assert.equal(customTotals(archive).length,7);
+  for(const p of directory){
+    const row=stats.find(s=>s.steam64_id===p.steam_id);
+    assert.equal(customProfile(archive,p.id).maps[0].kills,row.total_kills);
+  }
+});
