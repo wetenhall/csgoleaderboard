@@ -566,6 +566,19 @@
         "freaivy"
       ],
       "publishedAt": "2026-12-16T18:44:52.744Z"
+    },
+    {
+      "id": "d4ea6ee7-6c2a-4b74-a790-5574a140c15f",
+      "title": "test",
+      "players": [
+        "GR4YZEE",
+        "cantlon"
+      ],
+      "publishedAt": "2026-12-16T21:38:10.082Z",
+      "playerIds": {
+        "GR4YZEE": "275653d5-bc6d-49d5-9560-9cd4429ac724",
+        "cantlon": "0709a62e-796d-42a3-adaa-db63651f3377"
+      }
     }
   ],
   "faceitRefreshRequest": {
