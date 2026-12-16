@@ -13,7 +13,7 @@
     "Part",
     "Sam"
   ],
-  "name": "Tuesday V2",
+  "name": "5v5 16th Dec",
   "teams": [
     {
       "id": "t1",
@@ -21,24 +21,24 @@
       "tag": "01",
       "players": [
         {
-          "id": "p6",
-          "name": "Dan"
-        },
-        {
-          "id": "p4",
-          "name": "OnlyBrans"
+          "id": "p3",
+          "name": "Almost banned"
         },
         {
           "id": "p1",
-          "name": "GR4YZEE"
+          "name": "Dan"
         },
         {
-          "id": "p9",
-          "name": "ECKS"
+          "id": "p6",
+          "name": "cantlon"
         },
         {
-          "id": "p3",
-          "name": "nokje"
+          "id": "p4",
+          "name": "Moothammed"
+        },
+        {
+          "id": "p2",
+          "name": "Spongoat"
         }
       ]
     },
@@ -48,24 +48,24 @@
       "tag": "02",
       "players": [
         {
-          "id": "p5",
-          "name": "Ramsten"
-        },
-        {
-          "id": "p2",
-          "name": "Moothammed"
-        },
-        {
-          "id": "p7",
-          "name": "Alex W"
-        },
-        {
           "id": "p10",
-          "name": "Tubesta"
+          "name": "Coach gørø / NOT ON MY WATCH"
+        },
+        {
+          "id": "p5",
+          "name": "GR4YZEE"
         },
         {
           "id": "p8",
-          "name": "Sam lvl 10 25k"
+          "name": "Aatori"
+        },
+        {
+          "id": "p7",
+          "name": "ECKS"
+        },
+        {
+          "id": "p9",
+          "name": "sAMgpt 5K"
         }
       ]
     }
@@ -85,13 +85,13 @@
       ],
       "result": null,
       "label": "Single Game · 5v5",
-      "map": "Mirage"
+      "map": "Anubis"
     }
   ],
   "history": [],
   "headers": {
     "brand": "Pull up gang",
-    "banner": "Tuesday V2",
+    "banner": "5v5 16th Dec",
     "registrationTitle": "Register to play",
     "registrationDescription": "Enter your player name to register for the next 1v1 tournament.\n\nDate: Thursday 29th October \nTime: 7pm GMT"
   },
@@ -135,12 +135,11 @@
   "mapPool": [
     "Mirage",
     "Dust2",
-    "Inferno",
     "Nuke",
     "Ancient",
     "Anubis"
   ],
-  "mapMethod": "wheel",
+  "mapMethod": "case",
   "mapVeto": [],
-  "discordEventId": "02780550-1032-4028-a6ec-302154d9d67c"
+  "discordEventId": "df214f39-fad4-4cd8-bdb9-acc146b70afb"
 }
