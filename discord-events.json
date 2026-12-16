@@ -579,6 +579,39 @@
         "GR4YZEE": "275653d5-bc6d-49d5-9560-9cd4429ac724",
         "cantlon": "0709a62e-796d-42a3-adaa-db63651f3377"
       }
+    },
+    {
+      "id": "66b4ba2a-766c-4b41-911e-c3c7c56d1391",
+      "title": "6v6",
+      "players": [
+        "sAMgpt 5K",
+        "Spongoat",
+        "Alex W",
+        "Dan 2",
+        "GR4YZEE",
+        "Moothammed",
+        "cantlon",
+        "⇜Rαɱʂƚҽɳ⇝",
+        "Neil",
+        "Lieutenant Dan",
+        "ECKS",
+        "Aatori"
+      ],
+      "publishedAt": "2026-12-16T21:51:33.639Z",
+      "playerIds": {
+        "sAMgpt 5K": null,
+        "Spongoat": null,
+        "Alex W": null,
+        "Dan 2": null,
+        "GR4YZEE": "275653d5-bc6d-49d5-9560-9cd4429ac724",
+        "Moothammed": null,
+        "cantlon": "0709a62e-796d-42a3-adaa-db63651f3377",
+        "⇜Rαɱʂƚҽɳ⇝": "79eae635-cdcc-4fb6-a809-55acfb583e78",
+        "Neil": "69e52f37-1066-49ef-b339-ea4aa7ce0d72",
+        "Lieutenant Dan": "98179c83-413b-4ffb-a4a2-9db5f151eda8",
+        "ECKS": "850289ef-7aef-413c-9899-0c5c499526c0",
+        "Aatori": "5f6d80b9-0478-4325-b104-9e1a6b9fc4f7"
+      }
     }
   ],
   "faceitRefreshRequest": {
