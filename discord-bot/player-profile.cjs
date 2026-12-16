@@ -80,13 +80,18 @@ async function lastGame(id,provider,env=process.env,request=fetch){
   return map+' · Scoreboard unavailable. <https://leetify.com/app/match-details/'+encodeURIComponent(game.id)+'/details-general>';
 }
 module.exports={steamId,lastGame};
-async function steamRegistrationName(id,request=fetch){
+async function steamRegistrationProfile(id,request=fetch){
   if(!/^\d{17}$/.test(id))throw Error('Link your Steam profile again with /cssteam.');
   const response=await request('https://steamcommunity.com/profiles/'+id+'/?xml=1',{signal:AbortSignal.timeout(10000)});
   const xml=response.ok?await response.text():'';
   const match=/<steamID>\s*<!\[CDATA\[([\s\S]*?)\]\]>\s*<\/steamID>/.exec(xml);
   const name=match?.[1].replace(/[\r\n\t]+/g,' ').trim();
   if(!name || name.length>40)throw Error('Could not read a Steam display name of 1–40 characters. Check the linked Steam profile and try again.');
-  return name;
+  const avatar=/<avatarMedium>\s*<!\[CDATA\[(https:\/\/[^<\]]+)\]\]>\s*<\/avatarMedium>/.exec(xml)?.[1];
+  return {name,avatar};
 }
+async function steamRegistrationName(id,request=fetch){
+  return (await steamRegistrationProfile(id,request)).name;
+}
+module.exports.steamRegistrationProfile=steamRegistrationProfile;
 module.exports.steamRegistrationName=steamRegistrationName;

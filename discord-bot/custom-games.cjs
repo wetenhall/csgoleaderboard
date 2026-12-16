@@ -2,7 +2,10 @@ const {randomUUID}=require('node:crypto');
 const {resolveTournament}=require('../app.js');
 const {applyResult}=require('../manager.js');
 const {normalizeLeetifyMatch,leetifyMatchId}=require('../fixture-import.js');
-const {steamRegistrationName}=require('./player-profile.cjs');
+const {steamRegistrationProfile}=require('./player-profile.cjs');
+function avatarHash(url){
+  return /^https:\/\/avatars(?:\.[a-z0-9-]+)?\.steamstatic\.com\/([a-f0-9]{40})(?:_medium|_full)?\.jpg$/.exec(url)?.[1];
+}
 
 const mapKey=s=>String(s||'').toLowerCase().replace(/^(de|cs|ar)_/,'').replace(/\s/g,'');
 const hour=3600000;
@@ -56,26 +59,45 @@ function createCloud(env=process.env,request=fetch){
     await db('cs_logins','POST',{discord_id:user,ticket,expires_at:new Date(Date.now()+600000).toISOString()});
     return 'Your Steam name and custom game stats will be public. Do not share this one-use link. [Sign in with Steam]('+url+'/functions/v1/steam?ticket='+ticket+') within 10 minutes, then press Register again.';
   }
+  async function saveProfile(p,name,url){
+    const hash=avatarHash(url);
+    const changes={};
+    if(name!==p.display_name)changes.display_name=name;
+    if(hash && hash!==p.avatar_hash)changes.avatar_hash=hash;
+    if(Object.keys(changes).length)await db('cs_players?id=eq.'+p.id,'PATCH',changes);
+    Object.assign(p,changes);
+  }
   async function updateNames(players){
+    if(!env.STEAM_WEB_API_KEY){
+      for(const p of players){
+        try{
+          const {name,avatar}=await steamRegistrationProfile(p.steam_id,request);
+          await saveProfile(p,name,avatar);
+        }catch(error){
+          if(players.length===1)throw error;
+          console.warn('Steam profile refresh skipped for one player.');
+        }
+      }
+      return;
+    }
     const ids=players.map(p=>p.steam_id);
     const query=new URLSearchParams({key:env.STEAM_WEB_API_KEY,steamids:ids.join(',')});
     const res=await request('https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v2/?'+query,{signal:AbortSignal.timeout(12000),redirect:'error'});
     if(!res.ok)throw Error('Steam profile refresh failed.');
-    const names=new Map((await res.json()).response.players.map(p=>[p.steamid,p.personaname.trim()]));
+    const profiles=new Map((await res.json()).response.players.map(p=>[p.steamid,p]));
     for(const p of players){
-      const name=names.get(p.steam_id);
+      const steam=profiles.get(p.steam_id);
+      const name=steam?.personaname?.trim();
       if(!name || name.length>40 || /[\r\n]/.test(name)){
         if(players.length===1)throw Error('Steam display name unavailable or invalid.');
         continue;
       }
-      if(name!==p.display_name)await db('cs_players?id=eq.'+p.id,'PATCH',{display_name:name});
-      p.display_name=name;
+      await saveProfile(p,name,steam.avatarmedium);
     }
   }
   async function refreshNames(){
-    if(!env.STEAM_WEB_API_KEY)return;
     for(let offset=0;;offset+=100){
-      const batch=await db('cs_players?select=id,steam_id,display_name&order=id&limit=100&offset='+offset);
+      const batch=await db('cs_players?select=id,steam_id,display_name,avatar_hash&order=id&limit=100&offset='+offset);
       if(batch.length)await updateNames(batch);
       if(batch.length<100)return;
     }
@@ -83,10 +105,8 @@ function createCloud(env=process.env,request=fetch){
   async function profile(user){
     const [p]=await db('cs_players?discord_id=eq.'+encodeURIComponent(user));
     if(!p)return null;
-    if(env.STEAM_WEB_API_KEY){await updateNames([p]);return p;}
-    const name=await steamRegistrationName(p.steam_id,request);
-    if(name!==p.display_name)await db('cs_players?id=eq.'+p.id,'PATCH',{display_name:name});
-    return {...p,display_name:name};
+    await updateNames([p]);
+    return p;
   }
   async function leetify(path){
     const res=await request('https://api-public.cs-prod.leetify.com/'+path,{headers:{_leetify_key:env.LEETIFY_API_KEY,Authorization:'Bearer '+env.LEETIFY_API_KEY},signal:AbortSignal.timeout(12000)});

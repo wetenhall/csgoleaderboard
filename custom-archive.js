@@ -78,8 +78,23 @@ const customArchive=typeof document==='undefined'?null:(()=>{
   const content=document.getElementById('custom-profile-content');
   const search=document.getElementById('custom-search');
   let last='',archive,rows=[],selected;
+  function portrait(id){
+    const hash=archive.avatars?.[id];
+    const face=node('span',Array.from(archive.players[id]||'?')[0].toUpperCase());
+    face.className='steam-portrait';
+    face.setAttribute('aria-hidden','true');
+    if(typeof hash==='string' && /^[a-f0-9]{40}$/.test(hash)){
+      const img=node('img');
+      img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';
+      img.onerror=()=>img.remove();
+      img.src='https://avatars.fastly.steamstatic.com/'+hash+'_medium.jpg';
+      face.append(img);
+    }
+    return face;
+  }
   function nameButton(id){
     const button=node('button',archive.players[id]||'Unknown');
+    button.prepend(portrait(id));
     button.type='button';button.className='custom-player';
     button.onclick=()=>showProfile(id);
     return button;
@@ -91,6 +106,7 @@ const customArchive=typeof document==='undefined'?null:(()=>{
     selected=id;
     const {games,maps}=customProfile(archive,id);
     const title=node('h2',row.name);
+    title.prepend(portrait(id));
     title.id='custom-profile-name';
     content.replaceChildren(title,node('p','Verified custom games only'));
     if(!games.length)content.append(node('p','No completed custom games yet.'));
