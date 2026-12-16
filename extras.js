@@ -41,18 +41,20 @@ function completedCup(data, resolve) {
 function archiveCup(data, resolve, blank, title, date=new Date().toISOString(), id=crypto.randomUUID()) {
   if(!completedCup(data,resolve))throw Error('Finish all tournament fixtures before archiving.');
   if(typeof title!=='string' || !title.trim() || title.trim().length>120)throw Error('Give this cup a name of up to 120 characters.');
-  const snapshot=structuredClone(data);delete snapshot.history;delete snapshot.activeMatchId;
+  const snapshot=structuredClone(data);
+  for(const key of ['history','autoHistoryId','activeMatchId','customSession','resultRevisions','serverAddress','serverPassword','leetifyProfiles','importAliases','verifiedRoster','savedPlayers'])delete snapshot[key];
   const entry={id,title:title.trim(),archivedAt:date,tournament:snapshot};
-  return {...blank(data),history:[...(data.history || []),entry]};
+  return {...blank(data),history:[...(data.history || []).filter(e=>e.id!==data.autoHistoryId),entry]};
 }
 function careerRecords(history, mode, resolve, totals) {
   const records=new Map();
   for(const entry of history || []) {
-    const data=entry.tournament;if(cupMode(data)!==mode)continue;
+    const data=entry.tournament;if(entry.partial || cupMode(data)!==mode)continue;
     const state=resolve(data),champion=cupFinal(data,resolve)?.winner,stats=new Map(totals(data).map(p=>[p.id,p]));
     // Draw IDs are reused each cup: a normalized player name is the career identity.
     const seen=new Set();
     for(const team of data.teams)for(const player of [...(team.players || []),...(data.retiredPlayers||[]).filter(p=>p.teamId===team.id)]) {
+      if(player.guest)continue;
       const key=player.name.trim().normalize('NFKC').toLocaleLowerCase('en');
       let row=records.get(key);if(!row){row={name:player.name.trim(),cups:0,trophies:0,games:0,wins:0,draws:0,recorded:0,kills:0,deaths:0,assists:0};records.set(key,row);}
       if(!seen.has(key)){row.cups++;row.trophies+=Number(team.id===champion);seen.add(key);}
@@ -171,19 +173,19 @@ function createTournamentExtras({getData,isOrganiser,isBusy,isPoolLocked,addName
   }
   function renderHistory(data) {
     const root=$('cup-history');root.replaceChildren();
-    if(!data.history?.length){root.append(element('p','rules','No archived tournaments yet. When your cup finishes, use Archive & start new tournament in Team setup.'));return;}
+    if(!data.history?.length){root.append(element('p','rules','Saved games will appear here automatically.'));return;}
     [...data.history].reverse().forEach(entry=>{
-      const cup=entry.tournament,state=resolveTournament(cup),final=cupFinal(cup,resolveTournament),details=element('details','history-cup'),summary=element('summary');
+      const cup=entry.tournament,state=resolveTournament(cup),final=entry.partial?orderedMatches(state.matches).filter(m=>m.result).at(-1):cupFinal(cup,resolveTournament),details=element('details','history-cup'),summary=element('summary');
       const identity=element('span','history-identity');
       identity.append(element('strong','',entry.title),element('span','',modeLabel(cupMode(cup))+' · '+new Date(entry.archivedAt).toLocaleDateString()));
       const result=element('span','history-card-result');
-      result.append(element('strong','',final.result.scores.join(' : ')),element('span','',teamLabel(state,final.winner)+' won'));
+      result.append(element('strong','',final.result.scores.join(' : ')),element('span','',entry.partial?state.matches.filter(m=>m.result).length+' played':teamLabel(state,final.winner)+' won'));
       summary.classList.add('history-card-summary');
       const map=final.seriesScores?null:final.map;
       setMapBackdrop(summary,map);
       summary.append(identity,result);
-      details.append(summary,element('p','rules','Final · '+final.ids.map(id=>teamLabel(state,id)).join(' vs ')+(map?' · '+map:'')));
-      const download=element('button','secondary','Download champion card');download.type='button';download.onclick=()=>downloadCard(cup,entry.title);details.append(download);
+      details.append(summary,element('p','rules',(entry.partial?'Latest fixture · ':cup.format==='single'?'Single game · ':'Final · ')+final.ids.map(id=>teamLabel(state,id)).join(' vs ')+(map?' · '+map:'')));
+      const download=element('button','secondary','Download champion card');download.type='button';download.onclick=()=>downloadCard(cup,entry.title);if(!entry.partial)details.append(download);
       const remove=button('Delete archived cup',async()=>{
         if(!isOrganiser() || isBusy())return;
         if(!confirm('Delete the archived cup “'+entry.title+'” for everyone? Its results will be removed from History and all-time records. Players from this cup leave the picker unless you have saved a player list. The current tournament and typed player pool are kept.'))return;

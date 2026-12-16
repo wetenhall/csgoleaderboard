@@ -39,7 +39,7 @@ function normalizeLeetifyProfileUrl(value){
 function importedFixtureResult(data,fixture,game,links){
   if(!fixture.ids?.every(Boolean))throw Error('This fixture is not ready.');
   if(!['faceit','leetify'].includes(game.provider) || game.teams?.length!==2)throw Error('Invalid imported game.');
-  if([...data.matches.filter(m=>m.id!==fixture.id),...(data.history||[]).flatMap(e=>e.tournament.matches)].some(m=>m.result?.importSource?.id===game.id))throw Error('This game is already linked to another fixture.');
+  if([...data.matches.filter(m=>m.id!==fixture.id),...(data.history||[]).filter(e=>!data.autoHistoryId || e.id!==data.autoHistoryId).flatMap(e=>e.tournament.matches)].some(m=>m.result?.importSource?.id===game.id))throw Error('This game is already linked to another fixture.');
   const roster=data.teams.filter(t=>fixture.ids.includes(t.id)).flatMap(t=>fixture.result?.lineups?.[t.id]||t.players),seen=new Set(),players=Object.create(null),sideIds=[];
   for(const side of game.teams){
     const ids=side.players.map(p=>links[p.name]);
@@ -72,7 +72,7 @@ function createFixtureImporter({data,fixture,save,isBusy,isOrganiser,gameId,prel
 }
 if(typeof module!=='undefined')module.exports={recentFaceitGames,requestFaceitRefresh,normalizeLeetifyMatch,leetifyMatchId,importPlayerAliases,normalizeLeetifyProfileUrl,importedFixtureResult,importedGameUsage,suggestImportFixtures};
 function importedGameUsage(data,id){
-  return [...data.matches.filter(m=>m.result?.importSource?.id===id).map(m=>({fixtureId:m.id,archived:false,label:m.id.toUpperCase()})),...(data.history||[]).flatMap(entry=>entry.tournament.matches.filter(m=>m.result?.importSource?.id===id).map(m=>({fixtureId:m.id,archived:true,label:entry.title+' / '+m.id.toUpperCase()})))];
+  return [...data.matches.filter(m=>m.result?.importSource?.id===id).map(m=>({fixtureId:m.id,archived:false,label:m.id.toUpperCase()})),...(data.history||[]).filter(e=>!data.autoHistoryId || e.id!==data.autoHistoryId).flatMap(entry=>entry.tournament.matches.filter(m=>m.result?.importSource?.id===id).map(m=>({fixtureId:m.id,archived:true,label:entry.title+' / '+m.id.toUpperCase()})))];
 }
 function suggestImportFixtures(data,game,resolve){
   if(importedGameUsage(data,game.id).length)return [];

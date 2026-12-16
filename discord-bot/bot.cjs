@@ -41,13 +41,14 @@ async function alertVoiceMembers(guild,message,announcement){
 function card(event){
   if(event.cancelledAt)return {embeds:[new EmbedBuilder().setTitle(event.title).setColor(0xed4245).setDescription('Event cancelled by an organiser. Registration and voting are closed.')],components:[],allowedMentions:{parse:[]}};
   const rows=[new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setCustomId('register:'+event.id).setLabel('Register me to play').setStyle(ButtonStyle.Primary).setDisabled(!!event.publishedAt),
+    new ButtonBuilder().setCustomId('register:'+event.id).setLabel(cloud?'Join with Steam':'Register me to play').setStyle(ButtonStyle.Primary).setDisabled(!!event.publishedAt),
+    ...(cloud && !event.publishedAt?[new ButtonBuilder().setCustomId('guest:'+event.id).setLabel('Join as guest').setStyle(ButtonStyle.Secondary)]:[]),
     new ButtonBuilder().setCustomId(event.publishedAt?'ops:withdrawrequest:'+event.id:'withdraw:'+event.id).setLabel(event.publishedAt?'Request withdrawal':'Withdraw').setStyle(ButtonStyle.Secondary),
     new ButtonBuilder().setCustomId('publish:'+event.id).setLabel('Publish game').setStyle(ButtonStyle.Success).setDisabled(!!event.publishedAt || event.players.length!==event.capacity))];
-  if(event.publishedAt)rows.push(new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId('ops:wait:'+event.id).setLabel('Join waiting list').setStyle(ButtonStyle.Secondary),new ButtonBuilder().setCustomId('ops:leavewait:'+event.id).setLabel('Leave waiting list').setStyle(ButtonStyle.Secondary)));
+  if(event.publishedAt)rows.push(new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId('ops:wait:'+event.id).setLabel(cloud?'Wait with Steam':'Join waiting list').setStyle(ButtonStyle.Secondary),...(cloud?[new ButtonBuilder().setCustomId('ops:waitguest:'+event.id).setLabel('Wait as guest').setStyle(ButtonStyle.Secondary)]:[]),new ButtonBuilder().setCustomId('ops:leavewait:'+event.id).setLabel('Leave waiting list').setStyle(ButtonStyle.Secondary)));
   if(event.publishedAt && event.waitingList?.length)rows.push(new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId('ops:publishwait:'+event.id).setLabel('Publish waiting player').setStyle(ButtonStyle.Success)));
   if(event.publishedAt)rows.push(new ActionRowBuilder().addComponents(new ButtonBuilder().setLabel('View tournament').setStyle(ButtonStyle.Link).setURL(process.env.SITE_URL)));
-  return {embeds:[new EmbedBuilder().setTitle(event.title).setColor(0xffaa1d).setDescription(event.players.length?event.players.map((p,i)=>(i+1)+'. '+escapeMarkdown(p.name)).join('\n'):'No players registered yet.').setFooter({text:event.players.length+'/'+event.capacity+' players · '+(event.waitingList?.length||0)+' waiting · '+(event.publishedAt?'Published · roster locked':cloud?'Register with Steam. Your Steam name and custom game stats will be public.':'Submit your gaming name to register. Names become public when published.')})],components:rows,allowedMentions:{parse:[]}};
+  return {embeds:[new EmbedBuilder().setTitle(event.title).setColor(0xffaa1d).setDescription(event.players.length?event.players.map((p,i)=>(i+1)+'. '+escapeMarkdown(p.name)).join('\n'):'No players registered yet.').setFooter({text:event.players.length+'/'+event.capacity+' players · '+(event.waitingList?.length||0)+' waiting · '+(event.publishedAt?'Published · roster locked':cloud?'Steam tracks public stats. Guests share a roster name only.':'Submit your gaming name to register. Names become public when published.')})],components:rows,allowedMentions:{parse:[]}};
 }
 async function update(event){const channel=await client.channels.fetch(event.channelId);const message=await channel.messages.fetch(event.messageId);await message.edit(card(event));}
 client.once(Events.ClientReady,async()=>{
@@ -128,7 +129,7 @@ client.on(Events.InteractionCreate,async i=>{
       await i.deferReply({flags:MessageFlags.Ephemeral});
       if(cloud){
         const p=await cloud.profile(i.user.id);
-        return i.editReply(p?'Steam verified. Press Register to check in.':await cloud.login(i.user.id));
+        return i.editReply(p?'Steam verified. Choose Join with Steam on the event to track stats, or Join as guest to skip tracking.':await cloud.login(i.user.id));
       }
       const id=await steamId(i.options.getString('profile',true));
       data.steamProfiles??={};
@@ -184,30 +185,34 @@ client.on(Events.InteractionCreate,async i=>{
     }
     if(!i.isButton() && !i.isModalSubmit())return;
     const [action,id]=i.customId.split(':'),event=data.events.find(e=>e.id===id);if(!event || event.cancelledAt)throw Error('Event unavailable or cancelled.');
-    if(action==='register' && !cloud && !data.steamProfiles?.[i.user.id]){
+    if((action==='guest' && cloud) || (action==='register' && !cloud && !data.steamProfiles?.[i.user.id])){
       if(event.publishedAt)throw Error('Registration is closed.');
       const input=new TextInputBuilder().setCustomId('name').setLabel('Gaming name · Submit registers you to play').setStyle(TextInputStyle.Short).setRequired(true).setMaxLength(40).setValue((event.players.find(p=>p.userId===i.user.id)?.name || i.member.displayName).slice(0,40));
-      return i.showModal(new ModalBuilder().setCustomId('submit:'+id).setTitle('Register me to play').addComponents(new ActionRowBuilder().addComponents(input)));
+      return i.showModal(new ModalBuilder().setCustomId('submit:'+id).setTitle(cloud?'Join as guest · No stats':'Register me to play').addComponents(new ActionRowBuilder().addComponents(input)));
     }
     if(!['register','submit','withdraw','publish'].includes(action))return;
     if(action==='publish' && !admin(i))throw Error('Only event organisers can publish.');
     await i.deferReply({flags:MessageFlags.Ephemeral});
     const operation=queue.then(async()=>{
       if(event.cancelledAt)throw Error('This event has been cancelled.');
-      if(action==='submit'||action==='register'){if(event.offer && !event.offer.acceptedAt && Date.now()-Date.parse(event.offer.createdAt)>600000){delete event.offer;save();}if(event.offer && !event.offer.outId && event.players.length>=event.capacity-1)throw Error('The last place is reserved for an offered substitute. Join the waiting list.');const verified=cloud && await cloud.profile(i.user.id);
-        if(cloud && !verified)return i.editReply(await cloud.login(i.user.id));
+      if(action==='submit'||action==='register'){if(event.offer && !event.offer.acceptedAt && Date.now()-Date.parse(event.offer.createdAt)>600000){delete event.offer;save();}if(event.offer && !event.offer.outId && event.players.length>=event.capacity-1)throw Error('The last place is reserved for an offered substitute. Join the waiting list.');const guest=cloud && action==='submit';
+        const verified=cloud && !guest && await cloud.profile(i.user.id);
+        if(cloud && !guest && !verified)return i.editReply(await cloud.login(i.user.id));
         const linked=cloud?null:data.steamProfiles?.[i.user.id];
         const name=verified?verified.display_name:linked?await steamRegistrationName(linked):i.fields.getTextInputValue('name');
         register(event,i.user.id,name);
-        event.players.find(p=>p.userId===i.user.id).nameSteamId=linked;}
+        const member=event.players.find(p=>p.userId===i.user.id);
+        member.nameSteamId=linked;
+        if(cloud)member.publicId=guest?null:verified.id;}
       if(action==='withdraw'){if(event.publishedAt)throw Error('Registration is closed.');event.players=event.players.filter(p=>p.userId!==i.user.id);if(event.waitingList?.length && !event.offer)await operations.offer(event);}
       if(action==='publish'){
         if(event.publishedAt)throw Error('Already published.');
         const snapshot=structuredClone(event);
         await Promise.all(snapshot.players.map(async p=>{
           if(cloud){
+            if(p.publicId===null)return;
             const profile=await cloud.profile(p.userId);
-            if(!profile)throw Error('Every player must verify Steam with /cssteam before publishing.');
+            if(!profile){p.publicId=null;return;}
             p.name=profile.display_name;
             p.publicId=profile.id;
             return;
@@ -221,7 +226,7 @@ client.on(Events.InteractionCreate,async i=>{
       }
       save();
       try{await update(event);}catch{throw Error('Your change was saved, but the event card could not update. Check bot channel permissions.');}
-      await i.editReply(action==='publish'?'Roster published to GitHub. It will appear after deployment; use Refresh events on the site.':action==='withdraw'?'Registration removed.':'You are registered.');
+      await i.editReply(action==='publish'?'Roster published to GitHub. It will appear after deployment; use Refresh events on the site.':action==='withdraw'?'Registration removed.':cloud && action==='submit'?'Registered as a guest. No individual stats will be saved for this event.':'You are registered.');
     });queue=operation.catch(()=>{});await operation;
   }catch(error){console.error('Discord action failed:',error?.name,error?.code || error?.cause?.code || 'unknown');const content=error.message || 'Action failed. Try again.';if(i.deferred || i.replied)await i.editReply({content}).catch(()=>{});else await i.reply({content,flags:MessageFlags.Ephemeral}).catch(()=>{});}
 });

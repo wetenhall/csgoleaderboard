@@ -178,6 +178,7 @@ const customArchive=typeof document==='undefined'?null:(()=>{
     const next=structuredClone(data);
     const updates=[];
     const ids=teams.map(team=>team.map(p=>{
+      if(p.guest || (data.discordEventId && data.verifiedRoster?.[p.name]===null))return null;
       const fixed=Object.hasOwn(data.verifiedRoster||{},p.name)?data.verifiedRoster[p.name]:null;
       const matches=Object.keys(players).filter(id=>players[id]===p.name);
       if(fixed && Object.hasOwn(players,fixed)){
@@ -187,7 +188,9 @@ const customArchive=typeof document==='undefined'?null:(()=>{
       if(data.discordEventId || matches.length!==1)throw Error('Verify '+p.name+' via Discord and republish the roster. Custom draws require unique current Steam names.');
       return matches[0];
     }));
-    if(new Set(ids.flat()).size!==ids.flat().length)throw Error('A Steam player can only play once per game.');
+    const tracked=ids.flat().filter(Boolean);
+    if(!tracked.length)throw Error('All players are guests. Enter the team score manually.');
+    if(new Set(tracked).size!==tracked.length)throw Error('A Steam player can only play once per game.');
     for(const update of updates)delete next.verifiedRoster[update.old];
     for(const update of updates){
       next.teams.flatMap(t=>t.players).find(p=>p.id===update.slot).name=update.name;

@@ -18,13 +18,19 @@ function candidate(raw,session,teams,source,now=Date.now()){
   if(raw.started_at!=null && !(Date.parse(raw.started_at)>=open && Date.parse(raw.started_at)<finish))return;
   const game=normalizeLeetifyMatch(raw);
   const stats=new Map(raw.stats.map(p=>[p.steam64_id,p]));
-  if(stats.size!==raw.stats.length || stats.size!==teams.flat().length ||
-     new Set(teams.flat().map(p=>p.steam_id)).size!==stats.size)return;
-  const numbers=teams.map(team=>stats.get(team[0].steam_id)?.initial_team_number);
+  const tracked=teams.flat().filter(Boolean);
+  if(!tracked.length || stats.size!==raw.stats.length || stats.size!==teams.flat().length ||
+     new Set(tracked.map(p=>p.steam_id)).size!==tracked.length)return;
+  const numbers=teams.map(team=>stats.get(team.find(Boolean)?.steam_id)?.initial_team_number);
+  for(const side of [0,1]){
+    if(!teams[side].some(Boolean))numbers[side]=raw.team_scores.find(t=>t.team_number!==numbers[1-side])?.team_number;
+    if(raw.stats.filter(p=>p.initial_team_number===numbers[side]).length!==teams[side].length)return;
+  }
   if(numbers.some(n=>n==null) || numbers[0]===numbers[1])return;
   const players=[];
   for(const [side,team] of teams.entries()){
     for(const p of team){
+      if(!p)continue;
       const row=stats.get(p.steam_id);
       if(row?.initial_team_number!==numbers[side])return;
       // The archive is public. Only copy explicitly supported numeric stats.
@@ -57,7 +63,7 @@ function createCloud(env=process.env,request=fetch){
   async function login(user){
     const ticket=randomUUID();
     await db('cs_logins','POST',{discord_id:user,ticket,expires_at:new Date(Date.now()+600000).toISOString()});
-    return 'Your Steam name and custom game stats will be public. Do not share this one-use link. [Sign in with Steam]('+url+'/functions/v1/steam?ticket='+ticket+') within 10 minutes, then press Register again.';
+    return 'Your Steam name and custom game stats will be public. Do not share this one-use link. [Sign in with Steam]('+url+'/functions/v1/steam?ticket='+ticket+') within 10 minutes, then choose Join with Steam or Wait with Steam again.';
   }
   async function saveProfile(p,name,url){
     const hash=avatarHash(url);
@@ -121,11 +127,12 @@ function createCloud(env=process.env,request=fetch){
     if(!fixture || fixture.result || fixture.skipped || fixture.map!==s.map)return;
     const roster=fixture.ids.map(id=>state.teams.get(id).players);
     if(JSON.stringify(roster.map(t=>t.map(p=>p.id)))!==JSON.stringify(s.slots))return;
-    const ids=s.ids.flat();
-    if(!ids.every(id=>typeof id==='string' && /^[a-f0-9-]{36}$/.test(id)))return;
+    const ids=s.ids.flat().filter(id=>id!==null);
+    if(!ids.length || !ids.every(id=>typeof id==='string' && /^[a-f0-9-]{36}$/.test(id)))return;
     const directory=await db('cs_players?select=id,steam_id&id=in.('+ids.join(',')+')');
-    const teams=s.ids.map(team=>team.map(id=>directory.find(p=>p.id===id)));
-    if(teams.length!==2 || teams.some((t,i)=>t.length!==roster[i].length || t.some(p=>!p)))return;
+    const teams=s.ids.map(team=>team.map(id=>id===null?null:directory.find(p=>p.id===id)));
+    if(teams.length!==2 || teams.some((t,i)=>t.length!==roster[i].length || t.some((p,j)=>
+      p===undefined || (p===null)!==!!roster[i][j].guest)))return;
     if(!/^[a-f0-9-]{36}$/.test(s.id))return;
     let [game]=await db('cs_games?session_id=eq.'+s.id);
     const stored=!!game;
@@ -139,7 +146,7 @@ function createCloud(env=process.env,request=fetch){
         const scan=s.id+':'+Math.floor((Date.now()-open)/(Date.now()-open>2*hour?600000:60000));
         if(lastScan===scan)return;
         lastScan=scan;
-        for(const player of teams.flat()){
+        for(const player of teams.flat().filter(Boolean)){
           try{
             const history=await leetify('v3/profile/matches?steam64_id='+player.steam_id);
             for(const h of history){
@@ -160,9 +167,10 @@ function createCloud(env=process.env,request=fetch){
       if(found.length!==1)return;
       game=found[0];
     }
-    if(game.map!==s.map || teams.some((t,i)=>t.some(p=>!game.players.some(r=>r.side===i && r.id===p.id))))return;
+    if(game.map!==s.map || game.players.length!==ids.length || teams.some((t,i)=>t.some(p=>p && !game.players.some(r=>r.side===i && r.id===p.id))))return;
     const players={};
     teams.forEach((t,i)=>t.forEach((p,j)=>{
+      if(!p)return;
       const {kills,deaths,assists}=game.players.find(r=>r.id===p.id);
       players[roster[i][j].id]={kills,deaths,assists};
     }));

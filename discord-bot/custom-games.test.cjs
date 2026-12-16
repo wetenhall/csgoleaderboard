@@ -34,6 +34,63 @@ const match={id:randomUUID(),map_name:'de_nuke',started_at:iso(-1700000),finishe
   team_scores:[{team_number:1,score:5},{team_number:2,score:13}],
   stats:people.map((p,i)=>({name:'in-game alias',steam64_id:p.steam_id,initial_team_number:i<2?2:1,total_kills:15-i,total_assists:i,total_deaths:10}))};
 const game=candidate(match,session,teams,'custom');
+test('multiple guests can share null roster entries but a Steam identity cannot be duplicated',()=>{
+  const {validateDiscordEvents}=require('../discord-events.js');
+  const event={id:'cup',title:'Mixed',players:['One','Two','Three'],playerIds:{One:people[0].id,Two:null,Three:null}};
+  const data={version:1,events:[event]};
+  assert.doesNotThrow(()=>validateDiscordEvents(data));
+  event.playerIds.Two=people[0].id;
+  assert.throws(()=>validateDiscordEvents(data),/verified roster/);
+});
+test('guest slots never produce personal stats, even against a fully guest side',()=>{
+  const mixed=[[null,people[1]],[null,null]];
+  const row=candidate(match,session,mixed,'custom');
+  assert.deepEqual(row.scores,[13,5]);
+  assert.deepEqual(row.players.map(p=>p.id),[people[1].id]);
+  assert.equal(candidate(match,session,[[null,null],[null,null]],'custom'),undefined);
+  assert.equal(candidate(match,session,[[people[1],people[3]],[null,null]],'custom'),undefined);
+});
+test('unfinished draws keep each scored fixture together, without server secrets',()=>{
+  const {applyResult,emptyTournament}=require('../manager.js');
+  const {resolveTournament}=require('../app.js');
+  let data=makeTournament(Array.from({length:8},(_,i)=>({id:'p'+i,name:'P'+i})),2,{name:'Cup'},undefined,0,['Nuke'],2,'knockout');
+  data.serverPassword='test-only';
+  for(const f of resolveTournament(data).matches.filter(m=>m.ids.every(Boolean)).slice(0,2)){
+    data=applyResult(data,f.id,{teams:f.ids,scores:[13,10],players:{}},resolveTournament).next;
+  }
+  const saved=emptyTournament(data).history;
+  assert.equal(saved.length,1);
+  assert.equal(saved[0].partial,true);
+  assert.equal(saved[0].tournament.matches.filter(m=>m.result).length,2);
+  assert.equal(saved[0].tournament.serverPassword,undefined);
+});
+test('manual single 5v5 results archive without guest stats or guest career entries',()=>{
+  const {applyResult,emptyTournament,playerTotals}=require('../manager.js');
+  const {resolveTournament}=require('../app.js');
+  const {archiveCup,careerRecords}=require('../extras.js');
+  const data=makeTournament(Array.from({length:10},(_,i)=>({id:'p'+i,name:'Player '+i})),5,{name:'Lobby'},undefined,0,['Nuke'],2,'single');
+  const guest=data.teams[0].players[0];
+  guest.guest=true;
+  const fixture=resolveTournament(data).matches[0];
+  const {next}=applyResult(data,fixture.id,{teams:fixture.ids,scores:[13,11],players:{[guest.id]:{kills:10,deaths:2,assists:1}}},resolveTournament);
+  assert.deepEqual(next.matches[0].result.players,{});
+  assert.equal(next.history.length,1);
+  assert.equal(next.history[0].partial,false);
+  const corrected=applyResult(next,fixture.id,{teams:fixture.ids,scores:[13,10],players:{}},resolveTournament).next;
+  assert.equal(corrected.history.length,1);
+  assert.deepEqual(corrected.history[0].tournament.matches[0].result.scores,[13,10]);
+  const undone=require('../manager.js').undoResultChange(corrected,resolveTournament);
+  assert.deepEqual(undone.history[0].tournament.matches[0].result.scores,[13,11]);
+  assert.equal(require('../manager.js').undoResultChange(undone,resolveTournament).history.length,0);
+  const fresh=makeTournament(data.teams.flatMap(t=>t.players),5,next,undefined,0,['Nuke'],2,'single');
+  const rematch=resolveTournament(fresh).matches[0];
+  assert.equal(applyResult(fresh,rematch.id,{teams:rematch.ids,scores:[13,7],players:{}},resolveTournament).next.history.length,2);
+  assert.equal(playerTotals(next).length,9);
+  const {history}=archiveCup(next,resolveTournament,emptyTournament,'Standalone');
+  assert.equal(history.length,1);
+  assert.equal(history[0].tournament.format,'single');
+  assert.equal(careerRecords(history,'squads',resolveTournament,playerTotals).length,9);
+});
 test('per-game averages preserve zeroes, skip absent values and use only public stats',()=>{
   const {customAverages,customProfile,formatCustomStat}=require('../custom-archive.js');
   const raw=structuredClone(match);

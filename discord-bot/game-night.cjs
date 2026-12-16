@@ -22,14 +22,15 @@ function substitutePlayer(tournament,event,outId,inId){
     if(!state.matches.some(m=>!m.result&&!m.skipped&&m.ids.includes(team.id)))throw Error('This player has no upcoming fixture to substitute into.');
     for(const match of next.matches)if(match.result && !match.result.lineups)match.result.lineups=Object.fromEntries(match.result.teams.map(id=>[id,structuredClone(next.teams.find(t=>t.id===id).players)]));
     const old=team.players.find(p=>key(p.name)===key(out.name));next.retiredPlayers ||= [];next.retiredPlayers.push({...old,teamId:team.id,team:team.name});
-    if(incoming.publicId){
-      next.verifiedRoster={...next.verifiedRoster,[incoming.name]:incoming.publicId};
+    if(incoming.publicId!==undefined || next.verifiedRoster){
+      if(next.verifiedRoster)delete next.verifiedRoster[out.name];
+      next.verifiedRoster={...next.verifiedRoster,[incoming.name]:incoming.publicId??null};
       if(next.customSession?.slots.flat().includes(old.id))delete next.customSession;
     }
-    const replacement={id:'sub-'+randomUUID(),name:incoming.name};if(next.teams.some(t=>t.players.some(p=>p.id===replacement.id)))throw Error('This substitute is already in a team.');
+    const replacement={id:'sub-'+randomUUID(),name:incoming.name,...(next.verifiedRoster && !incoming.publicId?{guest:true}:{})};if(next.teams.some(t=>t.players.some(p=>p.id===replacement.id)))throw Error('This substitute is already in a team.');
     team.players[team.players.indexOf(old)]=replacement;if(team.captainId===old.id)delete team.captainId;delete next.resultRevisions;validateData(next,resolveTournament);
   }
-  e.players[e.players.indexOf(out)]={userId:incoming.userId,name:incoming.name,...(incoming.publicId?{publicId:incoming.publicId}:{})};e.waitingList=e.waitingList.filter(p=>p.userId!==inId);e.withdrawalRequests=(e.withdrawalRequests||[]).filter(id=>id!==outId);delete e.offer;
+  e.players[e.players.indexOf(out)]={userId:incoming.userId,name:incoming.name,...(incoming.publicId!==undefined?{publicId:incoming.publicId}:{})};e.waitingList=e.waitingList.filter(p=>p.userId!==inId);e.withdrawalRequests=(e.withdrawalRequests||[]).filter(id=>id!==outId);delete e.offer;
   return {tournament:next,event:e};
 }
 function upcomingFixtures(data){

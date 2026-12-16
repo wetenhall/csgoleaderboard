@@ -12,8 +12,8 @@ function validateDiscordEvents(data) {
       if(names.has(key))throw Error('Duplicate Discord player name.');names.add(key);
     }
     if(event.playerIds!==undefined && (!event.playerIds || typeof event.playerIds!=='object' || Array.isArray(event.playerIds) ||
-      Object.keys(event.playerIds).length!==event.players.length || new Set(Object.values(event.playerIds)).size!==event.players.length ||
-      event.players.some(name=>!Object.hasOwn(event.playerIds,name) || !/^[a-f0-9-]{36}$/.test(event.playerIds[name]))))throw Error('Invalid verified roster.');
+      Object.keys(event.playerIds).length!==event.players.length || new Set(Object.values(event.playerIds).filter(id=>id!==null)).size!==Object.values(event.playerIds).filter(id=>id!==null).length ||
+      event.players.some(name=>!Object.hasOwn(event.playerIds,name) || event.playerIds[name]!==null && !/^[a-f0-9-]{36}$/.test(event.playerIds[name]))))throw Error('Invalid verified roster.');
     if(event.steamIds!==undefined && (!event.steamIds || typeof event.steamIds!=='object' || Array.isArray(event.steamIds) ||
       Object.entries(event.steamIds).some(([name,id])=>!event.players.includes(name) || typeof id!=='string' || !/^[0-9]{17}$/.test(id))))throw Error('Invalid registered Steam profile.');
     if(event.captains!==undefined && (!Array.isArray(event.captains)||event.captains.length!==2||new Set(event.captains).size!==2||event.captains.some(name=>!event.players.includes(name))))throw Error('Voted captains must be two registered players.');
