@@ -13,33 +13,16 @@
     "Part",
     "Sam"
   ],
-  "name": "weds 10s",
+  "name": "test",
   "teams": [
     {
       "id": "t1",
       "name": "Team 01",
       "tag": "01",
-      "captainId": "p3",
       "players": [
         {
-          "id": "p3",
-          "name": "ECKS"
-        },
-        {
-          "id": "p5",
-          "name": "Moothammed"
-        },
-        {
-          "id": "p1",
-          "name": "cantlon"
-        },
-        {
-          "id": "p10",
-          "name": "freaivy"
-        },
-        {
           "id": "p2",
-          "name": "nokje"
+          "name": "cantlon"
         }
       ]
     },
@@ -47,62 +30,63 @@
       "id": "t2",
       "name": "Team 02",
       "tag": "02",
-      "captainId": "p6",
       "players": [
         {
-          "id": "p6",
-          "name": "Spongoat"
-        },
-        {
-          "id": "p8",
-          "name": "zZz"
-        },
-        {
-          "id": "p7",
-          "name": "sam"
-        },
-        {
-          "id": "p9",
-          "name": "Aatori"
-        },
-        {
-          "id": "p4",
-          "name": "Dan"
+          "id": "p1",
+          "name": "GR4YZEE"
         }
       ]
     }
   ],
-  "groups": [],
+  "groups": [
+    {
+      "id": "A",
+      "teams": [
+        "t1",
+        "t2"
+      ],
+      "tiebreakOrder": []
+    }
+  ],
   "matches": [
     {
-      "id": "f1",
-      "round": 0,
-      "sources": [
-        {
-          "team": "t1"
-        },
-        {
-          "team": "t2"
-        }
+      "id": "a1",
+      "group": "A",
+      "teams": [
+        "t1",
+        "t2"
       ],
-      "result": null,
-      "label": "Single Game · 5v5",
-      "map": "Anubis"
+      "result": null
+    },
+    {
+      "id": "f1",
+      "round": 1,
+      "seeds": [
+        [
+          "A",
+          0
+        ],
+        [
+          "A",
+          1
+        ]
+      ],
+      "result": null
     }
   ],
   "history": [],
   "headers": {
     "brand": "Pull up gang",
-    "banner": "weds 10s",
+    "banner": "test",
     "registrationTitle": "Register to play",
     "registrationDescription": "Enter your player name to register for the next 1v1 tournament.\n\nDate: Thursday 29th October \nTime: 7pm GMT"
   },
   "registrationEnabled": false,
-  "format": "single",
+  "format": "groups",
   "qualifiersPerGroup": 2,
-  "teamSize": 5,
-  "mode": "squads",
-  "serverAddress": "152.233.60.3:25661",
+  "teamSize": 1,
+  "mode": "1v1",
+  "serverAddress": "",
   "gameProvider": "manual",
   "leetifyProfiles": {
     "cantlon": "https://leetify.com/app/profile/76561198169191946",
@@ -134,14 +118,9 @@
       "eck5": "ECKS"
     }
   },
-  "mapPool": [
-    "Mirage",
-    "Nuke",
-    "Anubis",
-    "Cache"
-  ],
-  "mapMethod": "wheel",
-  "mapVeto": [],
-  "discordEventId": "9fcbae64-a4cb-43fc-999a-1a2f79411173",
-  "serverPassword": "58mnf8"
+  "discordEventId": "d4ea6ee7-6c2a-4b74-a790-5574a140c15f",
+  "verifiedRoster": {
+    "GR4YZEE": "275653d5-bc6d-49d5-9560-9cd4429ac724",
+    "cantlon": "0709a62e-796d-42a3-adaa-db63651f3377"
+  }
 }
