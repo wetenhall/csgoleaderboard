@@ -99,19 +99,45 @@ function createDiscordEventLoader({canLoad,load,notify,readEvents,clearEvents}) 
     if(clear){clear.hidden=source.value!=='discord';clear.disabled=fetching || !canLoad() || !events.length;}
     if(!fetching)status.textContent=event?event.players.length+' Discord players loaded: '+event.players.join(', '):source.value==='discord'?(events.length?'Select a published Discord event to continue.':'No published Discord events yet. Publish from Discord, then refresh.'):'Custom game · Add saved players or enter your own names in the Players stage.';
   }
-  async function reload(){
-    const id=++request;fetching=true;render();status.textContent='Loading published Discord events…';
+  const ready=()=>canLoad() && !document.hidden && !document.getElementById('panel-team-setup')?.hidden && !document.getElementById('setup-stage-1')?.hidden;
+  async function reload(background=false){
+    if(background && (!ready() || fetching))return;
+    const id=++request;
+    if(!background){fetching=true;render();status.textContent='Loading published Discord events…';}
     try{
       let data=await readEvents?.();
       if(!data){const response=await fetch('discord-events.json?t='+Date.now(),{cache:'no-store'});if(!response.ok)throw Error('Could not load Discord events. Try Refresh after deployment finishes.');data=await response.json();}
       const next=validateDiscordEvents(data);if(id!==request)return;
-      const previous=select.value;events=newestDiscordEvents(next);select.replaceChildren(new Option('Select a Discord event',''));
+      const previous=select.value,sorted=newestDiscordEvents(next);
+      if(background){
+        if(!ready() || document.activeElement===select)return;
+        // Keep an already loaded roster stable until an explicit refresh.
+        const active=events.find(e=>e.id===previous);
+        if(active){
+          const index=sorted.findIndex(e=>e.id===previous);
+          if(index<0){status.textContent='This roster was removed. Refresh Discord events to update your selection.';return;}
+          sorted[index]=active;
+        }
+        if(JSON.stringify(events)===JSON.stringify(sorted))return;
+      }
+      events=sorted;select.replaceChildren(new Option('Select a Discord event',''));
       for(const event of events)select.add(new Option(event.title+' · '+event.players.length+' players',event.id));
       if(events.some(e=>e.id===previous))select.value=previous;
-      fetching=false;if(previous && canLoad() && source.value==='discord')load(events.find(e=>e.id===previous) || null);render();
-    }catch(error){if(id!==request)return;fetching=false;render();status.textContent=error.message;}
+      fetching=false;if(!background && previous && canLoad() && source.value==='discord')load(events.find(e=>e.id===previous) || null);render();
+    }catch(error){
+      if(id!==request)return;
+      fetching=false;render();
+      status.textContent=error.message==='Invalid verified roster.'
+        ?'This page could not read the Steam and guest roster. Finish any unsaved draw, then reload the page with Ctrl + Shift + R.'
+        :error.message;
+    }
   }
-  select.onchange=()=>{if(!canLoad() || source.value!=='discord')return;const event=events.find(e=>e.id===select.value) || null;if(load(event)===false)return;render();if(event)notify('Loaded '+event.players.length+' players from '+event.title+'. Choose your format and create teams as usual.');};refresh.onclick=reload;
+  select.onchange=()=>{if(!canLoad() || source.value!=='discord')return;const event=events.find(e=>e.id===select.value) || null;if(load(event)===false)return;render();if(event)notify('Loaded '+event.players.length+' players from '+event.title+'. Choose your format and create teams as usual.');};refresh.onclick=()=>reload();
+  const check=()=>void reload(true);
+  document.getElementById('tab-team-setup')?.addEventListener('click',()=>queueMicrotask(check));
+  document.addEventListener('visibilitychange',check);
+  window.addEventListener('focus',check);
+  setInterval(check,30000);
   source.onchange=()=>{if(!canLoad())return;sourceChosen=true;load(source.value==='discord'?(events.find(e=>e.id===select.value) || null):null);render();};
   if(clear)clear.onclick=async()=>{
     if(!canLoad() || fetching || !clearEvents || !events.length)return;

@@ -82,9 +82,21 @@ test('website loads selected roster, handles cancellation and locks controls dur
   let allowed=true,loaded=null,cancel=false,notices=0;
   const context={document:{getElementById:id=>nodes[id]},Option:function(text,value){this.text=text;this.value=value;},fetch:async()=>({ok:true,json:async()=>({version:1,events:[{id:'friday',title:'Friday',players:['Alice','Bob']}]})})};
   vm.createContext(context);vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,'../discord-events.js'),'utf8'),context);
+  let poll;
+  context.document.addEventListener=()=>{};
+  context.window={addEventListener(){}};
+  context.setInterval=fn=>{poll=fn;};
   const loader=context.createDiscordEventLoader({canLoad:()=>allowed,load:e=>{if(cancel)return false;loaded=e;},notify:()=>notices++});
   await new Promise(resolve=>setImmediate(resolve));nodes['game-source'].value='discord';nodes['discord-event'].value='friday';nodes['discord-event'].onchange();
   assert.equal(loaded.title,'Friday');assert.equal(loader.getSelectedEvent().title,'Friday');assert.equal(notices,1);
+  const options=[],previous=loaded;
+  nodes['discord-event'].add=option=>options.push(option.text);
+  context.fetch=async()=>({ok:true,json:async()=>({version:1,events:[previous,
+    {id:'six',title:'6v6',publishedAt:'2026-12-16T21:51:33Z',players:Array.from({length:12},(_,i)=>'P'+i)}]})});
+  poll();await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(options[0],'6v6 · 12 players');
+  assert.equal(loader.getSelectedEvent(),previous);
+  assert.equal(loaded,previous);
   cancel=true;nodes['discord-event'].onchange();assert.equal(notices,1);
   cancel=false;nodes['discord-event'].value='';nodes['discord-event'].onchange();assert.equal(loaded,null);assert.equal(notices,1);nodes['game-source'].value='custom';nodes['game-source'].onchange();assert.equal(nodes['discord-event-choice'].hidden,true);
   allowed=false;loader.render();assert.equal(nodes['discord-event'].disabled,true);assert.equal(nodes['refresh-discord-events'].disabled,true);
