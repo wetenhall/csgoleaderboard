@@ -1670,8 +1670,9 @@ body:has(#tab-custom[aria-selected=true]) :is(.intro,.overview){display:none}
 .past-toggle::after{content:' ▾';color:var(--accent)}
 .past-game[open] .past-toggle::after{content:' ▴'}
 .past-game>summary:hover .past-toggle,.past-teams caption{color:var(--accent)}
-.past-teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,450px),1fr));gap:18px;padding:16px;overflow:auto;align-items:start}
-.past-teams table{min-width:0;width:100%;font-variant-numeric:tabular-nums}
+.past-teams{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding:16px;overflow:auto;align-items:start}
+.past-teams thead th:first-child{width:32%}
+.past-teams table{table-layout:fixed;min-width:300px;width:100%;font-variant-numeric:tabular-nums}
 .past-teams :is(th,td){text-align:right;padding:9px 6px;font-size:14px}
 .past-teams th:first-child,.past-teams caption{text-align:left;overflow-wrap:anywhere;white-space:normal}
 .past-teams caption{font-weight:bold;padding:8px 6px}
@@ -1682,6 +1683,7 @@ body:has(#tab-custom[aria-selected=true]) :is(.intro,.overview){display:none}
 .past-game .match-scoreboard-team strong{font-size:15px}
 .past-game .match-broadcast-score{padding:6px;font-size:20px}
 .past-teams{padding:6px}
+.past-teams thead th:first-child{width:25%}
 .past-teams :is(th,td){padding:6px 3px;font-size:12px}
 }
 .past-game>summary.match-broadcast:not(.has-map-image){background-image:linear-gradient(#10151cb0,#10151c66,#10151cef),url("assets/images/counter-strike-background.jpg");background-position:center 42%}
