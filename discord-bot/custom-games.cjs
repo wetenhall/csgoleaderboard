@@ -186,7 +186,7 @@ function createCloud(env=process.env,request=fetch){
       const {kills,deaths,assists}=game.players.find(r=>r.id===p.id);
       players[roster[i][j].id]={kills,deaths,assists};
     }));
-    const result={teams:fixture.ids,scores:game.scores,players,importSource:{provider:'leetify',id:'leetify:'+game.match_id,matchId:game.match_id,map:s.map}};
+    const result={recordedAt:game.finished_at,teams:fixture.ids,scores:game.scores,players,importSource:{provider:'leetify',id:'leetify:'+game.match_id,matchId:game.match_id,map:s.map}};
     // Provider lookups can outlast a cancellation or a roster change.
     if(!stored && (await read('tournament.json')).sha!==file.sha)return;
     if(game.scores[0]===game.scores[1] && !fixture.group){

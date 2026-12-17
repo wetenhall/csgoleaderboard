@@ -1660,7 +1660,7 @@ body:has(#tab-custom[aria-selected=true]) :is(.intro,.overview){display:none}
 .custom-averages span{font:600 15px var(--ui)}
 .custom-averages small{font-size:12px;color:var(--muted)}
 #custom-profile-content .custom-averages+p{color:var(--muted);font-size:14px}
-.past-draw{margin:28px 0}
+.past-draw{margin:12px 16px 20px}
 .past-game{margin:16px 0;background:#151a21;border-bottom:1px solid #35404a}
 .past-game>summary.match-broadcast{display:block;list-style:none;cursor:pointer;margin:0;padding:18px clamp(10px,3vw,32px) 12px;border-top:3px solid var(--accent);background-size:cover}
 .past-game>summary::-webkit-details-marker{display:none}
@@ -1687,9 +1687,6 @@ body:has(#tab-custom[aria-selected=true]) :is(.intro,.overview){display:none}
 .past-teams :is(th,td){padding:6px 3px;font-size:12px}
 }
 .past-game>summary.match-broadcast:not(.has-map-image){background-image:linear-gradient(#10151cb0,#10151c66,#10151cef),url("assets/images/counter-strike-background.jpg");background-position:center 42%}
-#history-filters{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 22px}
-#history-filters button{min-width:54px;padding:9px 14px}
-#history-filters button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#10151c}
 #clear-history{margin:28px 0 8px}
 #clear-history[hidden]{display:none}
 .past-teams:has(.draw-lineup){grid-template-columns:repeat(2,minmax(0,1fr))}

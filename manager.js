@@ -336,7 +336,8 @@ function updateGameHistory(data,resolve){
 function applyResult(data, id, result, resolve) {
   const next = structuredClone(data);
   next.resultRevisions=[...(data.resultRevisions||[]),{fixtureId:id,at:new Date().toISOString(),matches:data.matches.map(m=>({id:m.id,result:structuredClone(m.result||null)})),...(data.activeMatchId?{activeMatchId:data.activeMatchId}:{})}].slice(-10);
-  const savedResult={...result,...(!result.lineups && data.retiredPlayers?.length?{lineups:Object.fromEntries(result.teams.map(teamId=>[teamId,structuredClone(data.teams.find(t=>t.id===teamId).players)]))}:{})};
+  const recordedAt=result.recordedAt || data.matches.find(m=>m.id===id)?.result?.recordedAt || new Date().toISOString();
+  const savedResult={...result,recordedAt,...(!result.lineups && data.retiredPlayers?.length?{lineups:Object.fromEntries(result.teams.map(teamId=>[teamId,structuredClone(data.teams.find(t=>t.id===teamId).players)]))}:{})};
   next.matches.find(m => m.id === id).result = {...savedResult,players:resultPlayerStats(data,savedResult)};
   // Recompute later participants. Keep valid results; clear only stale descendants.
   const oldPlayoffs = next.matches.filter(m => !m.group).map(m => [m.id,m.result]);

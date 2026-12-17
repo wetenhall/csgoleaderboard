@@ -182,7 +182,8 @@ function createTournamentExtras({canClear,verifyClear,getData,isOrganiser,isBusy
     const size=cup.teamSize+'v'+cup.teamSize;
     meta.append(element('span','eyebrow',size+(drawNumber?' · #'+drawNumber:'')+' · '+new Date(date).toLocaleDateString('en-GB',{timeZone:'Europe/London',day:'numeric',month:'short',year:'numeric'})),
       element('span','match-broadcast-status',result?(m.winner?'Final':'Draw'):drawNumber?'Saved draw':'Awaiting result'));
-    if(drawNumber)meta.firstChild.append(' · '+new Date(date).toLocaleTimeString('en-GB',{timeZone:'Europe/London'}));
+    card.dataset.date=date;
+    meta.firstChild.append(' · '+new Date(date).toLocaleTimeString('en-GB',{timeZone:'Europe/London'}));
     const board=element('div','match-scoreboard');
     const breakdown=element('div','past-teams');
     const stats=resultPlayerStats(cup,result);
@@ -222,80 +223,65 @@ function createTournamentExtras({canClear,verifyClear,getData,isOrganiser,isBusy
     card.append(breakdown);
     return card;
   }
-  function renderDraws(root,draws){
-    const section=element('section','past-draw');
-    const cards=element('div'),more=element('button','secondary');
+  function renderHistory(data){
+    const root=$('cup-history'),items=[];
+    root.replaceChildren();
+    if(data.customSession){
+      const state=resolveTournament(data),m=state.matches.find(m=>m.id===data.customSession.fixture);
+      if(m && !m.result && m.ids.every(id=>state.teams.has(id))){
+        items.push({date:data.customSession.at,render:()=>historyMatch(data,state,m,data.customSession.at)});
+      }
+    }
+    for(const entry of [...(data.history||[])].reverse()){
+      const cup=entry.tournament,state=resolveTournament(cup);
+      const games=orderedMatches(state.matches).filter(m=>m.result && !m.skipped).reverse();
+      for(const m of games){
+        const date=m.result.recordedAt || entry.archivedAt;
+        items.push({date,render(){
+          const card=historyMatch(cup,state,m,date);
+          if(games.length>1)card.querySelector('.eyebrow').append(' · '+entry.title);
+          if(m===games[0]){
+            const details=element('div','past-draw');
+            const download=element('button','secondary','Download champion card');download.type='button';download.onclick=()=>downloadCard(cup,entry.title);if(!entry.partial && cup.format!=='single')details.append(download);
+            const remove=button('Delete archived cup',async()=>{
+              if(!isOrganiser() || isBusy())return;
+              if(!confirm('Delete the archived cup “'+entry.title+'” for everyone? Its results will be removed from History and all-time records. Players from this cup leave the picker unless you have saved a player list. The current tournament and typed player pool are kept.'))return;
+              await save(removeCupHistory(getData(),entry.id),'Delete archived cup: '+entry.title);
+              notify('Archived cup deleted. All-time records and Saved players updated.');
+            });remove.classList.add('danger');details.append(remove);
+            if(games.length>1){
+              const totals=element('details'),playerList=element('div','history-player-stats');
+              totals.append(element('summary','','Tournament player totals'),playerList);
+              renderMatchPlayerStats(playerList,playerTotals(cup),entry.title+' player stats');
+              details.append(totals);
+            }
+            card.append(details);
+          }
+          return card;
+        }});
+      }
+    }
+    const draws=data.savedDraws||[];
+    draws.forEach((draw,i)=>items.push({date:draw.at,render(){
+      const teams=draw.teams.map(t=>({...t,players:t.players.map(name=>({name}))}));
+      return historyMatch({teamSize:teams[0].players.length,teams},{teams:new Map(teams.entries())},
+        {id:draw.revision,ids:[0,1],map:draw.map},draw.at,draws.length-i);
+    }}));
+    items.sort((a,b)=>Date.parse(b.date)-Date.parse(a.date));
+    if(!items.length){root.append(element('p','rules','No matches saved yet.'));return;}
+    const more=element('button','secondary');
     more.type='button';
-    section.append(element('h3','fixture-heading',draws.length+' saved 5v5 draws'),
-      element('p','rules','Includes reshuffles and repeated lineups. These draws have no recorded result and do not count towards player stats. Times shown in UK time.'),cards,more);
+    root.append(more);
     let index=0;
     function showMore(){
-      const end=Math.min(index+10,draws.length);
-      while(index<end){
-        const draw=draws[index];
-        const teams=draw.teams.map(t=>({...t,players:t.players.map(name=>({name}))}));
-        const cup={teamSize:5,teams};
-        const state={teams:new Map(teams.entries())};
-        const match={id:draw.revision,ids:[0,1],map:draw.map};
-        cards.append(historyMatch(cup,state,match,draw.at,draws.length-index));
-        index++;
-      }
-      more.hidden=index===draws.length;
-      more.textContent='Show more draws ('+index+' of '+draws.length+')';
+      const end=Math.min(index+15,items.length);
+      while(index<end)root.insertBefore(items[index++].render(),more);
+      more.hidden=index===items.length;
+      more.textContent='Show more ('+index+' of '+items.length+')';
+      controls();
     }
     more.onclick=showMore;
     showMore();
-    root.append(section);
-  }
-  let historySize=null;
-  function renderHistory(data) {
-    const filters=$('history-filters');
-    const sizes=new Set([null,6,5,4,3,2,1]);
-    for(const entry of data.history||[])sizes.add(entry.tournament.teamSize);
-    if(data.customSession)sizes.add(data.teamSize);
-    if(!sizes.has(historySize))historySize=null;
-    filters.replaceChildren();
-    for(const size of sizes){
-      const choice=element('button','secondary',size===null?'All':size+'v'+size);
-      choice.type='button';
-      choice.setAttribute('aria-pressed',String(size===historySize));
-      choice.onclick=()=>{
-        historySize=size;
-        renderHistory(getData());
-        controls();
-        filters.querySelector('[aria-pressed=true]').focus({preventScroll:true});
-      };
-      filters.append(choice);
-    }
-    const root=$('cup-history');root.replaceChildren();
-    if(data.customSession && (historySize===null || data.teamSize===historySize)){
-      const state=resolveTournament(data),m=state.matches.find(m=>m.id===data.customSession.fixture);
-      if(m && !m.result && m.ids.every(id=>state.teams.has(id)))root.append(historyMatch(data,state,m,data.customSession.at));
-    }
-    const entries=(data.history||[]).filter(entry=>historySize===null || entry.tournament.teamSize===historySize);
-    const draws=(historySize===null || historySize===5)?data.savedDraws:null;
-    if(!root.childElementCount && !entries.length && !draws?.length)root.append(element('p','rules',historySize===null?'No matches saved yet.':'No '+historySize+'v'+historySize+' matches saved yet.'));
-    entries.reverse().forEach(entry=>{
-      const cup=entry.tournament,state=resolveTournament(cup),details=element('section','past-draw');
-      const games=orderedMatches(state.matches).filter(m=>m.result && !m.skipped).reverse();
-      details.append(element('h3','fixture-heading',entry.title));
-      for(const m of games)details.append(historyMatch(cup,state,m,entry.archivedAt));
-      const download=element('button','secondary','Download champion card');download.type='button';download.onclick=()=>downloadCard(cup,entry.title);if(!entry.partial && cup.format!=='single')details.append(download);
-      const remove=button('Delete archived cup',async()=>{
-        if(!isOrganiser() || isBusy())return;
-        if(!confirm('Delete the archived cup “'+entry.title+'” for everyone? Its results will be removed from History and all-time records. Players from this cup leave the picker unless you have saved a player list. The current tournament and typed player pool are kept.'))return;
-        await save(removeCupHistory(getData(),entry.id),'Delete archived cup: '+entry.title);
-        notify('Archived cup deleted. All-time records and Saved players updated.');
-      });remove.classList.add('danger');details.append(remove);
-      if(games.length>1){
-        const totals=element('details'),playerList=element('div','history-player-stats');
-        totals.append(element('summary','','Tournament player totals'),playerList);
-        renderMatchPlayerStats(playerList,playerTotals(cup),entry.title+' player stats');
-        details.append(totals);
-      }
-      root.append(details);
-    });
-    if(draws?.length)renderDraws(root,draws);
   }
   async function downloadCard(data,title=label(data)) {
     try {
