@@ -931,14 +931,12 @@ if (typeof document !== 'undefined') (() => {
     $('pool-count').textContent=`${count} selected · ${teams} ${size===1?'solo players':size===2?'complete duo teams':size+'v'+size+' teams'}`+(extra ? ` · Select ${size-extra} more or deselect ${extra} to make full teams.` : teams<2 ? ' · At least 2 entrants needed.' : $('tournament-format').value==='double' ? ' · Ready for double elimination.' : ' · Choose your group count before publishing.');$('start-draw').disabled=locked || teams<2 || extra!==0;
   }
   function selectedMaps() { return [...$('map-options').querySelectorAll('input:checked')].map(input=>input.value); }
-  const largeTeams=element('optgroup');
-  largeTeams.label='Large teams · Single game';
-  for(let size=6;size<=MAX_SINGLE_SIZE;size++){
+  const maxSetupSize=10;
+  for(let size=6;size<=maxSetupSize;size++){
     const mode=size+'v'+size;
-    largeTeams.append(new Option(mode+' · '+(size*2)+' players',String(size)));
+    $('team-size').append(new Option(mode+' · '+size+' players per team',String(size)));
     $('career-mode').append(new Option(mode,mode));
   }
-  $('team-size').append(largeTeams);
   function renderMapOptions() {
     $('map-options').replaceChildren();
     const solo = Number($('team-size').value) === 1;
@@ -1660,7 +1658,7 @@ if (typeof document !== 'undefined') (() => {
     if(locked || busy || spinning || !isOrganiser())return false;
     if(!loadedDiscordEvent)customPlayerNames=$('pool-input').value;
     loadedDiscordEvent=event;
-    if(event && event.players.length>=4 && event.players.length<=64 && event.players.length%2===0 &&
+    if(event && event.players.length>=4 && event.players.length<=2*maxSetupSize && event.players.length%2===0 &&
       (event.players.length>=12 || Number($('team-size').value)>5)){
       $('team-size').value=String(event.players.length/2);
       $('team-size').onchange();
@@ -1757,6 +1755,7 @@ if (typeof document !== 'undefined') (() => {
   }
   gameNightUI=createGameNightTools({randomiseMatch,saveServer:async address=>{if(locked || spinning)throw Error('Finish or reset the current draw before updating the match server.');const next=structuredClone(current);Object.assign(next,parseServerConnection(address));await publish(next,'Update published match server');},getData:()=>current,getDraft:()=>draw,isOrganiser:()=>isOrganiser(),isBusy:()=>busy || spinning,refreshDraft:configureDraw,getMaps:selectedMaps,getVoteEvent:()=>loadedDiscordEvent?.id || (rematchSource?current.discordEventId:null),startMapVote:(id,method,maps)=>requestDiscordMapVote(discordEventConfig(),id,method,maps),readMapVote:async id=>(await readPublishedDiscordEvents(discordEventConfig())).data.events.find(event=>event.id===id)?.mapVoteRequest,setMapMethod:method=>{if(!draw || busy || spinning)return;drawnMap=null;draw.mapVeto=[];if(method)draw.mapMethod=method;else delete draw.mapMethod;if(['wheel','case','player-vote'].includes(method)){$('draw-animation').value=method==='player-vote'?'case':method;$('draw-animation').onchange();}configureDraw();controls();},setMap:map=>{drawnMap=map;configureDraw();controls();},notify:say,beginRematch:()=>{
     if(!isOrganiser() || busy || spinning || current.format!=='single')return;
+    if(current.teamSize>maxSetupSize){say('Rematches support up to 10 players per team.');return;}
     if((draw || remaining.length) && !confirm('Replace the unpublished draw with a rematch?'))return;
     const source=structuredClone(current);discordEventUI?.resetChoice();loadedDiscordEvent=null;resetDrawState();rematchSource=JSON.stringify(current);
     $('team-creation').value=$('draw-animation').value;$('team-size').value=String(source.teamSize);$('tournament-format').value='single';$('group-count').value='0';renderMapOptions();
