@@ -171,31 +171,71 @@ function createTournamentExtras({getData,isOrganiser,isBusy,isPoolLocked,addName
     ];
     renderPlayerComparison($('career-table'),rows,columns,{title:modeLabel(mode)+' all-time player records',empty:'No archived '+modeLabel(mode)+' tournaments yet.'});
   }
+  function historyMatch(cup,state,m,date){
+    const result=m.result,map=m.map || result?.importSource?.map;
+    const card=element('details','past-game');
+    const hero=element('summary','single-match-map match-broadcast');
+    setMapBackdrop(hero,map);
+    const meta=element('div','match-broadcast-meta');
+    const size=cup.teamSize+'v'+cup.teamSize;
+    meta.append(element('span','eyebrow',size+' · '+new Date(date).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})),
+      element('span','match-broadcast-status',result?(m.winner?'Final':'Draw'):'Awaiting result'));
+    const board=element('div','match-scoreboard');
+    const breakdown=element('div','past-teams');
+    const stats=resultPlayerStats(cup,result);
+    m.ids.forEach((id,i)=>{
+      const team=state.teams.get(id);
+      const side=element('div','match-scoreboard-team'+(m.winner===id?' is-winner':''));
+      const logo=factionLogo(i);logo.alt='';logo.title='';
+      side.append(logo,element('strong','',teamDisplayName(team)));
+      board.append(side);
+      if(!i)board.append(element('div','match-broadcast-score',result?result.scores.join(' : '):'VS'));
+      const table=element('table');
+      table.append(element('caption','',teamLabel(state,id)));
+      const head=table.createTHead().insertRow();
+      for(const label of ['Player','Kills','Deaths','Assists','K/D'])head.append(element('th','',label));
+      const body=table.createTBody();
+      for(const player of result?.lineups?.[id] || team.players){
+        const row=body.insertRow(),v=player.guest?null:stats[player.id];
+        row.append(element('th','',player.name+(player.guest?' · Guest':'')));
+        for(const value of v?[v.kills,v.deaths,v.assists,v.deaths?(v.kills/v.deaths).toFixed(2):v.kills?'∞':'—']:['—','—','—','—'])row.append(element('td','',String(value)));
+      }
+      breakdown.append(table);
+    });
+    hero.append(meta,element('h3','',map?map.replace(/_faceit$/i,'').replaceAll('_',' '):m.label || m.id.toUpperCase()),board,element('span','past-toggle',result?'Player scores':'Lineups'));
+    card.append(hero);
+    if(!result)card.append(element('p','rules','No verified score yet. Organisers can link the Leetify match in Fixtures.'));
+    if(result?.tiebreakWinner)card.append(element('p','rules','Tiebreak winner · '+teamLabel(state,result.tiebreakWinner)));
+    if(result && !Object.keys(stats).length)card.append(element('p','rules','Only the team score was recorded for this match.'));
+    card.append(breakdown);
+    return card;
+  }
   function renderHistory(data) {
     const root=$('cup-history');root.replaceChildren();
-    if(!data.history?.length){root.append(element('p','rules','Saved games will appear here automatically.'));return;}
-    [...data.history].reverse().forEach(entry=>{
-      const cup=entry.tournament,state=resolveTournament(cup),final=entry.partial?orderedMatches(state.matches).filter(m=>m.result).at(-1):cupFinal(cup,resolveTournament),details=element('details','history-cup'),summary=element('summary');
-      const identity=element('span','history-identity');
-      identity.append(element('strong','',entry.title),element('span','',modeLabel(cupMode(cup))+' · '+new Date(entry.archivedAt).toLocaleDateString()));
-      const result=element('span','history-card-result');
-      result.append(element('strong','',final.result.scores.join(' : ')),element('span','',entry.partial?state.matches.filter(m=>m.result).length+' played':teamLabel(state,final.winner)+' won'));
-      summary.classList.add('history-card-summary');
-      const map=final.seriesScores?null:final.map;
-      setMapBackdrop(summary,map);
-      summary.append(identity,result);
-      details.append(summary,element('p','rules',(entry.partial?'Latest fixture · ':cup.format==='single'?'Single game · ':'Final · ')+final.ids.map(id=>teamLabel(state,id)).join(' vs ')+(map?' · '+map:'')));
-      const download=element('button','secondary','Download champion card');download.type='button';download.onclick=()=>downloadCard(cup,entry.title);if(!entry.partial)details.append(download);
+    if(data.customSession){
+      const state=resolveTournament(data),m=state.matches.find(m=>m.id===data.customSession.fixture);
+      if(m && !m.result && m.ids.every(id=>state.teams.has(id)))root.append(historyMatch(data,state,m,data.customSession.at));
+    }
+    if(!root.childElementCount && !data.history?.length)root.append(element('p','rules','Saved games will appear here automatically.'));
+    [...(data.history||[])].reverse().forEach(entry=>{
+      const cup=entry.tournament,state=resolveTournament(cup),details=element('section','past-draw');
+      const games=orderedMatches(state.matches).filter(m=>m.result && !m.skipped).reverse();
+      details.append(element('h3','fixture-heading',entry.title));
+      for(const m of games)details.append(historyMatch(cup,state,m,entry.archivedAt));
+      const download=element('button','secondary','Download champion card');download.type='button';download.onclick=()=>downloadCard(cup,entry.title);if(!entry.partial && cup.format!=='single')details.append(download);
       const remove=button('Delete archived cup',async()=>{
         if(!isOrganiser() || isBusy())return;
         if(!confirm('Delete the archived cup “'+entry.title+'” for everyone? Its results will be removed from History and all-time records. Players from this cup leave the picker unless you have saved a player list. The current tournament and typed player pool are kept.'))return;
         await save(removeCupHistory(getData(),entry.id),'Delete archived cup: '+entry.title);
         notify('Archived cup deleted. All-time records and Saved players updated.');
       });remove.classList.add('danger');details.append(remove);
-      const list=element('ol','history-results');orderedMatches(state.matches).filter(m=>m.result).forEach(m=>list.append(element('li','',m.ids.map(id=>teamLabel(state,id)).join(' vs ')+' · '+m.result.scores.join(' – ')+' · '+(m.map || m.id.toUpperCase())+(m.result.tiebreakWinner?' · Tiebreak: '+teamLabel(state,m.result.tiebreakWinner):''))));details.append(list);
-      const playerList=element('div','history-player-stats');
-      renderMatchPlayerStats(playerList,playerTotals(cup),entry.title+' player stats');
-      details.append(element('h3','fixture-heading','Player stats'),playerList);root.append(details);
+      if(games.length>1){
+        const totals=element('details'),playerList=element('div','history-player-stats');
+        totals.append(element('summary','','Tournament player totals'),playerList);
+        renderMatchPlayerStats(playerList,playerTotals(cup),entry.title+' player stats');
+        details.append(totals);
+      }
+      root.append(details);
     });
   }
   async function downloadCard(data,title=label(data)) {
