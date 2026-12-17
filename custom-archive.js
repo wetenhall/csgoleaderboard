@@ -139,6 +139,15 @@ const customArchive=typeof document==='undefined'?null:(()=>{
         id=players[0].id;
         history.showStats(players[0]);
       }
+      if(history && Object.hasOwn(data.players,id)){
+        const button=node('button');
+        button.type='button';
+        button.className='history-player';
+        button.setAttribute('aria-haspopup','dialog');
+        button.onclick=()=>showProfile(id,data);
+        button.append(...history.label.childNodes);
+        history.label.replaceWith(button);
+      }
       const img=steamImage(data.avatars?.[id]);
       if(!img)return;
       img.className='roster-portrait roster-steam';
@@ -148,9 +157,9 @@ const customArchive=typeof document==='undefined'?null:(()=>{
       // Keep the local portrait if either the directory or Steam is unavailable.
     }
   }
-  function portrait(id){
-    const hash=archive.avatars?.[id];
-    const face=node('span',Array.from(archive.players[id]||'?')[0].toUpperCase());
+  function portrait(id,data=archive){
+    const hash=data.avatars?.[id];
+    const face=node('span',Array.from(data.players[id]||'?')[0].toUpperCase());
     face.className='steam-portrait';
     face.setAttribute('aria-hidden','true');
     const img=steamImage(hash);
@@ -170,15 +179,16 @@ const customArchive=typeof document==='undefined'?null:(()=>{
     return button;
   }
   function ratio(k,d){return d?(k/d).toFixed(2):'—';}
-  function showProfile(id){
-    const row=rows.find(r=>r.id===id);
+  function showProfile(id,historyData){
+    const data=historyData || archive;
+    const row=(historyData?customTotals(data):rows).find(r=>r.id===id);
     if(!row)return;
-    selected=id;
-    const {games,maps}=customProfile(archive,id);
+    selected=historyData?null:id;
+    const {games,maps}=customProfile(data,id);
     const title=node('h2',row.name);
-    title.prepend(portrait(id));
+    title.prepend(portrait(id,data));
     title.id='custom-profile-name';
-    content.replaceChildren(title,node('p',currentOnly?'Current tournament':'All-time player records'));
+    content.replaceChildren(title,node('p',!historyData && currentOnly?'Current tournament':'All-time player records'));
     if(!games.length)content.append(node('p','No completed custom games yet.'));
     else{
       const stats=node('div');stats.className='custom-metrics';
@@ -229,7 +239,7 @@ const customArchive=typeof document==='undefined'?null:(()=>{
       if(!source)return;
       const data=currentOnly?tournamentArchive(source,tournament):source;
       archive=data;rows=customTotals(data);updateStatus();renderPlayerAwards();renderPlayers();
-      if(dialog.open){
+      if(dialog.open && selected){
         if(rows.some(row=>row.id===selected))showProfile(selected);
         else dialog.close();
       }

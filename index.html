@@ -105,9 +105,7 @@ Another player"></textarea></label>
 <p class="rules">Only players who sign in through Steam appear here. Stats count verified custom games hosted on this site. Players are ranked by wins, then kills.</p>
 <label class="custom-search">Find a player <input id="custom-search" type="search" placeholder="Search Steam names" autocomplete="off"></label>
 <div id="custom-career"></div>
-<dialog id="custom-profile" aria-labelledby="custom-profile-name">
-<form method="dialog"><button class="secondary" autofocus>Close</button></form>
-<div id="custom-profile-content"></div></dialog></section>
+</section>
 <a href="https://leetify.com/" rel="noopener"><img src="assets/images/leetify-data-badge.png" alt="Data provided by Leetify" width="128"></a>
 </div>
 <div id="panel-history" class="tab-panel" role="tabpanel" aria-labelledby="tab-history" tabindex="0" hidden="">
@@ -168,6 +166,9 @@ Another player"></textarea></label>
     <p id="error" role="alert" hidden=""></p>
     <noscript><p>Please enable JavaScript to view the tournament bracket and results.</p></noscript>
   </main>
+<dialog id="custom-profile" aria-labelledby="custom-profile-name">
+<form method="dialog"><button class="secondary" autofocus>Close</button></form>
+<div id="custom-profile-content"></div></dialog>
   <footer><span><span id="footer-brand">Friends Cup</span> <span class="muted">/ Built for game night.</span></span><span>Results updated after each match</span><div class="footer-status"><p id="connection-status" class="connection-status" role="status">Viewing the published tournament. Connect in Settings to publish changes.</p><p id="viewer-update" class="viewer-update" role="status">Automatic updates every 30 seconds.</p></div></footer>
 
 

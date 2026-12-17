@@ -1698,6 +1698,8 @@ button.custom-player,#custom-profile-name{display:inline-flex;align-items:center
 :is(#history-filters,#stats-filters) button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#10151c}
 .roster-portrait.roster-steam{border-radius:50%;object-fit:cover;box-shadow:0 0 0 1px #ffffff30}
 .history-player{display:flex;align-items:center;gap:10px;text-align:left}
+button.history-player{max-width:100%;padding:0;background:transparent;border:0;font:inherit;color:inherit;text-transform:inherit;letter-spacing:inherit;white-space:normal;cursor:pointer}
+button.history-player:is(:hover,:focus-visible)>span{color:var(--accent);text-decoration:underline}
 .history-player>span{min-width:0;overflow-wrap:anywhere}
 .history-player img{width:32px;height:32px}
 .history-tournament{margin:26px 0 40px;min-width:0;border-top:2px solid var(--accent);background:var(--panel);padding:clamp(10px,2vw,22px)}

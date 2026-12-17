@@ -195,7 +195,7 @@ function createTournamentExtras({canClear,verifyClear,getData,isOrganiser,isBusy
         if(i===1 || slot % rosterSkins[i].length>=3)img.classList.add('roster-portrait-bust');
         label.append(img,element('span','',player.name+(player.guest?' · Guest':'')));
         if((verified || lookup) && typeof customArchive!=='undefined' && customArchive){
-          void customArchive.rosterPortrait(verified,img,lookup?{result,map,side:i,stats:v,showStats}:null);
+          void customArchive.rosterPortrait(verified,img,lookup?{label,result,map,side:i,stats:v,showStats}:{label});
         }
         return label;
       }
