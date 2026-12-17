@@ -96,7 +96,59 @@
           "team": "t2"
         }
       ],
-      "result": null,
+      "result": {
+        "teams": [
+          "t1",
+          "t2"
+        ],
+        "scores": [
+          7,
+          13
+        ],
+        "players": {
+          "p5": {
+            "kills": 7,
+            "deaths": 19,
+            "assists": 2
+          },
+          "p7": {
+            "kills": 12,
+            "deaths": 19,
+            "assists": 3
+          },
+          "p10": {
+            "kills": 23,
+            "deaths": 10,
+            "assists": 6
+          },
+          "p8": {
+            "kills": 15,
+            "deaths": 13,
+            "assists": 1
+          },
+          "p12": {
+            "kills": 17,
+            "deaths": 14,
+            "assists": 6
+          },
+          "p9": {
+            "kills": 17,
+            "deaths": 13,
+            "assists": 11
+          },
+          "p11": {
+            "kills": 19,
+            "deaths": 13,
+            "assists": 6
+          }
+        },
+        "importSource": {
+          "provider": "leetify",
+          "id": "leetify:02d86cd8-56f1-4072-94a2-c1c6bb9da48e",
+          "matchId": "02d86cd8-56f1-4072-94a2-c1c6bb9da48e",
+          "map": "Mirage"
+        }
+      },
       "label": "Single Game · 6v6",
       "map": "Mirage"
     }
@@ -1960,6 +2012,198 @@
         "qualifiersPerGroup": 2
       },
       "drawRevision": "f1e3a61828"
+    },
+    {
+      "id": "2bd8843d-beaa-4133-9b0e-550719b561c8",
+      "title": "6v6 · Mirage",
+      "archivedAt": "2026-12-17T11:36:13.123Z",
+      "partial": false,
+      "tournament": {
+        "name": "6v6",
+        "teams": [
+          {
+            "id": "t1",
+            "name": "Team 01",
+            "tag": "01",
+            "players": [
+              {
+                "id": "p5",
+                "name": "GR4YZEE"
+              },
+              {
+                "id": "p7",
+                "name": "cantlon"
+              },
+              {
+                "id": "p3",
+                "name": "Alex W",
+                "guest": true
+              },
+              {
+                "id": "p1",
+                "name": "sAMgpt 5K",
+                "guest": true
+              },
+              {
+                "id": "p4",
+                "name": "Dan 2",
+                "guest": true
+              },
+              {
+                "id": "p2",
+                "name": "Spongoat",
+                "guest": true
+              }
+            ]
+          },
+          {
+            "id": "t2",
+            "name": "Team 02",
+            "tag": "02",
+            "players": [
+              {
+                "id": "p10",
+                "name": "Lieutenant Dan"
+              },
+              {
+                "id": "p8",
+                "name": "⇜Rαɱʂƚҽɳ⇝"
+              },
+              {
+                "id": "p12",
+                "name": "Aatori"
+              },
+              {
+                "id": "p9",
+                "name": "Neil"
+              },
+              {
+                "id": "p11",
+                "name": "ECKS"
+              },
+              {
+                "id": "p6",
+                "name": "Moothammed",
+                "guest": true
+              }
+            ]
+          }
+        ],
+        "groups": [],
+        "matches": [
+          {
+            "id": "f1",
+            "round": 0,
+            "sources": [
+              {
+                "team": "t1"
+              },
+              {
+                "team": "t2"
+              }
+            ],
+            "result": {
+              "teams": [
+                "t1",
+                "t2"
+              ],
+              "scores": [
+                7,
+                13
+              ],
+              "players": {
+                "p5": {
+                  "kills": 7,
+                  "deaths": 19,
+                  "assists": 2
+                },
+                "p7": {
+                  "kills": 12,
+                  "deaths": 19,
+                  "assists": 3
+                },
+                "p10": {
+                  "kills": 23,
+                  "deaths": 10,
+                  "assists": 6
+                },
+                "p8": {
+                  "kills": 15,
+                  "deaths": 13,
+                  "assists": 1
+                },
+                "p12": {
+                  "kills": 17,
+                  "deaths": 14,
+                  "assists": 6
+                },
+                "p9": {
+                  "kills": 17,
+                  "deaths": 13,
+                  "assists": 11
+                },
+                "p11": {
+                  "kills": 19,
+                  "deaths": 13,
+                  "assists": 6
+                }
+              },
+              "importSource": {
+                "provider": "leetify",
+                "id": "leetify:02d86cd8-56f1-4072-94a2-c1c6bb9da48e",
+                "matchId": "02d86cd8-56f1-4072-94a2-c1c6bb9da48e",
+                "map": "Mirage"
+              }
+            },
+            "label": "Single Game · 6v6",
+            "map": "Mirage"
+          }
+        ],
+        "headers": {
+          "brand": "Pull up gang",
+          "banner": "6v6",
+          "registrationTitle": "Register to play",
+          "registrationDescription": "Enter your player name to register for the next 1v1 tournament.\n\nDate: Thursday 29th October \nTime: 7pm GMT"
+        },
+        "registrationEnabled": false,
+        "format": "single",
+        "qualifiersPerGroup": 2,
+        "teamSize": 6,
+        "mode": "6v6",
+        "gameProvider": "manual",
+        "mapPool": [
+          "Mirage",
+          "Dust2",
+          "Nuke",
+          "Ancient",
+          "Anubis",
+          "Cache"
+        ],
+        "mapMethod": "veto",
+        "mapVeto": [
+          {
+            "teamId": "t1",
+            "map": "Anubis"
+          },
+          {
+            "teamId": "t2",
+            "map": "Ancient"
+          },
+          {
+            "teamId": "t1",
+            "map": "Cache"
+          },
+          {
+            "teamId": "t2",
+            "map": "Nuke"
+          },
+          {
+            "teamId": "t1",
+            "map": "Dust2"
+          }
+        ],
+        "discordEventId": "66b4ba2a-766c-4b41-911e-c3c7c56d1391"
+      }
     }
   ],
   "headers": {
@@ -2050,49 +2294,6 @@
     "Lieutenant Dan": "98179c83-413b-4ffb-a4a2-9db5f151eda8",
     "ECKS": "850289ef-7aef-413c-9899-0c5c499526c0",
     "Aatori": "5f6d80b9-0478-4325-b104-9e1a6b9fc4f7"
-  },
-  "activeMatchId": "f1",
-  "customSession": {
-    "id": "94add1e3-7b73-493c-b894-bda13f6764a4",
-    "at": "2026-12-16T22:02:52Z",
-    "fixture": "f1",
-    "map": "Mirage",
-    "ids": [
-      [
-        "275653d5-bc6d-49d5-9560-9cd4429ac724",
-        "0709a62e-796d-42a3-adaa-db63651f3377",
-        null,
-        null,
-        null,
-        null
-      ],
-      [
-        "98179c83-413b-4ffb-a4a2-9db5f151eda8",
-        "79eae635-cdcc-4fb6-a809-55acfb583e78",
-        "5f6d80b9-0478-4325-b104-9e1a6b9fc4f7",
-        "69e52f37-1066-49ef-b339-ea4aa7ce0d72",
-        "850289ef-7aef-413c-9899-0c5c499526c0",
-        null
-      ]
-    ],
-    "slots": [
-      [
-        "p5",
-        "p7",
-        "p3",
-        "p1",
-        "p4",
-        "p2"
-      ],
-      [
-        "p10",
-        "p8",
-        "p12",
-        "p9",
-        "p11",
-        "p6"
-      ]
-    ]
   },
   "savedDraws": [
     {
@@ -5605,5 +5806,19 @@
         }
       ]
     }
-  ]
+  ],
+  "resultRevisions": [
+    {
+      "fixtureId": "f1",
+      "at": "2026-12-17T11:36:13.123Z",
+      "matches": [
+        {
+          "id": "f1",
+          "result": null
+        }
+      ],
+      "activeMatchId": "f1"
+    }
+  ],
+  "autoHistoryId": "2bd8843d-beaa-4133-9b0e-550719b561c8"
 }
