@@ -239,11 +239,12 @@ if(cloud){
   setInterval(refresh,30*60*1000);
 }
 if(cloud && process.env.LEETIFY_API_KEY && process.env.LEETIFY_CUSTOM_SOURCE){
+  const lookup=require('./discord-lookup.cjs').discordLookup(client,data);
   let syncing=false;
   setInterval(async()=>{
     if(syncing)return;
     syncing=true;
-    try{await cloud.sync(operations);}
+    try{await cloud.sync({...operations,lookup});}
     catch(error){console.error('Custom game sync failed. Will retry.',error.name,error.status||'');}
     finally{syncing=false;}
   },60000);

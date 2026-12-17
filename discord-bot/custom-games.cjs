@@ -120,7 +120,7 @@ function createCloud(env=process.env,request=fetch){
     return res.json();
   }
   let lastScan='';
-  async function sync({read,write}){
+  async function sync({read,write,lookup}){
     const file=await read('tournament.json'),data=file.data,s=data.customSession;
     if(!s || data.gameProvider==='faceit' || data.activeMatchId!==s.fixture)return;
     const state=resolveTournament(data),fixture=state.matches.find(m=>m.id===s.fixture);
@@ -139,6 +139,7 @@ function createCloud(env=process.env,request=fetch){
     if(!game){
       const open=Date.parse(s.at);
       if(!(Date.now()>=open && Date.now()<open+24*hour))return;
+      let start=open;
       const idsToCheck=new Set();
       if(s.leetifyMatchId)idsToCheck.add(leetifyMatchId(s.leetifyMatchId));
       else{
@@ -146,12 +147,21 @@ function createCloud(env=process.env,request=fetch){
         const scan=s.id+':'+Math.floor((Date.now()-open)/(Date.now()-open>2*hour?600000:60000));
         if(lastScan===scan)return;
         lastScan=scan;
+        if(lookup && data.discordEventId){
+          try{
+            const hints=await lookup(data.discordEventId,s);
+            if(hints){
+              start=hints.start;
+              for(const id of hints.matches)idsToCheck.add(leetifyMatchId(id));
+            }
+          }catch{console.error('Discord match lookup unavailable. Continuing with player history.');}
+        }
         for(const player of teams.flat().filter(Boolean)){
           try{
             const history=await leetify('v3/profile/matches?steam64_id='+player.steam_id);
             for(const h of history){
               const end=Date.parse(h.finished_at);
-              if(end>open && end<=open+2*hour && mapKey(h.map_name)===mapKey(s.map) &&
+              if(end>start && end<=start+2*hour && mapKey(h.map_name)===mapKey(s.map) &&
                 (!h.data_source || h.data_source===env.LEETIFY_CUSTOM_SOURCE))idsToCheck.add(leetifyMatchId(h.id));
             }
           }catch(error){if(![403,404].includes(error.status))throw error;}
@@ -159,9 +169,11 @@ function createCloud(env=process.env,request=fetch){
       }
       const found=[];
       for(const id of idsToCheck){
-        const raw=await leetify('v2/matches/'+id);
+        let raw;
+        try{raw=await leetify('v2/matches/'+id);}
+        catch(error){if(!s.leetifyMatchId && [403,404].includes(error.status))continue;throw error;}
         if(raw.id!==id)continue;
-        const row=candidate(raw,s,teams,env.LEETIFY_CUSTOM_SOURCE);
+        const row=candidate(raw,{...s,at:new Date(start).toISOString()},teams,env.LEETIFY_CUSTOM_SOURCE);
         if(row)found.push(row);
       }
       if(found.length!==1)return;

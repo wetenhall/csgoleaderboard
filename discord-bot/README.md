@@ -103,3 +103,9 @@ Run `/cssteam profile:<Steam profile URL or SteamID64>` once. Run it again to ch
 Use `/cslastgame` to show your latest processed Leetify match. Set LEETIFY_API_KEY if using an authenticated Leetify quota.
 
 When an organiser publishes a /csgame roster, linked players share their Steam IDs alongside their registered gaming names. Publishing the draw from that Discord event fills in the leaderboard’s Leetify profile links. Players without a Steam link can still register. Submitted profiles are self-reported.
+
+### Discord match links
+
+While a custom fixture is tracked, the bot checks its registration channel for posts by event participants. To use a different channel set LEETIFY_CHANNEL_ID in the local bot environment and restart. The bot needs View Channel and Read Message History. Mention the bot in the same message unless Message Content Intent is enabled in the Discord Developer Portal.
+
+A CS2 connect command posted within two hours of the draw marks the start of the two-hour match window. The lookup retains only the time in memory. A server address cannot identify a Leetify match. Post a Leetify match-details URL after the game to supply the match ID if player histories omit it. The usual map, source, time, team size and linked Steam roster checks apply. The bot checks new messages for 24 hours from the start of tracking. Existing archived draws are excluded.

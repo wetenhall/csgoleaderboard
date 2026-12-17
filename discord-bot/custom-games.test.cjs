@@ -134,7 +134,7 @@ test('profile follows UUID through name changes, including empty records',()=>{
   assert.deepEqual(customProfile(data,'empty'),{games:[],maps:[]});
   assert.equal(customProfile(data,people[3].id).games[0].outcome,'Loss');
 });
-for(const direct of [false,true])test('worker verifies '+(direct?'a linked match':'player history')+' and persists once across GitHub retries',async()=>{
+for(const direct of [false,true,'discord'])test('worker verifies '+(direct==='discord'?'Discord results':direct?'a linked match':'player history')+' and persists once across GitHub retries',async()=>{
   const data=makeTournament(people.map((p,i)=>({id:'p'+i,name:'Player '+i})),2,{name:'Test'},undefined,0,['Nuke'],2,'single');
   const fixture=data.matches[0].id;
   let stored=[],calls=0,saved,conflict=true;
@@ -146,6 +146,7 @@ for(const direct of [false,true])test('worker verifies '+(direct?'a linked match
       stored.push(JSON.parse(opt.body));return new Response(null,{status:201});
     }
     if(url.includes('profile/matches')){
+      if(direct==='discord')return Response.json([]);
       assert.equal(direct,false);
       return Response.json([match]);
     }
@@ -159,7 +160,10 @@ for(const direct of [false,true])test('worker verifies '+(direct?'a linked match
   await cloud.sync(io);assert.equal(calls,0);
   const roster=data.matches[0].sources.map(s=>data.teams.find(t=>t.id===s.team));
   data.activeMatchId=fixture;data.customSession={...session,fixture,slots:roster.map(t=>t.players.map(p=>p.id))};
-  if(direct)data.customSession.leetifyMatchId=match.id;
+  if(direct==='discord'){
+    data.discordEventId='event';
+    io.lookup=async()=>({start:Date.parse(session.at)+1000,matches:[match.id]});
+  }else if(direct)data.customSession.leetifyMatchId=match.id;
   await assert.rejects(cloud.sync(io),/conflict/);
   conflict=false;await cloud.sync(io);
   assert.equal(stored.length,1);
@@ -230,4 +234,15 @@ test('one linked history supplies Mirage 6v6 scores and seven Players & Games pr
     const row=stats.find(s=>s.steam64_id===p.steam_id);
     assert.equal(customProfile(archive,p.id).maps[0].kills,row.total_kills);
   }
+});
+
+test('Discord lookup retains only time and match IDs from current participants',()=>{
+  const {signals}=require('./discord-lookup.cjs');
+  const at=Date.parse(session.at),post={author:{id:'player'},timestamp:iso(-10000)};
+  const link='https://leetify.com/app/match-details/'+match.id+'/your-match';
+  const posts=[{...post,content:'<@123> connect 192.0.2.1:27015; password example'},
+    {...post,content:link+' '+link},
+    {...post,author:{id:'other'},content:link.replace(match.id,randomUUID())},
+    {...post,timestamp:iso(-3600000),content:link.replace(match.id,randomUUID())}];
+  assert.deepEqual(signals(posts,{players:[{userId:'player'}]},at),{start:Date.parse(post.timestamp),matches:[match.id]});
 });
