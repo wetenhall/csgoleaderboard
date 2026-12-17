@@ -214,7 +214,7 @@ function createTournamentExtras({canClear,verifyClear,getData,isOrganiser,isBusy
   let historySize=5;
   function renderHistory(data) {
     const filters=$('history-filters');
-    const sizes=new Set([5,4,3,2,1]);
+    const sizes=new Set([6,5,4,3,2,1]);
     for(const entry of data.history||[])sizes.add(entry.tournament.teamSize);
     if(data.customSession)sizes.add(data.teamSize);
     if(!sizes.has(historySize))historySize=5;
