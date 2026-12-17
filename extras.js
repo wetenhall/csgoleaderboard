@@ -247,16 +247,16 @@ function createTournamentExtras({canClear,verifyClear,getData,isOrganiser,isBusy
     showMore();
     root.append(section);
   }
-  let historySize=5;
+  let historySize=null;
   function renderHistory(data) {
     const filters=$('history-filters');
-    const sizes=new Set([6,5,4,3,2,1]);
+    const sizes=new Set([null,6,5,4,3,2,1]);
     for(const entry of data.history||[])sizes.add(entry.tournament.teamSize);
     if(data.customSession)sizes.add(data.teamSize);
-    if(!sizes.has(historySize))historySize=5;
+    if(!sizes.has(historySize))historySize=null;
     filters.replaceChildren();
     for(const size of sizes){
-      const choice=element('button','secondary',size+'v'+size);
+      const choice=element('button','secondary',size===null?'All':size+'v'+size);
       choice.type='button';
       choice.setAttribute('aria-pressed',String(size===historySize));
       choice.onclick=()=>{
@@ -268,13 +268,13 @@ function createTournamentExtras({canClear,verifyClear,getData,isOrganiser,isBusy
       filters.append(choice);
     }
     const root=$('cup-history');root.replaceChildren();
-    if(data.customSession && data.teamSize===historySize){
+    if(data.customSession && (historySize===null || data.teamSize===historySize)){
       const state=resolveTournament(data),m=state.matches.find(m=>m.id===data.customSession.fixture);
       if(m && !m.result && m.ids.every(id=>state.teams.has(id)))root.append(historyMatch(data,state,m,data.customSession.at));
     }
-    const entries=(data.history||[]).filter(entry=>entry.tournament.teamSize===historySize);
-    const draws=historySize===5?data.savedDraws:null;
-    if(!root.childElementCount && !entries.length && !draws?.length)root.append(element('p','rules','No '+historySize+'v'+historySize+' matches saved yet.'));
+    const entries=(data.history||[]).filter(entry=>historySize===null || entry.tournament.teamSize===historySize);
+    const draws=(historySize===null || historySize===5)?data.savedDraws:null;
+    if(!root.childElementCount && !entries.length && !draws?.length)root.append(element('p','rules',historySize===null?'No matches saved yet.':'No '+historySize+'v'+historySize+' matches saved yet.'));
     entries.reverse().forEach(entry=>{
       const cup=entry.tournament,state=resolveTournament(cup),details=element('section','past-draw');
       const games=orderedMatches(state.matches).filter(m=>m.result && !m.skipped).reverse();
