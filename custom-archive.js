@@ -104,9 +104,11 @@ const customArchive=typeof document==='undefined'?null:(()=>{
       const card=node('article');
       card.className='award-card'+(award.winners.length?'':' award-pending');
       for(const [tag,style,text] of [['h3','title',award.icon+' '+award.title],
-        ['p','winner',award.winners.map(w=>w.name).join(' / ') || 'Still up for grabs'],
+        ['p','winner',award.winners.length?'':'Still up for grabs'],
         ['p','metric',award.metric],['p','rule',award.rule]]){
-        const line=node(tag,text);line.className='award-'+style;card.append(line);
+        const line=node(tag,text);line.className='award-'+style;
+        if(style==='winner')for(const winner of award.winners)line.append(nameButton(winner.id));
+        card.append(line);
       }
       grid.append(card);
     }
@@ -163,6 +165,7 @@ const customArchive=typeof document==='undefined'?null:(()=>{
     const button=node('button',archive.players[id]||'Unknown');
     button.prepend(portrait(id));
     button.type='button';button.className='custom-player';
+    button.setAttribute('aria-haspopup','dialog');
     button.onclick=()=>showProfile(id);
     return button;
   }
@@ -220,7 +223,7 @@ const customArchive=typeof document==='undefined'?null:(()=>{
     }catch{status.textContent='Archive unavailable. Retrying in one minute.';}
   }
   function updateStatus(){
-    status.textContent=archive.games.length+' verified game'+(archive.games.length===1?'':'s')+' · '+rows.length+' Steam player'+(rows.length===1?'':'s');
+    status.textContent=rows.length+' Steam player'+(rows.length===1?'':'s');
   }
   function renderPeriod(){
       if(!source)return;
@@ -229,20 +232,6 @@ const customArchive=typeof document==='undefined'?null:(()=>{
       if(dialog.open){
         if(rows.some(row=>row.id===selected))showProfile(selected);
         else dialog.close();
-      }
-      const list=document.getElementById('custom-games');
-      list.replaceChildren();
-      if(!data.games.length)list.append(node('p','Completed custom games will appear here.'));
-      for(const game of data.games){
-        const card=node('details'),summary=node('summary');
-        summary.append(node('strong',game.map+'  ·  '+game.scores.join(' – ')),node('span',new Date(game.date).toLocaleString()));
-        card.append(summary);
-        for(const side of [0,1]){
-          const columns=customMetrics.filter(([key])=>game.players.some(p=>Number.isFinite(metricValue(p,key))));
-          card.append(table(['Team '+(side+1)+' · '+game.scores[side]+' rounds',...columns.map(([,label])=>label)],
-            game.players.filter(p=>p.side===side).map(p=>[nameButton(p.id),...columns.map(([key])=>formatCustomStat(key,metricValue(p,key)))])));
-        }
-        list.append(card);
       }
   }
   if(!root.hidden)refresh();
