@@ -1088,6 +1088,7 @@ body:has(>.topbar~footer){
   align-content:start;
   background:radial-gradient(ellipse at 50% 38%,#30271d,#15171e 57%,#101218 85%);
 }
+#discord-live-status{flex:0 0 19ch;white-space:nowrap;letter-spacing:normal;font:13px var(--mono);color:var(--accent)}
 .fullscreen-fallback .draw-stage-toolbar{
   position:sticky;
   top:0;

@@ -1351,7 +1351,8 @@ if (typeof document !== 'undefined') (() => {
   $('discord-live-enabled').onchange=()=>{
     localStorage.setItem('discord-live-enabled',$('discord-live-enabled').checked?'yes':'no');
     watchingDraw=locked || !$('setup-stage-3').hidden;
-    if($('discord-live-enabled').checked)sendLiveDraw();else $('discord-live-status').textContent='';
+    if($('discord-live-enabled').checked)sendLiveDraw();
+    else window.teamRevealPublisher.stop('current',$('discord-live-status'));
   };
   function lock(value){lastPick=null;locked=value;if(!value){rosterPlan=null;$('roster-reveal').replaceChildren();}['team-creation','team-size','pool-input','load-pool','start-draw'].forEach(id=>{$(id).disabled=value;});$('pool-list').querySelectorAll('input').forEach(i=>{i.disabled=value;});}
   $('start-draw').onclick=async()=>{
