@@ -2,8 +2,18 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const {createCanvas,loadImage}=require('@napi-rs/canvas');
 const {renderTeamImages,renderTeamAnnouncementImages}=require('./team-image.cjs');
+test('each side cycles its five existing portraits for larger teams',()=>{
+  const {rosterPortraitPath}=require('../app.js');
+  for(const side of [0,1]){
+    const paths=Array.from({length:10},(_,i)=>rosterPortraitPath(side,i));
+    assert.equal(new Set(paths.slice(0,5)).size,5);
+    assert.deepEqual(paths.slice(5),paths.slice(0,5));
+    for(const file of paths)assert.ok(require('node:fs').existsSync(require('node:path').join(__dirname,'..',file)));
+  }
+});
+
 test('team cards render valid PNGs for each team size',async()=>{
-  for(let size=1;size<=5;size++){
+  for(let size=1;size<=10;size++){
     const data={format:'single',teamSize:size,matches:[{map:'Italy'}],teams:Array.from({length:2},(_,i)=>({name:'Team '+(i+1),players:Array.from({length:size},(_,j)=>({id:String(j),name:'Player '+j}))}))};
     const files=await renderTeamImages(data);
     assert.equal(files.length,1);

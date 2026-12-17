@@ -192,7 +192,8 @@ function renderPlayerComparison(root,rows,columns,{title,empty}){
 
 const rosterSkins=[['professional','masked','miami','sally','osiris'],['ava','sas','bio-haz','ricksaw','farlow']];
 function rosterPortraitPath(side,index){
-  const skin=rosterSkins[side]?.[index];
+  const skins=rosterSkins[side];
+  const skin=skins?.[index % skins.length];
   return skin?'assets/images/agents/'+skin+'.png':null;
 }
 
@@ -490,7 +491,7 @@ function renderPublishedSquads(bracketRoot,data,match,teams){
         const portraitPath=rosterPortraitPath(i,index);
         if(portraitPath){
           const portrait=element('img','roster-portrait');
-          if(i===1 || index>=3)portrait.classList.add('roster-portrait-bust');
+          if(i===1 || index % rosterSkins[i].length>=3)portrait.classList.add('roster-portrait-bust');
           portrait.src=portraitPath;
           portrait.alt='';
           row.prepend(portrait);
