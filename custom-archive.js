@@ -51,11 +51,10 @@ function customProfile(data,id){
 }
 if(typeof module!=='undefined')module.exports={customTotals,customProfile,customAverages,formatCustomStat};
 const customArchive=typeof document==='undefined'?null:(()=>{
-  const root=document.getElementById('panel-custom');
+  const root=document.getElementById('panel-stats');
   const config=document.querySelector('meta[name="custom-archive"]');
-  if(!root || !config)return null;
-  document.getElementById('tab-custom').hidden=false;
   const status=document.getElementById('custom-status');
+  if(!root || !config){if(status)status.textContent='Steam stats unavailable';return null;}
   function node(tag,text){
     const el=document.createElement(tag);
     if(text!==undefined)el.textContent=text;
@@ -86,13 +85,24 @@ const customArchive=typeof document==='undefined'?null:(()=>{
     return img;
   }
   let rosterLoad,expires=0;
-  async function rosterPortrait(id,fallback){
+  async function rosterPortrait(id,fallback,history){
     try{
       if(!rosterLoad || Date.now()>=expires){
         expires=Date.now()+60000;
         rosterLoad=load();
       }
       const data=await rosterLoad;
+      if(history?.stats){
+        const {result,map,side,stats}=history;
+        const games=data.games.filter(g=>Date.parse(g.date)===Date.parse(result.recordedAt) &&
+          g.map===map && g.scores.every((score,i)=>score===result.scores[i]));
+        if(games.length!==1)return;
+        const players=games[0].players.filter(p=>p.side===side && (!id || p.id===id) &&
+          p.kills===stats.kills && p.assists===stats.assists && p.deaths===stats.deaths);
+        if(players.length!==1)return;
+        id=players[0].id;
+        history.showStats(players[0]);
+      }
       const img=steamImage(data.avatars?.[id]);
       if(!img)return;
       img.className='roster-portrait roster-steam';
@@ -164,7 +174,9 @@ const customArchive=typeof document==='undefined'?null:(()=>{
   async function load(){
     const response=await fetch(config.content+'/rest/v1/rpc/cs_archive',{method:'POST',headers:{apikey:config.dataset.key,'Content-Type':'application/json'},body:'{}',cache:'no-store',signal:AbortSignal.timeout(12000)});
     if(!response.ok)throw Error('Cannot load verified Steam players. Check the Supabase configuration.');
-    return response.json();
+    const data=await response.json();
+    for(const game of data.games)game.players=game.players.filter(p=>Object.hasOwn(data.players,p.id));
+    return data;
   }
   async function refresh(){
     try{

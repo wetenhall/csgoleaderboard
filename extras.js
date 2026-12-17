@@ -75,7 +75,6 @@ if(typeof module!=='undefined')module.exports={cupMode,cupFinal,completedCup,arc
 
 function createTournamentExtras({canClear,verifyClear,getData,isOrganiser,isBusy,isPoolLocked,addNames,save,resetDraw,notify,goToFixtures}) {
   const $=id=>document.getElementById(id);
-  let mode='duos';
   const label=data=>data.headers?.banner || data.name;
   const modeLabel=value=>value==='1v1'?'1v1':value==='squads'?'5v5':value==='trios'?'3v3':value==='quads'?'4v4':value==='duos'?'2v2':value;
   const teamLabel=(state,id)=>teamDisplayLabel(state.teams.get(id));
@@ -156,23 +155,6 @@ function createTournamentExtras({canClear,verifyClear,getData,isOrganiser,isBusy
     cards.append(card(night.active,'Playing now'),...night.next.map((m,i)=>card(m,i?'Then':'Up next')));
     if(!night.next.length)cards.append(card(null,'Up next'));root.append(cards);
   }
-  function renderCareer(data) {
-    const rows=careerRecords(data.history,mode,resolveTournament,playerTotals).map(row=>({
-      ...row,
-      winRate:row.games?100*row.wins/row.games:null,
-      ratio:row.recorded?(playerStatRatio(row.kills,row.deaths) ?? 0):null,
-      kills:row.recorded?row.kills:null, deaths:row.recorded?row.deaths:null, assists:row.recorded?row.assists:null
-    }));
-    $('career-caption').textContent=modeLabel(mode)+' · Archived cups only · Ranked by trophies, wins, then kills';
-    const columns=[
-      {key:'cups',label:'Cups',sort:true}, {key:'trophies',label:'Trophies',sort:true},
-      {key:'games',label:'Played',sort:true}, {key:'wins',label:'Wins',sort:true}, {key:'draws',label:'Draws',sort:true},
-      {key:'winRate',label:'Win %',sort:true,format:value=>value.toFixed(0)+'%'},
-      {key:'kills',label:'Kills',sort:true}, {key:'deaths',label:'Deaths',sort:true}, {key:'assists',label:'Assists',sort:true},
-      {key:'ratio',label:'K/D',sort:true,format:value=>value.toFixed(2)}, {key:'recorded',label:'Stats games',sort:true}
-    ];
-    renderPlayerComparison($('career-table'),rows,columns,{title:modeLabel(mode)+' all-time player records',empty:'No archived '+modeLabel(mode)+' tournaments yet.'});
-  }
   function historyMatch(cup,state,m,date,drawNumber){
     const result=m.result,map=m.map || result?.importSource?.map;
     const card=element('details','past-game');
@@ -187,6 +169,9 @@ function createTournamentExtras({canClear,verifyClear,getData,isOrganiser,isBusy
     const board=element('div','match-scoreboard');
     const breakdown=element('div','past-teams');
     const stats=resultPlayerStats(cup,result);
+    const scored=Boolean(result?.recordedAt && Object.keys(stats).length &&
+      (cup.format==='single' || result.importSource?.provider==='leetify'));
+
     m.ids.forEach((id,i)=>{
       const team=state.teams.get(id);
       const side=element('div','match-scoreboard-team'+(m.winner===id?' is-winner':''));
@@ -194,9 +179,31 @@ function createTournamentExtras({canClear,verifyClear,getData,isOrganiser,isBusy
       side.append(logo,element('strong','',teamDisplayName(team)));
       board.append(side);
       if(!i)board.append(element('div','match-broadcast-score',result?result.scores.join(' : '):'VS'));
-      if(drawNumber){
+      let guestIndex=0;
+      const lineup=result?.lineups?.[id] || team.players;
+      function playerLabel(player,index,showStats){
+        const label=element('span','history-player');
+        const verified=!player.guest && Object.hasOwn(cup.verifiedRoster||{},player.name)?cup.verifiedRoster[player.name]:null;
+        const v=stats[player.id];
+        const lookup=scored && !player.guest && v && (verified || lineup.filter(p=>{
+          const other=stats[p.id];
+          return other && other.kills===v.kills && other.deaths===v.deaths && other.assists===v.assists;
+        }).length===1);
+        const slot=verified || lookup?index:guestIndex++;
+        const img=element('img','roster-portrait');
+        img.alt='';img.src=rosterPortraitPath(i,slot);
+        if(i===1 || slot % rosterSkins[i].length>=3)img.classList.add('roster-portrait-bust');
+        label.append(img,element('span','',player.name+(player.guest?' · Guest':'')));
+        if((verified || lookup) && typeof customArchive!=='undefined' && customArchive){
+          void customArchive.rosterPortrait(verified,img,lookup?{result,map,side:i,stats:v,showStats}:null);
+        }
+        return label;
+      }
+      if(!scored){
         const list=element('ol','draw-lineup');
-        for(const p of team.players)list.append(element('li','',p.name));
+        lineup.forEach((p,index)=>{
+          const line=element('li');line.append(playerLabel(p,index));list.append(line);
+        });
         const section=element('section');
         section.append(element('h4','',team.name),list);
         breakdown.append(section);
@@ -207,25 +214,79 @@ function createTournamentExtras({canClear,verifyClear,getData,isOrganiser,isBusy
       const head=table.createTHead().insertRow();
       for(const label of ['Player','Kills','Deaths','Assists','K/D'])head.append(element('th','',label));
       const body=table.createTBody();
-      for(const player of result?.lineups?.[id] || team.players){
-        const row=body.insertRow(),v=player.guest?null:stats[player.id];
-        row.append(element('th','',player.name+(player.guest?' · Guest':'')));
-        for(const value of v?[v.kills,v.deaths,v.assists,v.deaths?(v.kills/v.deaths).toFixed(2):v.kills?'∞':'—']:['—','—','—','—'])row.append(element('td','',String(value)));
+      for(const [index,player] of lineup.entries()){
+        const row=body.insertRow(),name=element('th');
+        row.append(name);
+        const cells=Array.from({length:4},()=>row.insertCell());
+        cells.forEach(cell=>cell.textContent='—');
+        name.append(playerLabel(player,index,v=>{
+          const values=[v.kills,v.deaths,v.assists,v.deaths?(v.kills/v.deaths).toFixed(2):v.kills?'∞':'—'];
+          cells.forEach((cell,n)=>cell.textContent=values[n]);
+        }));
       }
       breakdown.append(table);
     });
-    hero.append(meta,element('h3','',map?map.replace(/_faceit$/i,'').replaceAll('_',' '):m.label || m.id.toUpperCase()),board,element('span','past-toggle',result?'Player scores':'Lineups'));
+    hero.append(meta,element('h3','',map?map.replace(/_faceit$/i,'').replaceAll('_',' '):m.label || m.id.toUpperCase()),board,element('span','past-toggle',scored?'Player scores':'Lineups'));
     card.append(hero);
     if(drawNumber)card.append(element('p','rules','Revision '+m.id+' · No score recorded'));
     else if(!result)card.append(element('p','rules','No verified score yet. Organisers can link the Leetify match in Fixtures.'));
     if(result?.tiebreakWinner)card.append(element('p','rules','Tiebreak winner · '+teamLabel(state,result.tiebreakWinner)));
-    if(result && !Object.keys(stats).length)card.append(element('p','rules','Only the team score was recorded for this match.'));
+    if(result)card.append(element('p','rules',scored?'Individual stats are shown only for verified Steam players.':'No verified Steam stats for this match.'));
     card.append(breakdown);
     return card;
   }
+  function tournamentHistory(entry,state,games){
+    const cup=entry.tournament,wrap=element('section','history-tournament');
+    const heading=element('div','section-heading');
+    heading.append(element('h3','',entry.title),element('span','',new Date(entry.archivedAt).toLocaleDateString('en-GB',{timeZone:'Europe/London'})+' · '+cup.teamSize+'v'+cup.teamSize+' · '+games.length+' played'));
+    wrap.append(heading);
+    const detail=element('div','archived-score');
+    function decorate(card,m){
+      if(!m.result || m.skipped)return;
+      card.classList.add('history-played');
+      card.tabIndex=0;card.setAttribute('role','button');
+      card.setAttribute('aria-label','View '+m.id.toUpperCase()+' · '+m.ids.map(id=>teamLabel(state,id)).join(' vs ')+' · '+m.result.scores.join(' to '));
+      card.onclick=()=>{
+        const score=historyMatch(cup,state,m,m.result.recordedAt || entry.archivedAt);
+        score.open=true;
+        detail.replaceChildren(score);
+        score.querySelector('summary').focus({preventScroll:true});
+        score.scrollIntoView({block:'nearest'});
+      };
+      card.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();card.click();}};
+    }
+    const matches=state.matches;
+    function roundColumn(title,fixtures){
+      const column=element('div','round'),list=element('div','match-list');
+      column.append(element('h4','round-heading',title),list);
+      for(const m of fixtures){
+        const card=fixtureCard(m,state.teams);
+        decorate(card,m);list.append(card);
+      }
+      return column;
+    }
+    const groups=[...new Set(matches.filter(m=>m.group).map(m=>m.group))];
+    if(groups.length){
+      const grid=element('div','history-rounds');
+      for(const id of groups)grid.append(roundColumn('Group '+id,matches.filter(m=>m.group===id)));
+      wrap.append(grid);
+    }
+    if(cup.format==='double'){
+      const grid=element('div','bracket double-bracket');
+      renderConnectedBracket(grid,matches,state.teams,decorate);wrap.append(grid);
+    }else{
+      const grid=element('div','history-rounds'),playoffs=matches.filter(m=>!m.group);
+      for(const round of [...new Set(playoffs.map(m=>m.round))].sort((a,b)=>a-b)){
+        grid.append(roundColumn(knockoutRoundName({round},matches),playoffs.filter(m=>m.round===round)));
+      }
+      wrap.append(grid);
+    }
+    wrap.append(detail);
+    return wrap;
+  }
   let historySize=null;
   function renderHistory(data) {
-    const root=$('cup-history'),entries=[];
+    const root=$('cup-history'),entries=[],tournaments=[];
     root.replaceChildren();
     if(data.customSession){
       const state=resolveTournament(data),m=state.matches.find(m=>m.id===data.customSession.fixture);
@@ -236,6 +297,9 @@ function createTournamentExtras({canClear,verifyClear,getData,isOrganiser,isBusy
     for(const entry of [...(data.history||[])].reverse()){
       const cup=entry.tournament,state=resolveTournament(cup);
       const games=orderedMatches(state.matches).filter(m=>m.result && !m.skipped).reverse();
+      if(cup.format!=='single' && games.length){
+        tournaments.push({date:entry.archivedAt,render:()=>tournamentHistory(entry,state,games)});
+      }
       for(const m of games){
         const date=m.result.recordedAt || entry.archivedAt;
         entries.push({size:cup.teamSize,date,render(){
@@ -246,16 +310,10 @@ function createTournamentExtras({canClear,verifyClear,getData,isOrganiser,isBusy
             const download=element('button','secondary','Download champion card');download.type='button';download.onclick=()=>downloadCard(cup,entry.title);if(!entry.partial && cup.format!=='single')details.append(download);
             const remove=button('Delete archived cup',async()=>{
               if(!isOrganiser() || isBusy())return;
-              if(!confirm('Delete the archived cup “'+entry.title+'” for everyone? Its results will be removed from History and all-time records. Players from this cup leave the picker unless you have saved a player list. The current tournament and typed player pool are kept.'))return;
+              if(!confirm('Delete the archived cup “'+entry.title+'” for everyone? Its results will be removed from History. Players from this cup leave the picker unless you have saved a player list. The current tournament and typed player pool are kept.'))return;
               await save(removeCupHistory(getData(),entry.id),'Delete archived cup: '+entry.title);
-              notify('Archived cup deleted. All-time records and Saved players updated.');
+              notify('Archived cup deleted. Saved players updated.');
             });remove.classList.add('danger');details.append(remove);
-            if(games.length>1){
-              const totals=element('details'),playerList=element('div','history-player-stats');
-              totals.append(element('summary','','Tournament player totals'),playerList);
-              renderMatchPlayerStats(playerList,playerTotals(cup),entry.title+' player stats');
-              details.append(totals);
-            }
             card.append(details);
           }
           return card;
@@ -272,10 +330,11 @@ function createTournamentExtras({canClear,verifyClear,getData,isOrganiser,isBusy
     });
     const filters=$('history-filters');
     const sizes=[...new Set(entries.map(item=>item.size))].sort((a,b)=>b-a);
+    if(tournaments.length)sizes.unshift('tournaments');
     if(!sizes.includes(historySize))historySize=null;
     filters.replaceChildren();
     for(const size of [null,...sizes]){
-      const choice=element('button','secondary',size===null?'All':size+'v'+size);
+      const choice=element('button','secondary',size===null?'All':size==='tournaments'?'Tournaments':size+'v'+size);
       choice.type='button';
       choice.setAttribute('aria-pressed',String(size===historySize));
       choice.onclick=()=>{
@@ -286,7 +345,7 @@ function createTournamentExtras({canClear,verifyClear,getData,isOrganiser,isBusy
       };
       filters.append(choice);
     }
-    const items=entries.filter(item=>historySize===null || item.size===historySize);
+    const items=historySize==='tournaments'?tournaments:entries.filter(item=>historySize===null || item.size===historySize);
     items.sort((a,b)=>Date.parse(b.date)-Date.parse(a.date));
     if(!items.length){root.append(element('p','rules','No matches saved yet.'));return;}
     const more=element('button','secondary');
@@ -332,14 +391,13 @@ function createTournamentExtras({canClear,verifyClear,getData,isOrganiser,isBusy
       const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=(title.replace(/[^a-z0-9_-]+/gi,'-').slice(0,80) || 'tournament')+'-champions.png';link.click();setTimeout(()=>URL.revokeObjectURL(url),10000);
     }catch(e){notify(e.message);}
   }
-  $('career-mode').onchange=()=>{mode=$('career-mode').value;renderCareer(getData());};
   $('clear-history').onclick=async()=>{
     if(!canClear() || isBusy() || !(getData().history?.length || getData().savedDraws?.length))return;
     if(!await verifyClear()){notify('GitHub administrator access could not be verified. History is unchanged.');return;}
     if(!canClear() || isBusy())return;
     const count=getData().history?.length||0;
-    if(!confirm('Clear all '+count+' archived cup'+(count===1?'':'s')+' and '+(getData().savedDraws?.length||0)+' saved draws across ALL team sizes for everyone? This empties History and all-time records. Your saved player list is kept. The current tournament and typed player pool are kept.'))return;
-    try{await save(removeCupHistory(getData()),'Clear all archived tournament history');notify('History cleared. All-time records and Saved players are now empty.');}
+    if(!confirm('Clear all '+count+' archived cup'+(count===1?'':'s')+' and '+(getData().savedDraws?.length||0)+' saved draws across ALL team sizes for everyone? Verified Steam stats are kept. Your saved player list is kept. The current tournament and typed player pool are kept.'))return;
+    try{await save(removeCupHistory(getData()),'Clear all archived tournament history');notify('History cleared. Verified Steam stats are unchanged.');}
     catch(e){notify(e.message);}
   };
   $('champion-card').onclick=()=>downloadCard(getData());
@@ -353,5 +411,5 @@ function createTournamentExtras({canClear,verifyClear,getData,isOrganiser,isBusy
     try{const next=archiveCup(getData(),resolveTournament,emptyTournament,$('archive-title').value);await save(next,'Archive completed cup and start a new tournament');resetDraw();$('archive-dialog').close();notify('Cup archived. Load players in Team setup for your next tournament.');}
     catch(e){$('archive-status').textContent=e.message;}finally{$('confirm-archive').disabled=false;}
   };
-  return {controls,render(data){renderSaved(data);renderNight(data);renderHistory(data);renderCareer(data);$('champion-card').hidden=!cupFinal(data,resolveTournament)?.winner;controls();}};
+  return {controls,render(data){renderSaved(data);renderNight(data);renderHistory(data);$('champion-card').hidden=!cupFinal(data,resolveTournament)?.winner;controls();}};
 }

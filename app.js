@@ -310,7 +310,22 @@ function bracketLayout(matches) {
   }
   return {nodes,links,headings,width:Math.max(...nodes.map(n=>n.x+width),width)+24,height:Math.max(...nodes.map(n=>n.y+height),height)+36};
 }
-function renderConnectedBracket(root,matches,teams) {
+function fixtureCard(match,teams) {
+  const card = element('article', 'match');
+  card.setAttribute('aria-label', `Match ${match.id.toUpperCase()}`);
+  const meta = element('div', 'match-meta', match.id.toUpperCase() + (match.map ? ' · ' + match.map : ''));
+  meta.append(element('span', match.result ? 'finished' : '', match.result ? (match.result.tiebreakWinner ? 'TIEBREAK' : match.winner ? 'FINAL SCORE' : 'DRAW') : match.ids.every(Boolean) ? 'UPCOMING' : 'TO BE DECIDED'));
+  card.append(meta);
+  match.ids.forEach((id, i) => {
+    const team = teams.get(id);
+    const placeholder = matchPlaceholder(match,i);
+    const row = element('div', `team-row${match.winner === id && id ? ' winner' : ''}${!team ? ' pending' : ''}`);
+    row.append(element('span', 'team-tag', team?.tag ?? '—'), team ? teamNameNode(team) : element('span', 'team-name', placeholder), element('span', 'score', match.result ? String(match.result.scores[i]) : '—'));
+    card.append(row);
+  });
+  return card;
+}
+function renderConnectedBracket(root,matches,teams,decorate) {
   const layout=bracketLayout(matches),canvas=element('div','bracket-canvas');
   const hint=element('p','bracket-hint','Follow the connecting lines from left to right. Losing players drop into the labelled losers-bracket fixtures. Scroll sideways to see the full bracket.');root.append(hint);
   const viewport=element('div','bracket-viewport');viewport.tabIndex=0;viewport.setAttribute('role','region');viewport.setAttribute('aria-label','Double elimination bracket, scroll horizontally');
@@ -324,6 +339,7 @@ function renderConnectedBracket(root,matches,teams) {
     match.ids.forEach((id,i)=>{const team=teams.get(id),name=team?teamDisplayName({...team,...(match.result?.lineups?.[id]?{players:match.result.lineups[id]}:{})}):matchPlaceholder(match,i),row=element('div','bracket-player'+(id && id===match.winner?' winner':'')+(!team?' pending':''));row.title=name;row.append(element('span','bracket-seed',team?.tag||'—'),element('span','bracket-player-name',name),element('strong','bracket-score',match.result?String(match.result.scores[i]):'—'));card.append(row);});
     if(match.seriesGame)card.title=match.skipped?'Not needed — the grand final is already won.':'Grand final · Best of three · First to two wins.';
     if(match.resetOf)card.title='Only played if the losers bracket champion wins the first grand final.';
+    decorate?.(card,match);
     canvas.append(card);
   }
   viewport.append(canvas);root.append(viewport);
@@ -554,21 +570,7 @@ function renderTournament(data) {
     document.getElementById('teams').append(element('p','rules','No teams entered yet.'));
     return;
   }
-  function matchCard(match) {
-    const card = element('article', 'match');
-    card.setAttribute('aria-label', `Match ${match.id.toUpperCase()}`);
-    const meta = element('div', 'match-meta', match.id.toUpperCase() + (match.map ? ' · ' + match.map : ''));
-    meta.append(element('span', match.result ? 'finished' : '', match.result ? (match.result.tiebreakWinner ? 'TIEBREAK' : match.winner ? 'FINAL SCORE' : 'DRAW') : match.ids.every(Boolean) ? 'UPCOMING' : 'TO BE DECIDED'));
-    card.append(meta);
-    match.ids.forEach((id, i) => {
-      const team = teams.get(id);
-      const placeholder = matchPlaceholder(match,i);
-      const row = element('div', `team-row${match.winner === id && id ? ' winner' : ''}${!team ? ' pending' : ''}`);
-      row.append(element('span', 'team-tag', team?.tag ?? '—'), team ? teamNameNode(team) : element('span', 'team-name', placeholder), element('span', 'score', match.result ? String(match.result.scores[i]) : '—'));
-      card.append(row);
-    });
-    return card;
-  }
+  const matchCard=match=>fixtureCard(match,teams);
   for (const group of groups) {
     const section = element('section', 'group-panel');
     const heading = element('div', 'group-heading');

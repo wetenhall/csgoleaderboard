@@ -482,7 +482,7 @@ if (typeof document !== 'undefined') (() => {
     $('admin-menu').hidden = !isOrganiser();
     const matchLink=new URLSearchParams(location.search);const viewingMatch=matchLink.get('connect')==='1' && matchLink.get('event')===current.discordEventId;
     const hideTournament=current.registrationEnabled!==false && !isOrganiser() && !viewingMatch;
-    ['leaderboard','fixtures','stats','history'].forEach(name=>{$('tab-'+name).hidden=hideTournament;});
+    ['leaderboard','fixtures','history'].forEach(name=>{$('tab-'+name).hidden=hideTournament;});
     document.querySelector('.overview').hidden=hideTournament;
     const active=tabs.find(tab=>tab.getAttribute('aria-selected')==='true');
     if(active?.hidden && active!==$('tab-team-setup'))selectTab(defaultTab(),false,false);
@@ -605,7 +605,7 @@ if (typeof document !== 'undefined') (() => {
   };
   function renderAll() {
     queueMicrotask(syncWatchScreen);
-    renderTournament(current); renderAwards(); renderSchedule(); renderStats(); renderTies(); controls();
+    renderTournament(current); renderAwards(); renderSchedule(); renderTies(); controls();
     featureUI?.render(current);gameNightUI?.render();
     const registrationOpen=current.registrationEnabled!==false;
     $('tab-register').hidden=!registrationOpen;
@@ -745,7 +745,7 @@ if (typeof document !== 'undefined') (() => {
       });
       summary.append(meta,versus);
       if(match.seriesGame)summary.append(element('span','fixture-edit-hint','Grand final · Game '+match.seriesGame+' · Best of three · First to two wins'));
-      summary.append(element('span','fixture-edit-hint',!ready?'Waiting for qualification':isOrganiser()?(current.teamSize===1?(match.result?'Edit score · stats calculated automatically':'Enter score · stats calculated automatically'):(match.result?'Edit score & player stats':'Enter score & player stats')):'View match details'));
+      summary.append(element('span','fixture-edit-hint',!ready?'Waiting for qualification':isOrganiser()?(match.result?'Edit match result':'Enter match result'):'View match details'));
       if(match.result?.tiebreakWinner)summary.append(element('span','fixture-decision','Tiebreak winner: '+teamDisplayLabel(state.teams.get(match.result.tiebreakWinner))));
       else if(match.result && match.result.scores[0]===match.result.scores[1])summary.append(element('span','fixture-decision','DRAW'));
       details.append(summary);
@@ -787,7 +787,7 @@ if (typeof document !== 'undefined') (() => {
       }
       const solo=current.teamSize===1 && !match.result?.importSource;
       const form = element('form','result-form'); const scores = names.map((name,i) => numeric(`${name} — ${solo?'kills':'rounds won'}`,match.result?.scores[i],99));
-      form.append(element('h4','entry-heading',solo?'Match score · Kills':'1. Match score'),element('p','entry-help',solo?'Enter each player’s kills. Deaths are calculated from the opponent’s kills automatically. A 4–6 result records 4 kills / 6 deaths and 6 kills / 4 deaths.':'Enter the final number of rounds won by each side, not kills.'));
+      form.append(element('h4','entry-heading',solo?'Match score · Kills':'1. Match score'),element('p','entry-help',solo?'Enter the final score for each side.':'Enter the final number of rounds won by each side, not kills.'));
       const scoreRow = element('div','score-inputs');
       scores.forEach((s,i) => {
         s.input.required=true;s.input.placeholder='0';s.input.inputMode='numeric';
@@ -814,18 +814,18 @@ if (typeof document !== 'undefined') (() => {
       updateOutcome();
       const stats=element('details','stats-entry');
       stats.open=Boolean(match.result?.players && Object.keys(match.result.players).length);
-      stats.append(element('summary','','2. Player stats · optional'),element('p','entry-help','Kills = opponents eliminated · Deaths = times eliminated · Assists = assisted eliminations. For each player, fill all three fields or leave all three blank.'));
+      stats.append(element('summary','','2. Steam player stats · optional'),element('p','entry-help','Kills = opponents eliminated · Deaths = times eliminated · Assists = assisted eliminations. For each player, fill all three fields or leave all three blank.'));
       const inputs = [];
       for (const teamId of solo?[]:match.ids) {
         const team = {...state.teams.get(teamId),...(match.result?.lineups?.[teamId]?{players:match.result.lineups[teamId]}:{})};
         const teamStats=element('fieldset','stats-team');teamStats.append(element('legend','',teamDisplayLabel(team)));
         for (const player of team.players || []) {
-          if(player.guest)continue;
+          if(player.guest || !Object.hasOwn(current.verifiedRoster||{},player.name) || !current.verifiedRoster[player.name])continue;
           const row = element('div','player-entry'); row.append(element('strong','',player.name));
           const fields = ['kills','deaths','assists'].map(key => numeric(key[0].toUpperCase()+key.slice(1),match.result?.players?.[player.id]?.[key])); fields.forEach(field => {field.input.placeholder='—';field.input.inputMode='numeric';row.append(field.wrap);});
           teamStats.append(row); inputs.push({id:player.id,fields});
         }
-        if(team.players?.length)stats.append(teamStats);
+        if(teamStats.querySelector("input"))stats.append(teamStats);
       }
       if(inputs.length)form.append(stats);
       const note = element('p','form-note'); note.setAttribute('role','status');
@@ -834,8 +834,9 @@ if (typeof document !== 'undefined') (() => {
       form.onsubmit = async event => {
         event.preventDefault(); if (!isOrganiser() || busy) return;
         try {
-          const players = {};
+          const players = {...match.result?.players};
           for (const {id,fields} of inputs) {
+            delete players[id];
             const values = fields.map(f=>f.input.value);
             if (values.every(v=>v==='')) continue;
             if (values.some(v=>v==='')) throw Error('Enter kills, deaths and assists together, or leave all three blank.');
@@ -859,18 +860,13 @@ if (typeof document !== 'undefined') (() => {
   }
   function renderAwards() {
     const awards=tournamentAwards(current);
-    for(const type of ['teams','players']) {
-      const container=$(type==='teams'?'team-awards':'player-awards');container.replaceChildren();
-      for(const award of awards[type]) {
+    const container=$('team-awards');container.replaceChildren();
+    for(const award of awards.teams) {
         const card=element('article','award-card'+(!award.winners.length?' award-pending':''));
         const heading=element('h3','award-title');const icon=element('span','award-icon',({'Top Dogs':'01','On a Roll':'↑','Round Bullies':'+','Wooden Spoon':'↓','Steamrollers':'»','Nail-Biters':'≈','Brick Wall':'▥','Giant Slayers':'⚔','MVP':'★','Top Fragger':'⌖','Wingman':'Ⅱ','Respawn Regular':'↺'})[award.title]);icon.setAttribute('aria-hidden','true');heading.append(icon,document.createTextNode(award.title));card.append(heading);
-        card.append(element('p','award-winner',award.winners.length?award.winners.map(row=>type==='teams'?teamDisplayLabel(row):row.name+' ('+row.team+')').join(' / '):'Still up for grabs'));
+        card.append(element('p','award-winner',award.winners.length?award.winners.map(row=>teamDisplayLabel(row)).join(' / '):'Still up for grabs'));
         card.append(element('p','award-metric',(award.winners.length>1?'Joint award · ':'')+award.metric),element('p','award-rule',award.rule));container.append(card);
-      }
     }
-  }
-  function renderStats() {
-    renderMatchPlayerStats($('player-stats'),playerTotals(current),'Current tournament player stats');
   }
   function renderTies() {
     const qualifiers=current.qualifiersPerGroup ?? 2;
@@ -936,7 +932,6 @@ if (typeof document !== 'undefined') (() => {
   for(let size=6;size<=maxSetupSize;size++){
     const mode=size+'v'+size;
     $('team-size').append(new Option(mode+' · '+size+' players per team',String(size)));
-    $('career-mode').append(new Option(mode,mode));
   }
   function renderMapOptions() {
     $('map-options').replaceChildren();
@@ -1630,7 +1625,8 @@ if (typeof document !== 'undefined') (() => {
     if (focus || restoreFocus) (dropdown?trigger:tab).focus();
   }
   function selectLinkedTab() {
-    const tab=tabs.find(item=>'#'+item.id.slice(4)===location.hash && !item.hidden);
+    const hash=location.hash==='#custom'?'#stats':location.hash;
+    const tab=tabs.find(item=>'#'+item.id.slice(4)===hash && !item.hidden);
     selectTab(tab || defaultTab(),false,false);
   }
   window.addEventListener('hashchange',selectLinkedTab);
