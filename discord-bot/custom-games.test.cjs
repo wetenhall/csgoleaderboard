@@ -246,3 +246,17 @@ test('Discord lookup retains only time and match IDs from current participants',
     {...post,timestamp:iso(-3600000),content:link.replace(match.id,randomUUID())}];
   assert.deepEqual(signals(posts,{players:[{userId:'player'}]},at),{start:Date.parse(post.timestamp),matches:[match.id]});
 });
+
+test('only official Leetify posts supply bot links, including embeds and buttons',()=>{
+  const {signals}=require('./discord-lookup.cjs');
+  const author={bot:true,id:'852488592017588255'},timestamp=iso(-5000);
+  const url=id=>'https://leetify.com/app/match-details/'+id;
+  const ids=[randomUUID(),randomUUID(),randomUUID()];
+  const report={author,timestamp,content:'connect 192.0.2.1:27015; password example',
+    embeds:[{url:url(ids[0]),description:'[Report]('+url(ids[1])+')'}],
+    components:[{components:[{url:url(ids[2])+'/your-match'}]}]};
+  const fake={...report,author:{bot:true,id:'other'},content:url(randomUUID())};
+  const start=Date.parse(session.at);
+  assert.deepEqual(signals([fake],{players:[]},start),{start,matches:[]});
+  assert.deepEqual(signals([report],{players:[]},start),{start,matches:ids});
+});

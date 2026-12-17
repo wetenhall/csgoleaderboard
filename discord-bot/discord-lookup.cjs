@@ -1,4 +1,21 @@
-const link=/https:\/\/(?:www\.)?leetify\.com\/app\/match-details\/([a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12})(?=[/?#>\s]|$)/ig;
+// Application ID from the invitation on https://leetify.com/discord-bot
+const leetifyBot='852488592017588255';
+function reportText(m){
+  const parts=[m.content];
+  for(const e of m.embeds||[]){
+    parts.push(e.url,e.title,e.description,e.author?.url);
+    for(const f of e.fields||[])parts.push(f.value);
+  }
+  function visit(items){
+    for(const item of items||[]){
+      parts.push(item.url,item.content);
+      visit(item.components);
+    }
+  }
+  visit(m.components);
+  return parts.filter(Boolean).join('\n');
+}
+const link=/https:\/\/(?:www\.)?leetify\.com\/app\/match-details\/([a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12})(?=[/?#>\s)]|$)/ig;
 const command=/(?:^|[\s`])connect\s+(?:\d{1,3}\.){3}\d{1,3}:\d{1,5}\s*;\s*password\s+\S/i;
 
 // Keep only timestamps and match identifiers. Never copy server credentials.
@@ -8,10 +25,13 @@ function signals(messages,event,at){
   const matches=new Set();
   for(const m of messages){
     const time=Date.parse(m.timestamp);
-    if(!m.author || m.author.bot || !registered.has(m.author.id) ||
-       !(time>=at && time<at+86400000) || !m.content)continue;
-    if(time<at+7200000 && command.test(m.content) && (start===at || time<start))start=time;
-    for(const hit of m.content.matchAll(link))matches.add(hit[1].toLowerCase());
+    if(!m.author || !(time>=at && time<at+86400000))continue;
+    const official=m.author.bot && m.author.id===leetifyBot;
+    if(!official && (m.author.bot || m.webhook_id || !registered.has(m.author.id)))continue;
+    const text=official?reportText(m):m.content;
+    if(!text)continue;
+    if(!official && time<at+7200000 && command.test(text) && (start===at || time<start))start=time;
+    for(const hit of text.matchAll(link))matches.add(hit[1].toLowerCase());
   }
   return {start,matches:[...matches].slice(0,8)};
 }
