@@ -1692,3 +1692,7 @@ body:has(#tab-custom[aria-selected=true]) :is(.intro,.overview){display:none}
 #history-filters button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#10151c}
 #clear-history{margin:28px 0 8px}
 #clear-history[hidden]{display:none}
+.past-teams:has(.draw-lineup){grid-template-columns:repeat(2,minmax(0,1fr))}
+.past-teams:has(.draw-lineup) h4{margin:0;color:var(--accent)}
+.draw-lineup{padding:0;list-style:none;margin:8px 0}
+.draw-lineup li{padding:9px 0;border-top:1px solid #35404a;overflow-wrap:anywhere}

@@ -1963,5 +1963,3544 @@
         "p6"
       ]
     ]
-  }
+  },
+  "savedDraws": [
+    {
+      "revision": "1ffd9a2b65",
+      "at": "2026-12-16T18:48:11Z",
+      "map": "Anubis",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "ECKS",
+            "Moothammed",
+            "cantlon",
+            "freaivy",
+            "nokje"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "Spongoat",
+            "zZz",
+            "sam",
+            "Aatori",
+            "Dan"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "162048d947",
+      "at": "2026-12-16T18:47:45Z",
+      "map": "Anubis",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "ECKS",
+            "Moothammed",
+            "cantlon",
+            "freaivy",
+            "nokje"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "Spongoat",
+            "zZz",
+            "sam",
+            "Aatori",
+            "Dan"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "2793880c2d",
+      "at": "2026-12-16T18:11:54Z",
+      "map": "Ancient",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "Moothammed",
+            "Spongoat",
+            "Dan",
+            "sAMgpt 5K",
+            "Aatori"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "GR4YZEE",
+            "Coach gørø / NOT ON MY WATCH",
+            "ECKS",
+            "cantlon",
+            "Almost banned"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "8f4aaa2adc",
+      "at": "2026-12-16T18:10:54Z",
+      "map": "Mirage",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "ECKS",
+            "sAMgpt 5K",
+            "Moothammed",
+            "Almost banned",
+            "Spongoat"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "cantlon",
+            "Coach gørø / NOT ON MY WATCH",
+            "Dan",
+            "Aatori",
+            "GR4YZEE"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "2a2d099ee9",
+      "at": "2026-12-16T17:40:32Z",
+      "map": "Dust2",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "sAMgpt 5K",
+            "Spongoat",
+            "GR4YZEE",
+            "ECKS",
+            "cantlon"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "Almost banned",
+            "Aatori",
+            "Coach gørø / NOT ON MY WATCH",
+            "Moothammed",
+            "Dan"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "8d5bb949aa",
+      "at": "2026-12-16T17:40:20Z",
+      "map": "Nuke",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "GR4YZEE",
+            "Aatori",
+            "cantlon",
+            "Coach gørø / NOT ON MY WATCH",
+            "ECKS"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "sAMgpt 5K",
+            "Almost banned",
+            "Spongoat",
+            "Moothammed",
+            "Dan"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "009cecdfe5",
+      "at": "2026-12-16T17:39:52Z",
+      "map": "Mirage",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "Almost banned",
+            "Spongoat",
+            "Coach gørø / NOT ON MY WATCH",
+            "sAMgpt 5K",
+            "ECKS"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "Moothammed",
+            "GR4YZEE",
+            "Dan",
+            "cantlon",
+            "Aatori"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "09f8bb7c1a",
+      "at": "2026-12-16T17:39:29Z",
+      "map": "Dust2",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "Almost banned",
+            "cantlon",
+            "Spongoat",
+            "Aatori",
+            "ECKS"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "Moothammed",
+            "Coach gørø / NOT ON MY WATCH",
+            "Dan",
+            "sAMgpt 5K",
+            "GR4YZEE"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "3622c415e3",
+      "at": "2026-12-16T17:39:22Z",
+      "map": "Nuke",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "GR4YZEE",
+            "sAMgpt 5K",
+            "Dan",
+            "Almost banned",
+            "Aatori"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "cantlon",
+            "Coach gørø / NOT ON MY WATCH",
+            "Moothammed",
+            "Spongoat",
+            "ECKS"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "964c76c3bd",
+      "at": "2026-12-16T17:39:13Z",
+      "map": "Anubis",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "ECKS",
+            "Coach gørø / NOT ON MY WATCH",
+            "Almost banned",
+            "sAMgpt 5K",
+            "Aatori"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "Moothammed",
+            "GR4YZEE",
+            "Dan",
+            "Spongoat",
+            "cantlon"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "8c53c21f23",
+      "at": "2026-12-16T17:38:38Z",
+      "map": "Nuke",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "Moothammed",
+            "Aatori",
+            "GR4YZEE",
+            "Spongoat",
+            "sAMgpt 5K"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "Almost banned",
+            "ECKS",
+            "Dan",
+            "Coach gørø / NOT ON MY WATCH",
+            "cantlon"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "c87da8a3da",
+      "at": "2026-12-16T17:38:29Z",
+      "map": "Anubis",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "Almost banned",
+            "GR4YZEE",
+            "Coach gørø / NOT ON MY WATCH",
+            "Spongoat",
+            "Moothammed"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "Aatori",
+            "cantlon",
+            "sAMgpt 5K",
+            "Dan",
+            "ECKS"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "9aeabd73de",
+      "at": "2026-12-16T17:38:15Z",
+      "map": "Dust2",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "Dan",
+            "Coach gørø / NOT ON MY WATCH",
+            "Spongoat",
+            "Almost banned",
+            "Aatori"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "ECKS",
+            "Moothammed",
+            "cantlon",
+            "GR4YZEE",
+            "sAMgpt 5K"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "b49f0b86f4",
+      "at": "2026-12-16T17:02:25Z",
+      "map": "Anubis",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "Almost banned",
+            "Dan",
+            "cantlon",
+            "Moothammed",
+            "Spongoat"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "Coach gørø / NOT ON MY WATCH",
+            "GR4YZEE",
+            "Aatori",
+            "ECKS",
+            "sAMgpt 5K"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "f1e3a61828",
+      "at": "2026-12-15T22:19:19Z",
+      "map": "Mirage",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "Dan",
+            "OnlyBrans",
+            "GR4YZEE",
+            "ECKS",
+            "nokje"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "Ramsten",
+            "Moothammed",
+            "Alex W",
+            "Tubesta",
+            "Sam lvl 10 25k"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "47a4e82404",
+      "at": "2026-12-15T20:53:41Z",
+      "map": "Mirage",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "Aatori",
+            "nokje",
+            "Alex W",
+            "Almost banned",
+            "sAMgpt 5K"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "ECKS",
+            "wont shut up",
+            "Dan",
+            "cantlon",
+            "jodi-neko"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "889fed33f7",
+      "at": "2026-12-15T20:53:35Z",
+      "map": "Mirage",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "Aatori",
+            "nokje",
+            "Alex W",
+            "Almost banned",
+            "sAMgpt 5K"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "ECKS",
+            "wont shut up",
+            "Dan",
+            "cantlon",
+            "jodi-neko"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "3991598b90",
+      "at": "2026-12-15T20:19:19Z",
+      "map": "Nuke",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "Tubesta",
+            "Aatori",
+            "nokje",
+            "AIDAN IS SCARED OF SPONGO JUST SHAT HIS",
+            "cantlon"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "jodi",
+            "Dan",
+            "sAMgpt 5K",
+            "Alex W",
+            "pegger"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "d71127a9d9",
+      "at": "2026-12-15T20:19:10Z",
+      "map": "Nuke",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "Tubesta",
+            "Aatori",
+            "nokje",
+            "AIDAN IS SCARED OF SPONGO JUST SHAT HIS",
+            "cantlon"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "jodi",
+            "Dan",
+            "sAMgpt 5K",
+            "Alex W",
+            "pegger"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "695429aa87",
+      "at": "2026-12-15T19:20:45Z",
+      "map": "Dust2",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "Sam",
+            "Tubesta",
+            "EGGS",
+            "Dan",
+            "Froppo"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "Gomez",
+            "cantlon",
+            "nokje",
+            "Alex W",
+            "Aatori"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "270780786f",
+      "at": "2026-12-15T19:20:22Z",
+      "map": "Dust2",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "Sam",
+            "Tubesta",
+            "EGGS",
+            "Dan",
+            "Froppo"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "Gomez",
+            "cantlon",
+            "nokje",
+            "Alex W",
+            "Aatori"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "b68b13a9a1",
+      "at": "2026-12-14T21:18:48Z",
+      "map": "Anubis",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "Almost banned",
+            "cantlon",
+            "Niall",
+            "Aatori",
+            "ECKS"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "OnlyBrans",
+            "Bran HATER HE'S A NIGGER",
+            "GR4YZEE",
+            "sAMgpt 5K",
+            "Spongoat"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "786708508d",
+      "at": "2026-12-14T20:45:38Z",
+      "map": "Dust2",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "ECKS",
+            "Ramsten",
+            "GR4YZEE",
+            "Pez 🇬🇧",
+            "Niall"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "Moothammed",
+            "Spongoat",
+            "cantlon",
+            "OnlyBrans",
+            "Samuel"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "c939859259",
+      "at": "2026-12-12T20:24:34Z",
+      "map": "Ancient",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "Alex W",
+            "sAMgpt",
+            "Dan",
+            "aatori is a little rat nibbling on deez",
+            "cantlon"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "ArmV1",
+            "Aatori",
+            "Neil",
+            "Ramsten",
+            "pengu"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "7cd7250ea7",
+      "at": "2026-12-12T19:44:30Z",
+      "map": "Anubis",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "Neil",
+            "Aatori",
+            "Ramsten",
+            "Dan",
+            "Alex W"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "ArmV1",
+            "sAMgpt",
+            "cantlon",
+            "pengu",
+            "aatori is a little rat nibbling on deez"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "f931e56dc0",
+      "at": "2026-12-12T18:19:37Z",
+      "map": "Dust2",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "cantlon",
+            "sAMgpt 25k",
+            "Aatori",
+            "zZz",
+            "Alex W"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "Dan",
+            "part",
+            "fireman sam",
+            "ECKS",
+            "raatori"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "85f13f4293",
+      "at": "2026-12-12T16:56:49Z",
+      "map": "Mirage",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "cantlon",
+            "ECKS",
+            "Ramsten",
+            "part",
+            "Alex W"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "Aatori",
+            "wont shut up",
+            "ChAbAs",
+            "prec1css",
+            "Froppo"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "ffedb43135",
+      "at": "2026-12-12T15:42:59Z",
+      "map": "Nuke",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "prec1css",
+            "Froppo",
+            "spastistics",
+            "Alex W",
+            "part"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "ChAbAs",
+            "Moothammed",
+            "Ramsten",
+            "Aatori",
+            "cantlon"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "e8eed95b21",
+      "at": "2026-12-12T14:47:10Z",
+      "map": "Ancient",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "cantlon",
+            "Alex W",
+            "GR4YZEE",
+            "Ramsten",
+            "Wellyboots"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "Moothammed",
+            "wont shut up",
+            "part",
+            "Froppo",
+            "Aatori"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "3bc445b597",
+      "at": "2026-12-08T18:39:42Z",
+      "map": "Mirage",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "Alex W",
+            "Spongoat",
+            "GR4YZEE",
+            "Dan",
+            "Deutscher Führer"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "cantlon",
+            "Aatori",
+            "finesse (goro)",
+            "Ramsten",
+            "Moothammed"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "3b8ac653a0",
+      "at": "2026-12-08T17:52:46Z",
+      "map": "Anubis",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "Aatori",
+            "finesse (goro)",
+            "Moothammed",
+            "Deutscher Führer",
+            "Dan"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "cantlon",
+            "Spongoat",
+            "Alex W",
+            "GR4YZEE",
+            "Ramsten"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "dfaa4d5188",
+      "at": "2026-12-07T21:04:21Z",
+      "map": "Cache",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "Moothammed",
+            "cantlon",
+            "OnlyBrans",
+            "Aatori",
+            "Dan"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "Ramsten",
+            "ECKS",
+            "Coach gørø / NOT ON MY WATCH",
+            "GR4YZEE",
+            "zzz"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "01e9f7aa0a",
+      "at": "2026-12-07T21:03:42Z",
+      "map": "Vertigo",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "Moothammed",
+            "cantlon",
+            "OnlyBrans",
+            "Aatori",
+            "Dan"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "Ramsten",
+            "ECKS",
+            "Coach gørø / NOT ON MY WATCH",
+            "GR4YZEE",
+            "zzz"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "c36766f17b",
+      "at": "2026-12-02T20:51:30Z",
+      "map": "Ancient",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "LilRibe",
+            "Moothammed",
+            "BRAN",
+            "sAM",
+            "Ramsten"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "COACHIE GORI",
+            "hans",
+            "cantlon",
+            "finesse",
+            "Dan"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "8d50ab045a",
+      "at": "2026-12-02T20:51:24Z",
+      "map": "Ancient",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "LilRibe",
+            "Moothammed",
+            "BRAN",
+            "sAM",
+            "Ramsten"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "COACHIE GORI",
+            "hans",
+            "cantlon",
+            "finesse",
+            "Dan"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "df239ccb86",
+      "at": "2026-12-02T20:17:44Z",
+      "map": "Dust2",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "COACHIE GORI",
+            "BRAN",
+            "Dan",
+            "Moothammed",
+            "cantlon"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "LilRibe",
+            "hans",
+            "sAM",
+            "Ramsten",
+            "finesse"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "1c3cbd2e78",
+      "at": "2026-12-02T20:17:38Z",
+      "map": "Dust2",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "COACHIE GORI",
+            "BRAN",
+            "Dan",
+            "Moothammed",
+            "cantlon"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "LilRibe",
+            "hans",
+            "sAM",
+            "Ramsten",
+            "finesse"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "d92aae28a0",
+      "at": "2026-12-02T20:13:55Z",
+      "map": "Cobblestone",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "cantlon",
+            "Dan",
+            "Ramsten",
+            "hans",
+            "Moothammed"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "sAM",
+            "COACHIE GORI",
+            "finesse",
+            "LilRibe",
+            "BRAN"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "2cb6901034",
+      "at": "2026-12-02T19:37:17Z",
+      "map": "Nuke",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "sAM",
+            "finesse",
+            "COACHIE GORI",
+            "cantlon",
+            "Moothammed"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "Dan",
+            "LilRibe",
+            "hans",
+            "Ramsten",
+            "BRAN"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "9eae10ad79",
+      "at": "2026-12-02T19:36:43Z",
+      "map": "Nuke",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "sAM",
+            "finesse",
+            "COACHIE GORI",
+            "cantlon",
+            "Moothammed"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "Dan",
+            "LilRibe",
+            "hans",
+            "Ramsten",
+            "BRAN"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "d50326870f",
+      "at": "2026-12-02T18:47:35Z",
+      "map": "Italy",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "Sam's anus",
+            "ECKS",
+            "sAM",
+            "</theFOUR>",
+            "LilRibe"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "goro",
+            "Grayzee",
+            "Mootmanden",
+            "cantlon",
+            "finesse"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "822507347a",
+      "at": "2026-12-02T18:46:02Z",
+      "map": "Mirage",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "Mootmanden",
+            "ECKS",
+            "Sam's anus",
+            "sAM",
+            "cantlon"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "</theFOUR>",
+            "finesse",
+            "goro",
+            "LilRibe",
+            "Grayzee"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "93c52dd00f",
+      "at": "2026-12-02T16:12:29Z",
+      "map": "Italy",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "Grayzee",
+            "ArmV1",
+            "sAM",
+            "Dan",
+            "ECKS"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "Moothammed",
+            "Ramsten",
+            "cantlon",
+            "finesse",
+            "Niall"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "66924cf8de",
+      "at": "2026-11-29T22:11:53Z",
+      "map": "Nuke",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "ECKS",
+            "ArmV1",
+            "Dan",
+            "finesse",
+            "sAM"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "Niall",
+            "cantlon",
+            "Moothammed",
+            "Grayzee",
+            "Ramsten"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "15af120068",
+      "at": "2026-11-29T00:15:56Z",
+      "map": "Inferno",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "Alex W",
+            "sAM",
+            "Ramsten",
+            "cantlon",
+            "Dan"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "Grayzee",
+            "little german boy",
+            "OnlyBrans",
+            "Aatori",
+            "Moothammed"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "4dfb37cf63",
+      "at": "2026-11-29T00:15:34Z",
+      "map": "Dust2",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "little german boy",
+            "Aatori",
+            "OnlyBrans",
+            "Grayzee",
+            "cantlon"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "sAM",
+            "Alex W",
+            "Moothammed",
+            "Dan",
+            "Ramsten"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "438621cd5d",
+      "at": "2026-11-29T00:14:47Z",
+      "map": "Nuke",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "little german boy",
+            "Moothammed",
+            "cantlon",
+            "Dan",
+            "Aatori"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "Grayzee",
+            "sAM",
+            "OnlyBrans",
+            "Alex W",
+            "Ramsten"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "74916f2982",
+      "at": "2026-11-28T23:38:47Z",
+      "map": "Inferno",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "OnlyBrans",
+            "little german boy",
+            "Aatori",
+            "Dan",
+            "Grayzee"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "sAM",
+            "Moothammed",
+            "Alex W",
+            "cantlon",
+            "Ramsten"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "9074a9b450",
+      "at": "2026-11-27T21:38:40Z",
+      "map": "Mirage",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "cantlon",
+            "Spatistics",
+            "Grayzee",
+            "LilRibe",
+            "sAM"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "ECKS",
+            "Dan",
+            "pengu",
+            "ping goro",
+            "Immigration agent beneficiary"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "b7c822b8ff",
+      "at": "2026-11-27T21:33:51Z",
+      "map": "Mirage",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "cantlon",
+            "Spatistics",
+            "Grayzee",
+            "LilRibe",
+            "sAM"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "ECKS",
+            "Dan",
+            "pengu",
+            "ping goro",
+            "Immigration agent beneficiary"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "5e2c3a2e1d",
+      "at": "2026-11-27T20:44:05Z",
+      "map": "Nuke",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "ECKS",
+            "sAM",
+            "cantlon",
+            "goro",
+            "Grayzee"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "Sam's anus",
+            "Mootmanden",
+            "finesse",
+            "LilRibe",
+            "</theFOUR>"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "5c41afe990",
+      "at": "2026-11-27T20:42:45Z",
+      "map": "Nuke",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "ECKS",
+            "sAM",
+            "cantlon",
+            "goro",
+            "Grayzee"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "Sam's anus",
+            "Mootmanden",
+            "finesse",
+            "LilRibe",
+            "</theFOUR>"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "cae6bd7342",
+      "at": "2026-11-27T19:36:10Z",
+      "map": "Cache",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "cantlon",
+            "Aatori",
+            "sAM",
+            "LilRibe",
+            "finesse"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "alcoholic coach",
+            "astrooooooo",
+            "Grayzee",
+            "</theFOUR>",
+            "Mootmanden"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "0066ede52e",
+      "at": "2026-11-27T19:34:44Z",
+      "map": "Cache",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "cantlon",
+            "Aatori",
+            "sAM",
+            "LilRibe",
+            "finesse"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "alcoholic coach",
+            "astrooooooo",
+            "Grayzee",
+            "</theFOUR>",
+            "Mootmanden"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "420ab02991",
+      "at": "2026-11-27T16:28:44Z",
+      "map": "Nuke",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "jpohan",
+            "cantlon",
+            "Mootmanden",
+            "Aatori",
+            "finesse"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "Ramsten",
+            "FAROESE BEAST",
+            "little german boy",
+            "Dan",
+            "sAM]"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "0a6f9cf6c0",
+      "at": "2026-11-27T16:28:25Z",
+      "map": "Train",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "Ramsten",
+            "jpohan",
+            "cantlon",
+            "finesse",
+            "little german boy"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "Mootmanden",
+            "Aatori",
+            "sAM]",
+            "Dan",
+            "FAROESE BEAST"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "478167e288",
+      "at": "2026-11-27T16:28:18Z",
+      "map": "Office",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "Dan",
+            "FAROESE BEAST",
+            "Ramsten",
+            "Mootmanden",
+            "Aatori"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "finesse",
+            "little german boy",
+            "cantlon",
+            "jpohan",
+            "sAM]"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "8b55b31550",
+      "at": "2026-11-27T14:29:48Z",
+      "map": "Mirage",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "sAM",
+            "jpohan",
+            "coach",
+            "finesse",
+            "Ramsten"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "cantlon",
+            "little german boy",
+            "Spongoat",
+            "Mootmanden",
+            "szns"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "4fef2500c5",
+      "at": "2026-11-27T14:29:04Z",
+      "map": "Dust2",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "Aatori",
+            "little german boy",
+            "jpohan",
+            "sAM]",
+            "finesse"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "Dan",
+            "Mootmanden",
+            "Ramsten",
+            "FAROESE BEAST",
+            "cantlon"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "3fc4da0323",
+      "at": "2026-11-27T14:26:47Z",
+      "map": "Dust2",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "Aatori",
+            "little german boy",
+            "jpohan",
+            "sAM]",
+            "finesse"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "Dan",
+            "Mootmanden",
+            "Ramsten",
+            "FAROESE BEAST",
+            "cantlon"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "e5c705c4c5",
+      "at": "2026-11-27T14:26:02Z",
+      "map": "Dust2",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "Aatori",
+            "little german boy",
+            "jpohan",
+            "sAM]",
+            "finesse"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "Dan",
+            "Mootmanden",
+            "Ramsten",
+            "FAROESE BEAST",
+            "cantlon"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "0745cdcaf2",
+      "at": "2026-11-27T14:25:54Z",
+      "map": "Vertigo",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "Mootmanden",
+            "little german boy",
+            "Dan",
+            "cantlon",
+            "jpohan"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "Ramsten",
+            "finesse",
+            "FAROESE BEAST",
+            "sAM]",
+            "Aatori"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "f194228168",
+      "at": "2026-11-27T13:59:52Z",
+      "map": "Vertigo",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "Mootmanden",
+            "little german boy",
+            "Dan",
+            "cantlon",
+            "jpohan"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "Ramsten",
+            "finesse",
+            "FAROESE BEAST",
+            "sAM]",
+            "Aatori"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "2c15bc5295",
+      "at": "2026-11-27T13:19:05Z",
+      "map": "Cache",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "Aatori",
+            "Ramsten",
+            "Mootmanden",
+            "Dan",
+            "FAROESE BEAST"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "cantlon",
+            "finesse",
+            "little german boy",
+            "jpohan",
+            "sAM]"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "2b73a23f39",
+      "at": "2026-11-27T12:30:12Z",
+      "map": "Ancient",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "cantlon",
+            "finesse",
+            "Ramsten",
+            "Aatori",
+            "FAROESE BEAST"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "little german boy",
+            "sAM]",
+            "jpohan",
+            "Dan",
+            "Mootmanden"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "fa55b8ab57",
+      "at": "2026-11-27T12:13:25Z",
+      "map": "Nuke",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "Ramsten",
+            "finesse",
+            "Aatori",
+            "Mootmanden",
+            "cantlon"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "little german boy",
+            "sAM]",
+            "Dan",
+            "FAROESE BEAST",
+            "jpohan"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "7406d509be",
+      "at": "2026-11-27T12:13:03Z",
+      "map": "Vertigo",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "Ramsten",
+            "finesse",
+            "Aatori",
+            "Mootmanden",
+            "cantlon"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "little german boy",
+            "sAM]",
+            "Dan",
+            "FAROESE BEAST",
+            "jpohan"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "626ebda945",
+      "at": "2026-11-27T12:12:09Z",
+      "map": "Cache",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "cantlon",
+            "FAROESE BEAST",
+            "Dan",
+            "Mootmanden",
+            "Ramsten"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "finesse",
+            "sAM]",
+            "Aatori",
+            "little german boy",
+            "jpohan"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "f70610743a",
+      "at": "2026-11-27T12:04:24Z",
+      "map": "Cobblestone",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "finesse",
+            "little german boy",
+            "Dan",
+            "cantlon",
+            "Aatori"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "sAM]",
+            "FAROESE BEAST",
+            "Ramsten",
+            "Mootmanden",
+            "jpohan"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "c8bbe43834",
+      "at": "2026-11-27T12:01:25Z",
+      "map": "Cache",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "Dan",
+            "finesse",
+            "cantlon",
+            "Ramsten",
+            "jpohan"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "little german boy",
+            "sAM]",
+            "Mootmanden",
+            "Aatori",
+            "FAROESE BEAST"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "95536a7628",
+      "at": "2026-11-27T12:01:20Z",
+      "map": "Cache",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "Dan",
+            "finesse",
+            "cantlon",
+            "Ramsten",
+            "jpohan"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "little german boy",
+            "sAM]",
+            "Mootmanden",
+            "Aatori",
+            "FAROESE BEAST"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "c6be217ea3",
+      "at": "2026-11-27T11:42:44Z",
+      "map": "Cache",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "Dan",
+            "finesse",
+            "cantlon",
+            "Ramsten",
+            "jpohan"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "little german boy",
+            "sAM]",
+            "Mootmanden",
+            "Aatori",
+            "FAROESE BEAST"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "dd7437867d",
+      "at": "2026-11-27T11:38:40Z",
+      "map": "Cache",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "Dan",
+            "Mootmanden",
+            "finesse",
+            "little german boy",
+            "cantlon"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "Aatori",
+            "jpohan",
+            "sAM]",
+            "FAROESE BEAST",
+            "Ramsten"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "aec9dc1ac7",
+      "at": "2026-11-27T11:23:29Z",
+      "map": "Train",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "finesse",
+            "Dan",
+            "little german boy",
+            "cantlon",
+            "FAROESE BEAST"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "sAM]",
+            "Mootmanden",
+            "Ramsten",
+            "jpohan",
+            "Aatori"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "c06ff94d29",
+      "at": "2026-11-27T10:03:09Z",
+      "map": "Inferno",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "sAM]",
+            "little german boy",
+            "Ramsten",
+            "finesse",
+            "FAROESE BEAST"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "Mootmanden",
+            "Dan",
+            "Aatori",
+            "cantlon",
+            "jpohan"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "86af3c2ec4",
+      "at": "2026-11-27T10:03:02Z",
+      "map": "Inferno",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "sAM]",
+            "little german boy",
+            "Ramsten",
+            "finesse",
+            "FAROESE BEAST"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "Mootmanden",
+            "Dan",
+            "Aatori",
+            "cantlon",
+            "jpohan"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "16acb51c66",
+      "at": "2026-11-27T10:02:30Z",
+      "map": "Inferno",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "sAM]",
+            "little german boy",
+            "Ramsten",
+            "finesse",
+            "FAROESE BEAST"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "Mootmanden",
+            "Dan",
+            "Aatori",
+            "cantlon",
+            "jpohan"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "be38d57c62",
+      "at": "2026-11-27T10:01:56Z",
+      "map": "Inferno",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "sAM]",
+            "little german boy",
+            "Ramsten",
+            "finesse",
+            "FAROESE BEAST"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "Mootmanden",
+            "Dan",
+            "Aatori",
+            "cantlon",
+            "jpohan"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "1ae3c29bfd",
+      "at": "2026-11-27T03:59:31Z",
+      "map": "Inferno",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "sAM]",
+            "little german boy",
+            "Ramsten",
+            "finesse",
+            "FAROESE BEAST"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "Mootmanden",
+            "Dan",
+            "Aatori",
+            "cantlon",
+            "jpohan"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "a098f06af3",
+      "at": "2026-11-27T03:58:45Z",
+      "map": "Italy",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "finesse",
+            "Dan",
+            "jpohan",
+            "little german boy",
+            "FAROESE BEAST"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "cantlon",
+            "Aatori",
+            "Mootmanden",
+            "sAM]",
+            "Ramsten"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "9cb9afaace",
+      "at": "2026-11-27T03:39:15Z",
+      "map": "Cache",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "finesse",
+            "Mootmanden",
+            "sAM]",
+            "Aatori",
+            "jpohan"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "FAROESE BEAST",
+            "cantlon",
+            "Ramsten",
+            "little german boy",
+            "Dan"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "c1d8911dbd",
+      "at": "2026-11-27T03:38:31Z",
+      "map": "Nuke",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "Sam is a bitch",
+            "Ramsten",
+            "cantlon",
+            "sAM dropped froppo",
+            "finesse"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "Aatori",
+            "Mootmanden",
+            "jpohan",
+            "Dan",
+            "dingy boater"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "8915b4e88f",
+      "at": "2026-11-27T03:34:31Z",
+      "map": "Nuke",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "cantlon",
+            "sAM dropped froppo",
+            "dingy boater",
+            "Sam is a bitch",
+            "Aatori"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "Ramsten",
+            "jpohan",
+            "Dan",
+            "Mootmanden",
+            "finesse"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "e9583a6d0e",
+      "at": "2026-11-27T03:29:53Z",
+      "map": "Mirage",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "FAROESE BEAST",
+            "sAM]",
+            "Dan",
+            "cantlon",
+            "jpohan"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "finesse",
+            "little german boy",
+            "Ramsten",
+            "Mootmanden",
+            "Aatori"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "5681cbf77d",
+      "at": "2026-11-27T02:52:49Z",
+      "map": "Mirage",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "FAROESE BEAST",
+            "sAM]",
+            "Dan",
+            "cantlon",
+            "jpohan"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "finesse",
+            "little german boy",
+            "Ramsten",
+            "Mootmanden",
+            "Aatori"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "ae3a867005",
+      "at": "2026-11-26T23:26:25Z",
+      "map": "Italy",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "sAM]",
+            "cantlon",
+            "Mootmanden",
+            "Dan",
+            "finesse"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "Ramsten",
+            "FAROESE BEAST",
+            "little german boy",
+            "Aatori",
+            "jpohan"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "c83a173088",
+      "at": "2026-11-26T20:05:17Z",
+      "map": "Mirage",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "Sam is a bitch",
+            "sAM dropped froppo",
+            "Aatori",
+            "Dan",
+            "Ramsten"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "jpohan",
+            "cantlon",
+            "finesse",
+            "Mootmanden",
+            "dingy boater"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "baa5e34ea8",
+      "at": "2026-11-26T19:27:23Z",
+      "map": "Dust2",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "Mootmanden",
+            "finesse",
+            "little german boy",
+            "Dan",
+            "cantlon"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "FAROESE BEAST",
+            "Aatori",
+            "Ramsten",
+            "sAM]",
+            "jpohan"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "6c00f9283e",
+      "at": "2026-11-26T18:45:32Z",
+      "map": "Vertigo",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "Ramsten",
+            "Spongoat",
+            "little german boy",
+            "finesse",
+            "coach"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "cantlon",
+            "szns",
+            "jpohan",
+            "Mootmanden",
+            "sAM"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "7b11d918d7",
+      "at": "2026-11-25T18:47:36Z",
+      "map": "Nuke",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "cantlon",
+            "little german boy",
+            "pengu",
+            "hans",
+            "Grayzee"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "Aatori",
+            "jodi-neko",
+            "finesse",
+            "Dan",
+            "jayDoa"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "2aee2ff102",
+      "at": "2026-11-25T18:05:50Z",
+      "map": "Ancient",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "hans",
+            "Grayzee",
+            "cantlon",
+            "pengu",
+            "Dan"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "jayDoa",
+            "jodi-neko",
+            "little german boy",
+            "finesse",
+            "Aatori"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "93dc126468",
+      "at": "2026-11-25T17:07:16Z",
+      "map": "Inferno",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "Aatori",
+            "cantlon",
+            "finesse",
+            "Miles99",
+            "Grayzee"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "jodi",
+            "submissive little german boy",
+            "Dan",
+            "Gomez",
+            "goro"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "7233c11f77",
+      "at": "2026-11-25T16:21:42Z",
+      "map": "Ancient",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "Dan",
+            "jodi",
+            "Miles99",
+            "Gomez",
+            "cantlon"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "submissive little german boy",
+            "goro",
+            "finesse",
+            "Grayzee",
+            "Aatori"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "f55d40c7a4",
+      "at": "2026-10-20T18:54:39+01:00",
+      "map": "Overpass",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "lukinss",
+            "Grayzee",
+            "Spongoat",
+            "finesse",
+            "goro"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "cantlon",
+            "Aatori",
+            "Millow",
+            "little german boy",
+            "sAM 25k prem btw"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "7c4d9ed279",
+      "at": "2026-10-20T18:53:47+01:00",
+      "map": "Overpass",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "lukinss",
+            "Grayzee",
+            "Spongoat",
+            "finesse",
+            "goro"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "cantlon",
+            "Aatori",
+            "Millow",
+            "little german boy",
+            "sAM 25k prem btw"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "9977a336da",
+      "at": "2026-10-15T11:06:52+01:00",
+      "map": "Italy",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "Finesse",
+            "Cantlon",
+            "Froppo",
+            "Hans",
+            "Omnii"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "Kzy",
+            "Lukinss",
+            "Aatori",
+            "Don",
+            "Grayzee"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "c606984a8c",
+      "at": "2026-10-15T11:06:43+01:00",
+      "map": "Italy",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "Finesse",
+            "Cantlon",
+            "Froppo",
+            "Hans",
+            "Omnii"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "Kzy",
+            "Lukinss",
+            "Aatori",
+            "Don",
+            "Grayzee"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "984909026d",
+      "at": "2026-10-15T11:06:33+01:00",
+      "map": "Italy",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "Finesse",
+            "Cantlon",
+            "Froppo",
+            "Hans",
+            "Omnii"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "Kzy",
+            "Lukinss",
+            "Aatori",
+            "Don",
+            "Grayzee"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "000b2ed94d",
+      "at": "2026-10-15T11:03:09+01:00",
+      "map": "Italy",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "Finesse",
+            "Cantlon",
+            "Froppo",
+            "Hans",
+            "Omnii"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "Kzy",
+            "Lukinss",
+            "Aatori",
+            "Don",
+            "Grayzee"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "a3552e9af1",
+      "at": "2026-10-15T10:38:37+01:00",
+      "map": "Mirage",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "Froppo",
+            "Cantlon",
+            "Grayzee",
+            "Don",
+            "Lukinss"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "Kzy",
+            "Omnii",
+            "Aatori",
+            "Finesse",
+            "Hans"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "3ca5318856",
+      "at": "2026-10-14T22:11:23+01:00",
+      "map": "Office",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "Don",
+            "Finesse",
+            "Froppo",
+            "Cantlon",
+            "Kzy"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "Lukinss",
+            "Grayzee",
+            "Hans",
+            "Omnii",
+            "Aatori"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "e2d380c64d",
+      "at": "2026-10-14T19:52:38+01:00",
+      "map": "Mirage",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "Aatori",
+            "Omnii",
+            "Hans",
+            "Kzy",
+            "Grayzee"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "Cantlon",
+            "Finesse",
+            "Lukinss",
+            "Froppo",
+            "Don"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "ccd45b7f92",
+      "at": "2026-10-14T19:43:04+01:00",
+      "map": "Mirage",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "Froppo",
+            "Kzy",
+            "Don",
+            "Omnii",
+            "Aatori"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "Finesse",
+            "Grayzee",
+            "Lukinss",
+            "Hans",
+            "Cantlon"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "8be41ef00a",
+      "at": "2026-10-14T17:00:30+01:00",
+      "map": "Vertigo",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "Don",
+            "Kzy",
+            "Cantlon",
+            "Froppo",
+            "Aatori"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "Finesse",
+            "Hans",
+            "Grayzee",
+            "Omnii",
+            "Lukinss"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "7e4068a81e",
+      "at": "2026-10-14T16:58:49+01:00",
+      "map": "Mirage",
+      "teams": [
+        {
+          "name": "Team 02",
+          "players": [
+            "Kzy",
+            "Grayzee",
+            "Froppo",
+            "Hans",
+            "Don"
+          ]
+        },
+        {
+          "name": "Team 01",
+          "players": [
+            "Cantlon",
+            "Finesse",
+            "Lukinss",
+            "Aatori",
+            "Omnii"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "4a13de29b8",
+      "at": "2026-10-14T16:47:17+01:00",
+      "map": "Ancient",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "Froppo",
+            "Finesse",
+            "Hans",
+            "Kzy",
+            "Sam"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "Don",
+            "Omnii",
+            "Lukinss",
+            "Aatori",
+            "Grayzee"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "cdb8748ac5",
+      "at": "2026-10-14T16:43:31+01:00",
+      "map": "Train",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "ribe",
+            "tart",
+            "dan",
+            "part",
+            "hans"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "cantlon",
+            "frodo",
+            "grayzee",
+            "aatori",
+            "sam"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "2aae13c0f3",
+      "at": "2026-10-14T16:43:24+01:00",
+      "map": "Train",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "ribe",
+            "tart",
+            "dan",
+            "part",
+            "hans"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "cantlon",
+            "frodo",
+            "grayzee",
+            "aatori",
+            "sam"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "725e6faf9a",
+      "at": "2026-10-14T16:43:15+01:00",
+      "map": "Train",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "ribe",
+            "tart",
+            "dan",
+            "part",
+            "hans"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "cantlon",
+            "frodo",
+            "grayzee",
+            "aatori",
+            "sam"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "4443c1ec01",
+      "at": "2026-10-14T16:43:07+01:00",
+      "map": "Train",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "ribe",
+            "tart",
+            "dan",
+            "part",
+            "hans"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "cantlon",
+            "frodo",
+            "grayzee",
+            "aatori",
+            "sam"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "9bcc9cf62e",
+      "at": "2026-10-14T16:43:03+01:00",
+      "map": "Train",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "ribe",
+            "tart",
+            "dan",
+            "part",
+            "hans"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "cantlon",
+            "frodo",
+            "grayzee",
+            "aatori",
+            "sam"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "e52b8924e0",
+      "at": "2026-10-14T16:42:57+01:00",
+      "map": "Train",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "ribe",
+            "tart",
+            "dan",
+            "part",
+            "hans"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "cantlon",
+            "frodo",
+            "grayzee",
+            "aatori",
+            "sam"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "abdb3f3875",
+      "at": "2026-10-14T16:42:52+01:00",
+      "map": "Train",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "ribe",
+            "tart",
+            "dan",
+            "part",
+            "hans"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "cantlon",
+            "frodo",
+            "grayzee",
+            "aatori",
+            "sam"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "7d45bdd5ee",
+      "at": "2026-10-14T16:42:18+01:00",
+      "map": "Train",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "ribe",
+            "tart",
+            "dan",
+            "part",
+            "hans"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "cantlon",
+            "frodo",
+            "grayzee",
+            "aatori",
+            "sam"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "fa80cb45b3",
+      "at": "2026-10-14T16:42:12+01:00",
+      "map": "Train",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "ribe",
+            "tart",
+            "dan",
+            "part",
+            "hans"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "cantlon",
+            "frodo",
+            "grayzee",
+            "aatori",
+            "sam"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "7aa850ddb2",
+      "at": "2026-10-14T16:42:03+01:00",
+      "map": "Train",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "ribe",
+            "tart",
+            "dan",
+            "part",
+            "hans"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "cantlon",
+            "frodo",
+            "grayzee",
+            "aatori",
+            "sam"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "819fd77925",
+      "at": "2026-10-14T16:41:56+01:00",
+      "map": "Train",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "ribe",
+            "tart",
+            "dan",
+            "part",
+            "hans"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "cantlon",
+            "frodo",
+            "grayzee",
+            "aatori",
+            "sam"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "642fb3ba81",
+      "at": "2026-10-14T16:41:13+01:00",
+      "map": "Train",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "ribe",
+            "tart",
+            "dan",
+            "part",
+            "hans"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "cantlon",
+            "frodo",
+            "grayzee",
+            "aatori",
+            "sam"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "478b5e34ef",
+      "at": "2026-10-14T16:35:13+01:00",
+      "map": "Train",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "ribe",
+            "tart",
+            "dan",
+            "part",
+            "hans"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "cantlon",
+            "frodo",
+            "grayzee",
+            "aatori",
+            "sam"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "d2cd89ad95",
+      "at": "2026-10-14T16:24:11+01:00",
+      "map": "Train",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "tart",
+            "dan",
+            "part",
+            "sam",
+            "frodo"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "grayzee",
+            "aatori",
+            "cantlon",
+            "hans",
+            "ribe"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "c0568e2b2b",
+      "at": "2026-10-14T14:01:02+01:00",
+      "map": "Train",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "sam",
+            "dan",
+            "grayzee",
+            "part",
+            "tart"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "aatori",
+            "hans",
+            "ribe",
+            "frodo",
+            "cantlon"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "6680fbe438",
+      "at": "2026-10-13T19:45:44+01:00",
+      "map": "Nuke",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "cantlon",
+            "malice",
+            "ribe",
+            "spongo",
+            "finesse"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "goro",
+            "froppo",
+            "aiden",
+            "lukinss",
+            "sam"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "473102ba98",
+      "at": "2026-10-12T18:12:30+01:00",
+      "map": "Dust2",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "aatori",
+            "ribe",
+            "part",
+            "tart",
+            "sam"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "cantlon",
+            "frodo",
+            "dan",
+            "grayzee",
+            "hans"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "e8f55629da",
+      "at": "2026-10-12T18:01:50+01:00",
+      "map": "Overpass",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "aatori",
+            "tart",
+            "dan",
+            "part",
+            "cantlon"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "hans",
+            "sam",
+            "frodo",
+            "grayzee",
+            "ribe"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "682248a853",
+      "at": "2026-10-12T17:37:59+01:00",
+      "map": "Anubis",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "grayzee",
+            "dan",
+            "hans",
+            "part",
+            "ribe"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "frodo",
+            "sam",
+            "cantlon",
+            "tart",
+            "aatori"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "3588c4be17",
+      "at": "2026-10-12T17:25:00+01:00",
+      "map": "Anubis",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "aatori",
+            "frodo",
+            "grayzee",
+            "cantlon",
+            "hans"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "dan",
+            "ribe",
+            "sam",
+            "part",
+            "tart"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "cb103c7176",
+      "at": "2026-10-12T17:17:01+01:00",
+      "map": "Inferno",
+      "teams": [
+        {
+          "name": "Team 02",
+          "players": [
+            "aatori",
+            "part",
+            "cantlon",
+            "sam",
+            "ribe"
+          ]
+        },
+        {
+          "name": "Team 01",
+          "players": [
+            "dan",
+            "hans",
+            "tart",
+            "frodo",
+            "grayzee"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "289e403ff2",
+      "at": "2026-10-12T16:19:44+01:00",
+      "map": "Cache",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "tart",
+            "sam",
+            "dan",
+            "ribe",
+            "cantlon"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "aatori",
+            "part",
+            "hans",
+            "frodo",
+            "grayzee"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "d7ed992700",
+      "at": "2026-10-12T14:54:04+01:00",
+      "map": "Vertigo",
+      "teams": [
+        {
+          "name": "Team 02",
+          "players": [
+            "ribe",
+            "grayzee",
+            "hans",
+            "sam",
+            "part"
+          ]
+        },
+        {
+          "name": "Team 01",
+          "players": [
+            "dan",
+            "frodo",
+            "tart",
+            "aatori",
+            "cantlon"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "908d8c6fa5",
+      "at": "2026-10-12T14:51:42+01:00",
+      "map": "Mirage",
+      "teams": [
+        {
+          "name": "Team 01",
+          "players": [
+            "aatori",
+            "tart",
+            "sam",
+            "part",
+            "dan"
+          ]
+        },
+        {
+          "name": "Team 02",
+          "players": [
+            "grayzee",
+            "cantlon",
+            "hans",
+            "frodo",
+            "ribe"
+          ]
+        }
+      ]
+    },
+    {
+      "revision": "27b2388bf4",
+      "at": "2026-10-12T14:44:11+01:00",
+      "map": "Anubis",
+      "teams": [
+        {
+          "name": "Team 02",
+          "players": [
+            "dan",
+            "sam",
+            "aatori",
+            "frodo",
+            "hans"
+          ]
+        },
+        {
+          "name": "Team 01",
+          "players": [
+            "part",
+            "tart",
+            "cantlon",
+            "ribe",
+            "grayzee"
+          ]
+        }
+      ]
+    }
+  ]
 }
