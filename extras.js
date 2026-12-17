@@ -223,16 +223,36 @@ function createTournamentExtras({canClear,verifyClear,getData,isOrganiser,isBusy
     card.append(breakdown);
     return card;
   }
-  function renderHistory(data){
+  let historySize=null;
+  function renderHistory(data) {
+    const filters=$('history-filters');
+    const sizes=new Set([null,6,5,4,3,2,1]);
+    for(const entry of data.history||[])sizes.add(entry.tournament.teamSize);
+    if(data.customSession)sizes.add(data.teamSize);
+    if(!sizes.has(historySize))historySize=null;
+    filters.replaceChildren();
+    for(const size of sizes){
+      const choice=element('button','secondary',size===null?'All':size+'v'+size);
+      choice.type='button';
+      choice.setAttribute('aria-pressed',String(size===historySize));
+      choice.onclick=()=>{
+        historySize=size;
+        renderHistory(getData());
+        controls();
+        filters.querySelector('[aria-pressed=true]').focus({preventScroll:true});
+      };
+      filters.append(choice);
+    }
     const root=$('cup-history'),items=[];
     root.replaceChildren();
-    if(data.customSession){
+    if(data.customSession && (historySize===null || data.teamSize===historySize)){
       const state=resolveTournament(data),m=state.matches.find(m=>m.id===data.customSession.fixture);
       if(m && !m.result && m.ids.every(id=>state.teams.has(id))){
         items.push({date:data.customSession.at,render:()=>historyMatch(data,state,m,data.customSession.at)});
       }
     }
     for(const entry of [...(data.history||[])].reverse()){
+      if(historySize!==null && entry.tournament.teamSize!==historySize)continue;
       const cup=entry.tournament,state=resolveTournament(cup);
       const games=orderedMatches(state.matches).filter(m=>m.result && !m.skipped).reverse();
       for(const m of games){
@@ -262,11 +282,14 @@ function createTournamentExtras({canClear,verifyClear,getData,isOrganiser,isBusy
       }
     }
     const draws=data.savedDraws||[];
-    draws.forEach((draw,i)=>items.push({date:draw.at,render(){
+    draws.forEach((draw,i)=>{
+      if(historySize!==null && draw.teams[0].players.length!==historySize)return;
+      items.push({date:draw.at,render(){
       const teams=draw.teams.map(t=>({...t,players:t.players.map(name=>({name}))}));
       return historyMatch({teamSize:teams[0].players.length,teams},{teams:new Map(teams.entries())},
         {id:draw.revision,ids:[0,1],map:draw.map},draw.at,draws.length-i);
-    }}));
+      }});
+    });
     items.sort((a,b)=>Date.parse(b.date)-Date.parse(a.date));
     if(!items.length){root.append(element('p','rules','No matches saved yet.'));return;}
     const more=element('button','secondary');
