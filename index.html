@@ -95,7 +95,12 @@ Another player"></textarea></label>
     <section class="schedule-section" aria-labelledby="schedule-heading"><div class="section-heading"><h2 id="schedule-heading">Fixtures</h2></div><div id="schedule"></div><p class="rules" id="schedule-rules">Group games alternate between A and B, followed by semi-finals and the final. Connect as organiser to enter or correct results.</p><div id="tie-controls"></div></section>
 </div>
 <div id="panel-stats" class="tab-panel" role="tabpanel" aria-labelledby="tab-stats" tabindex="0" hidden="">
-<header class="player-page-heading"><h2>Stats</h2></header>
+<div id="stats-filters" role="group" aria-label="Stats period">
+<button class="secondary" type="button" aria-pressed="true" data-period="all">All-time player records</button>
+<button class="secondary" type="button" aria-pressed="false" data-period="current">Current tournament</button>
+</div>
+<section class="awards-section"><div class="section-heading"><h2>Player bragging rights</h2><span id="award-minimum"></span></div>
+<div id="player-awards" class="awards-grid"></div></section>
 <section><div class="section-heading"><h2>Steam players</h2><span id="custom-status" role="status">Loading…</span></div>
 <p class="rules">Only players who sign in through Steam appear here. Stats count verified custom games hosted on this site. Players are ranked by wins, then kills.</p>
 <label class="custom-search">Find a player <input id="custom-search" type="search" placeholder="Search Steam names" autocomplete="off"></label>

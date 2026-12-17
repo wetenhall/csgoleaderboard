@@ -49,7 +49,15 @@ function customProfile(data,id){
   }
   return {games,maps:[...maps.values()].sort((a,b)=>b.games-a.games)};
 }
-if(typeof module!=='undefined')module.exports={customTotals,customProfile,customAverages,formatCustomStat};
+function tournamentArchive(data,tournament){
+  const games=data.games.filter(game=>tournament?.matches?.some(({result,map})=>
+    result?.recordedAt && Date.parse(result.recordedAt)===Date.parse(game.date) &&
+    (map || result.importSource?.map)===game.map && game.scores.every((score,i)=>score===result.scores[i])));
+  const ids=new Set(games.flatMap(game=>game.players.map(p=>p.id)));
+  const players=Object.fromEntries(Object.entries(data.players).filter(([id])=>ids.has(id)));
+  return {...data,games,players};
+}
+if(typeof module!=='undefined')module.exports={tournamentArchive,customTotals,customProfile,customAverages,formatCustomStat};
 const customArchive=typeof document==='undefined'?null:(()=>{
   const root=document.getElementById('panel-stats');
   const config=document.querySelector('meta[name="custom-archive"]');
@@ -76,7 +84,33 @@ const customArchive=typeof document==='undefined'?null:(()=>{
   const dialog=document.getElementById('custom-profile');
   const content=document.getElementById('custom-profile-content');
   const search=document.getElementById('custom-search');
-  let last='',archive,rows=[],selected;
+  let last='',archive,rows=[],selected,source,tournament,currentOnly=false;
+  const filters=document.querySelectorAll('#stats-filters button');
+  for(const button of filters)button.onclick=()=>{
+    currentOnly=button.dataset.period==='current';
+    for(const choice of filters)choice.setAttribute('aria-pressed',String(choice===button));
+    renderPeriod();
+  };
+  function setTournament(data){
+    tournament=data;
+    if(currentOnly)renderPeriod();
+  }
+  function renderPlayerAwards(){
+    const minimum=currentOnly && tournament?.format==='single'?1:2;
+    document.getElementById('award-minimum').textContent=minimum===1?'Single match':'Minimum 2 verified games';
+    const grid=document.getElementById('player-awards');
+    grid.replaceChildren();
+    for(const award of playerAwards(rows.filter(row=>row.games>=minimum))){
+      const card=node('article');
+      card.className='award-card'+(award.winners.length?'':' award-pending');
+      for(const [tag,style,text] of [['h3','title',award.icon+' '+award.title],
+        ['p','winner',award.winners.map(w=>w.name).join(' / ') || 'Still up for grabs'],
+        ['p','metric',award.metric],['p','rule',award.rule]]){
+        const line=node(tag,text);line.className='award-'+style;card.append(line);
+      }
+      grid.append(card);
+    }
+  }
   function steamImage(hash){
     if(typeof hash!=='string' || !/^[a-f0-9]{40}$/.test(hash))return null;
     const img=node('img');
@@ -141,7 +175,7 @@ const customArchive=typeof document==='undefined'?null:(()=>{
     const title=node('h2',row.name);
     title.prepend(portrait(id));
     title.id='custom-profile-name';
-    content.replaceChildren(title,node('p','Verified custom games only'));
+    content.replaceChildren(title,node('p',currentOnly?'Current tournament':'All-time player records'));
     if(!games.length)content.append(node('p','No completed custom games yet.'));
     else{
       const stats=node('div');stats.className='custom-metrics';
@@ -168,7 +202,7 @@ const customArchive=typeof document==='undefined'?null:(()=>{
     const filtered=rows.filter(r=>r.name.toLowerCase().includes(search.value.trim().toLowerCase()));
     document.getElementById('custom-career').replaceChildren(filtered.length?
       table(['Steam player','Played','Wins','Draws','Losses','Kills','Deaths','Assists','K/D'],filtered.map(r=>[nameButton(r.id),r.games,r.wins,r.draws,r.games-r.wins-r.draws,r.kills,r.deaths,r.assists,ratio(r.kills,r.deaths)])):
-      node('p',rows.length?'No matching Steam players.':'Check in through Discord to appear here.'));
+      node('p',rows.length?'No matching Steam players.':currentOnly?'No verified results for the current tournament yet.':'Check in through Discord to appear here.'));
   }
   search.addEventListener('input',renderPlayers);
   async function load(){
@@ -181,10 +215,21 @@ const customArchive=typeof document==='undefined'?null:(()=>{
   async function refresh(){
     try{
       const data=await load(),key=JSON.stringify(data);
-      status.textContent=data.games.length+' verified games · '+Object.keys(data.players).length+' Steam players';
-      if(key===last)return;
-      archive=data;rows=customTotals(data);renderPlayers();
-      if(dialog.open)showProfile(selected);
+      if(key!==last){source=data;renderPeriod();last=key;}
+      else updateStatus();
+    }catch{status.textContent='Archive unavailable. Retrying in one minute.';}
+  }
+  function updateStatus(){
+    status.textContent=archive.games.length+' verified game'+(archive.games.length===1?'':'s')+' · '+rows.length+' Steam player'+(rows.length===1?'':'s');
+  }
+  function renderPeriod(){
+      if(!source)return;
+      const data=currentOnly?tournamentArchive(source,tournament):source;
+      archive=data;rows=customTotals(data);updateStatus();renderPlayerAwards();renderPlayers();
+      if(dialog.open){
+        if(rows.some(row=>row.id===selected))showProfile(selected);
+        else dialog.close();
+      }
       const list=document.getElementById('custom-games');
       list.replaceChildren();
       if(!data.games.length)list.append(node('p','Completed custom games will appear here.'));
@@ -199,8 +244,6 @@ const customArchive=typeof document==='undefined'?null:(()=>{
         }
         list.append(card);
       }
-      last=key;
-    }catch{status.textContent='Archive unavailable. Retrying in one minute.';}
   }
   if(!root.hidden)refresh();
   new MutationObserver(()=>{if(!root.hidden)refresh();}).observe(root,{attributes:true,attributeFilter:['hidden']});
@@ -235,5 +278,5 @@ const customArchive=typeof document==='undefined'?null:(()=>{
     next.customSession={id:crypto.randomUUID(),at:new Date().toISOString(),fixture:match.id,map:match.map,ids,slots:teams.map(t=>t.map(p=>p.id))};
     return next;
   }
-  return {start,rosterPortrait};
+  return {start,rosterPortrait,setTournament};
 })();

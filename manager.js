@@ -182,6 +182,20 @@ function playerTotals(data) {
   }
   return [...totals.values()].filter(p=>!p.guest).sort((a,b) => b.kills-a.kills || a.deaths-b.deaths || a.name.localeCompare(b.name));
 }
+function award(title,icon,rule,rows,rank,metric,empty='Awaiting more matches') {
+  function compare(a,b){const x=rank(a),y=rank(b);for(let i=0;i<x.length;i++){if(x[i]!==y[i])return x[i]>y[i]?-1:1;}return 0;}
+  const sorted=[...rows].sort(compare),winners=sorted.length?sorted.filter(row=>compare(row,sorted[0])===0):[];
+  return {title,icon,rule,winners,metric:winners.length?metric(winners[0]):empty};
+}
+function playerAwards(players) {
+  const kd=row=>row.deaths?row.kills/row.deaths:row.kills?Infinity:0;
+  return [
+    award('MVP','👑','Highest kills per recorded game, then K/D.',players,r=>[r.kills/r.games,kd(r)],r=>(r.kills/r.games).toFixed(1)+' kills/game · '+(kd(r)===Infinity?'∞':kd(r).toFixed(2))+' K/D'),
+    award('Top Fragger','🎯','Most total recorded kills.',players,r=>[r.kills],r=>r.kills+' kills'),
+    award('Wingman','🤝','Most assists per recorded game.',players,r=>[r.assists/r.games],r=>(r.assists/r.games).toFixed(1)+' assists/game'),
+    award('Respawn Regular','💀','Most deaths per recorded game.',players,r=>[r.deaths/r.games],r=>(r.deaths/r.games).toFixed(1)+' deaths/game')
+  ];
+}
 function tournamentAwards(data) {
   const totals=new Map(data.teams.map(team=>[team.id,{...team,games:0,wins:0,difference:0,streak:0,conceded:0,biggestWin:0,closeWins:0,giantWins:0}]));
   // Streaks follow fixture order, so correcting an older result recomputes them.
@@ -207,14 +221,8 @@ function tournamentAwards(data) {
       if(won && above)row.giantWins++;
     });
   }
-  function award(title,icon,rule,rows,rank,metric,empty='Awaiting more matches') {
-    function compare(a,b){const x=rank(a),y=rank(b);for(let i=0;i<x.length;i++){if(x[i]!==y[i])return x[i]>y[i]?-1:1;}return 0;}
-    const sorted=[...rows].sort(compare),winners=sorted.length?sorted.filter(row=>compare(row,sorted[0])===0):[];
-    return {title,icon,rule,winners,metric:winners.length?metric(winners[0]):empty};
-  }
   const difference=row=>(row.difference>0?'+':'')+row.difference+' round difference';
   const winRate=row=>(100*row.wins/row.games).toFixed(0)+'% wins · '+difference(row);
-  const kd=row=>row.deaths?row.kills/row.deaths:row.kills?Infinity:0;
   return {
     teams:[
       award('Top Dogs','🏆','Highest win rate, then round difference.',teams,r=>[r.wins/r.games,r.difference],winRate),
@@ -226,12 +234,7 @@ function tournamentAwards(data) {
       award('Brick Wall','▥','Fewest rounds conceded per completed game.',teams,r=>[-r.conceded/r.games],r=>(r.conceded/r.games).toFixed(1)+' rounds conceded/game'),
       award('Giant Slayers','⚔','Most wins against teams currently above them by win rate, then round difference.',teams.filter(r=>r.giantWins>0),r=>[r.giantWins],r=>r.giantWins+' win'+(r.giantWins===1?'':'s')+' against higher-ranked teams',teams.length?'No giant slayers yet':'Awaiting more matches')
     ],
-    players:[
-      award('MVP','👑','Highest kills per recorded game, then K/D.',players,r=>[r.kills/r.games,kd(r)],r=>(r.kills/r.games).toFixed(1)+' kills/game · '+(kd(r)===Infinity?'∞':kd(r).toFixed(2))+' K/D'),
-      award('Top Fragger','🎯','Most total recorded kills.',players,r=>[r.kills],r=>r.kills+' kills'),
-      award('Wingman','🤝','Most assists per recorded game.',players,r=>[r.assists/r.games],r=>(r.assists/r.games).toFixed(1)+' assists/game'),
-      award('Respawn Regular','💀','Most deaths per recorded game.',players,r=>[r.deaths/r.games],r=>(r.deaths/r.games).toFixed(1)+' deaths/game')
-    ]
+    players:playerAwards(players)
   };
 }
 function updateHeaders(data, brand, banner) {
@@ -605,6 +608,7 @@ if (typeof document !== 'undefined') (() => {
   };
   function renderAll() {
     queueMicrotask(syncWatchScreen);
+    if(typeof customArchive!=='undefined')customArchive?.setTournament(current);
     renderTournament(current); renderAwards(); renderSchedule(); renderTies(); controls();
     featureUI?.render(current);gameNightUI?.render();
     const registrationOpen=current.registrationEnabled!==false;
