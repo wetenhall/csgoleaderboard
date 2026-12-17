@@ -72,7 +72,7 @@ function matchNight(data, resolve, ordered) {
 }
 if(typeof module!=='undefined')module.exports={cupMode,cupFinal,completedCup,archiveCup,careerRecords,matchNight,savedPlayers,updateSavedPlayers,mergePlayerNames,removeCupHistory};
 
-function createTournamentExtras({getData,isOrganiser,isBusy,isPoolLocked,addNames,save,resetDraw,notify,goToFixtures}) {
+function createTournamentExtras({canClear,verifyClear,getData,isOrganiser,isBusy,isPoolLocked,addNames,save,resetDraw,notify,goToFixtures}) {
   const $=id=>document.getElementById(id);
   let mode='duos';
   const label=data=>data.headers?.banner || data.name;
@@ -83,7 +83,8 @@ function createTournamentExtras({getData,isOrganiser,isBusy,isPoolLocked,addName
     document.querySelectorAll('[data-organiser-action]').forEach(b=>{b.hidden=!isOrganiser();b.disabled=isBusy();});
     $('archive-cup').disabled=isBusy() || !completedCup(getData(),resolveTournament);
     $('archive-cup').hidden=!isOrganiser();
-    $('clear-history').disabled=isBusy() || !getData().history?.length;
+    $('clear-history').hidden=!canClear();
+    $('clear-history').disabled=!canClear() || isBusy() || !getData().history?.length;
     const frozen=isBusy() || isPoolLocked() || !isOrganiser();
     $('saved-players').hidden=!isOrganiser();
     $('saved-players').querySelectorAll('input,button').forEach(input=>{input.disabled=frozen;});
@@ -210,14 +211,34 @@ function createTournamentExtras({getData,isOrganiser,isBusy,isPoolLocked,addName
     card.append(breakdown);
     return card;
   }
+  let historySize=5;
   function renderHistory(data) {
+    const filters=$('history-filters');
+    const sizes=new Set([5,4,3,2,1]);
+    for(const entry of data.history||[])sizes.add(entry.tournament.teamSize);
+    if(data.customSession)sizes.add(data.teamSize);
+    if(!sizes.has(historySize))historySize=5;
+    filters.replaceChildren();
+    for(const size of sizes){
+      const choice=element('button','secondary',size+'v'+size);
+      choice.type='button';
+      choice.setAttribute('aria-pressed',String(size===historySize));
+      choice.onclick=()=>{
+        historySize=size;
+        renderHistory(getData());
+        controls();
+        filters.querySelector('[aria-pressed=true]').focus({preventScroll:true});
+      };
+      filters.append(choice);
+    }
     const root=$('cup-history');root.replaceChildren();
-    if(data.customSession){
+    if(data.customSession && data.teamSize===historySize){
       const state=resolveTournament(data),m=state.matches.find(m=>m.id===data.customSession.fixture);
       if(m && !m.result && m.ids.every(id=>state.teams.has(id)))root.append(historyMatch(data,state,m,data.customSession.at));
     }
-    if(!root.childElementCount && !data.history?.length)root.append(element('p','rules','Saved games will appear here automatically.'));
-    [...(data.history||[])].reverse().forEach(entry=>{
+    const entries=(data.history||[]).filter(entry=>entry.tournament.teamSize===historySize);
+    if(!root.childElementCount && !entries.length)root.append(element('p','rules','No '+historySize+'v'+historySize+' matches saved yet.'));
+    entries.reverse().forEach(entry=>{
       const cup=entry.tournament,state=resolveTournament(cup),details=element('section','past-draw');
       const games=orderedMatches(state.matches).filter(m=>m.result && !m.skipped).reverse();
       details.append(element('h3','fixture-heading',entry.title));
@@ -269,9 +290,11 @@ function createTournamentExtras({getData,isOrganiser,isBusy,isPoolLocked,addName
   }
   $('career-mode').onchange=()=>{mode=$('career-mode').value;renderCareer(getData());};
   $('clear-history').onclick=async()=>{
-    if(!isOrganiser() || isBusy() || !getData().history?.length)return;
+    if(!canClear() || isBusy() || !getData().history?.length)return;
+    if(!await verifyClear()){notify('GitHub administrator access could not be verified. History is unchanged.');return;}
+    if(!canClear() || isBusy())return;
     const count=getData().history.length;
-    if(!confirm('Clear all '+count+' archived cup'+(count===1?'':'s')+' for everyone? This empties History and all-time records. Your saved player list is kept. The current tournament and typed player pool are kept.'))return;
+    if(!confirm('Clear all '+count+' archived cup'+(count===1?'':'s')+' across ALL team sizes for everyone? This empties History and all-time records. Your saved player list is kept. The current tournament and typed player pool are kept.'))return;
     try{await save(removeCupHistory(getData()),'Clear all archived tournament history');notify('History cleared. All-time records and Saved players are now empty.');}
     catch(e){notify(e.message);}
   };

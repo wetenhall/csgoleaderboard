@@ -559,11 +559,22 @@ if (typeof document !== 'undefined') (() => {
     } catch(error) { say(error.message); throw error; }
     finally { busy = false; controls(); }
   }
+  let historyAdmin=false;
+  async function checkHistoryAdmin(credential){
+    if(!credential || localPreview)return false;
+    try{
+      const response=await fetch(repository.api.replace('/contents/tournament.json',''),{
+        cache:'no-store',headers:{Authorization:'Bearer '+credential,Accept:'application/vnd.github+json'}
+      });
+      return response.ok && (await response.json()).permissions?.admin===true;
+    }catch{return false;}
+  }
   async function connect(candidate) {
     busy = true; controls(); say('Connecting organiser…');
     try {
       const file = await request('GET',null,candidate);
       const data = validateData(JSON.parse(decode(file.content)),resolveTournament);
+      historyAdmin=await checkHistoryAdmin(candidate);
       token = candidate; fileSha = file.sha; current = data;
       const remembered = storeToken($('remember-token').checked ? token : '');
       renderAll();
@@ -1659,7 +1670,14 @@ if (typeof document !== 'undefined') (() => {
     if($('pool-input').value.trim())loadPlayerPool();else selectionCount();
     controls();return true;
   },notify:say});
-  featureUI=createTournamentExtras({getData:()=>current,isOrganiser:()=>isOrganiser(),isBusy:()=>busy || spinning,isPoolLocked:()=>locked,addNames:names=>{
+  featureUI=createTournamentExtras({canClear:()=>Boolean(token)&&historyAdmin,verifyClear:async()=>{
+    const credential=token;
+    const allowed=await checkHistoryAdmin(credential);
+    if(credential!==token)return false;
+    historyAdmin=allowed;
+    controls();
+    return allowed;
+  },getData:()=>current,isOrganiser:()=>isOrganiser(),isBusy:()=>busy || spinning,isPoolLocked:()=>locked,addNames:names=>{
     if(locked || busy)return;
     $('pool-input').value=mergePlayerNames($('pool-input').value,names);
     $('load-pool').click();
