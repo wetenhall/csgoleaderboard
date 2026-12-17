@@ -486,15 +486,22 @@ function renderPublishedSquads(bracketRoot,data,match,teams){
       heading.append(logo.cloneNode(),element('h3','',team.name),element('span','eyebrow',match.winner===id?'Winners':team.players.length+' player'+(team.players.length===1?'':'s')));
       card.append(heading);
       const roster=element('ol','single-squad-players');
+      let guestIndex=0;
       team.players.forEach((player,index)=>{
         const row=element('li','',player.name);
-        const portraitPath=rosterPortraitPath(i,index);
+        const verifiedId=!player.guest && Object.hasOwn(data.verifiedRoster||{},player.name)
+          ? data.verifiedRoster[player.name] : null;
+        const slot=verifiedId?index:guestIndex++;
+        const portraitPath=rosterPortraitPath(i,slot);
         if(portraitPath){
           const portrait=element('img','roster-portrait');
-          if(i===1 || index % rosterSkins[i].length>=3)portrait.classList.add('roster-portrait-bust');
+          if(i===1 || slot % rosterSkins[i].length>=3)portrait.classList.add('roster-portrait-bust');
           portrait.src=portraitPath;
           portrait.alt='';
           row.prepend(portrait);
+          if(verifiedId && typeof customArchive!=='undefined' && customArchive){
+            void customArchive.rosterPortrait(verifiedId,portrait);
+          }
         }
         row.dataset.playerId=player.id;
         if(team.captainId===player.id)row.append(element('small','roster-captain','Captain'));

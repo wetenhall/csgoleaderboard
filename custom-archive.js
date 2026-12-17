@@ -78,16 +78,39 @@ const customArchive=typeof document==='undefined'?null:(()=>{
   const content=document.getElementById('custom-profile-content');
   const search=document.getElementById('custom-search');
   let last='',archive,rows=[],selected;
+  function steamImage(hash){
+    if(typeof hash!=='string' || !/^[a-f0-9]{40}$/.test(hash))return null;
+    const img=node('img');
+    img.alt='';img.referrerPolicy='no-referrer';
+    img.src='https://avatars.fastly.steamstatic.com/'+hash+'_medium.jpg';
+    return img;
+  }
+  let rosterLoad,expires=0;
+  async function rosterPortrait(id,fallback){
+    try{
+      if(!rosterLoad || Date.now()>=expires){
+        expires=Date.now()+60000;
+        rosterLoad=load();
+      }
+      const data=await rosterLoad;
+      const img=steamImage(data.avatars?.[id]);
+      if(!img)return;
+      img.className='roster-portrait roster-steam';
+      await img.decode();
+      fallback.replaceWith(img);
+    }catch{
+      // Keep the local portrait if either the directory or Steam is unavailable.
+    }
+  }
   function portrait(id){
     const hash=archive.avatars?.[id];
     const face=node('span',Array.from(archive.players[id]||'?')[0].toUpperCase());
     face.className='steam-portrait';
     face.setAttribute('aria-hidden','true');
-    if(typeof hash==='string' && /^[a-f0-9]{40}$/.test(hash)){
-      const img=node('img');
-      img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';
+    const img=steamImage(hash);
+    if(img){
+      img.loading='lazy';
       img.onerror=()=>img.remove();
-      img.src='https://avatars.fastly.steamstatic.com/'+hash+'_medium.jpg';
       face.append(img);
     }
     return face;
@@ -200,5 +223,5 @@ const customArchive=typeof document==='undefined'?null:(()=>{
     next.customSession={id:crypto.randomUUID(),at:new Date().toISOString(),fixture:match.id,map:match.map,ids,slots:teams.map(t=>t.map(p=>p.id))};
     return next;
   }
-  return {start};
+  return {start,rosterPortrait};
 })();
