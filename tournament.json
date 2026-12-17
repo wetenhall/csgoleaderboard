@@ -1830,6 +1830,136 @@
         "registrationEnabled": false,
         "gameProvider": "faceit"
       }
+    },
+    {
+      "id": "c86039a3-e69e-4c55-b762-c275ac608a9f",
+      "title": "Mirage · 5v5",
+      "archivedAt": "2026-12-15T23:01:42.737Z",
+      "partial": false,
+      "tournament": {
+        "name": "Tuesday V2",
+        "teams": [
+          {
+            "id": "t1",
+            "name": "Team 01",
+            "tag": "01",
+            "players": [
+              {
+                "id": "p6",
+                "name": "Dan",
+                "guest": true
+              },
+              {
+                "id": "p4",
+                "name": "OnlyBrans",
+                "guest": true
+              },
+              {
+                "id": "p1",
+                "name": "GR4YZEE"
+              },
+              {
+                "id": "p9",
+                "name": "ECKS"
+              },
+              {
+                "id": "p3",
+                "name": "nokje",
+                "guest": true
+              }
+            ]
+          },
+          {
+            "id": "t2",
+            "name": "Team 02",
+            "tag": "02",
+            "players": [
+              {
+                "id": "p5",
+                "name": "Ramsten"
+              },
+              {
+                "id": "p2",
+                "name": "Moothammed",
+                "guest": true
+              },
+              {
+                "id": "p7",
+                "name": "Alex W",
+                "guest": true
+              },
+              {
+                "id": "p10",
+                "name": "Tubesta",
+                "guest": true
+              },
+              {
+                "id": "p8",
+                "name": "Sam lvl 10 25k",
+                "guest": true
+              }
+            ]
+          }
+        ],
+        "matches": [
+          {
+            "id": "f1",
+            "round": 0,
+            "sources": [
+              {
+                "team": "t1"
+              },
+              {
+                "team": "t2"
+              }
+            ],
+            "result": {
+              "teams": [
+                "t1",
+                "t2"
+              ],
+              "scores": [
+                11,
+                13
+              ],
+              "players": {
+                "p1": {
+                  "kills": 5,
+                  "deaths": 18,
+                  "assists": 4
+                },
+                "p9": {
+                  "kills": 26,
+                  "deaths": 19,
+                  "assists": 2
+                },
+                "p5": {
+                  "kills": 15,
+                  "deaths": 22,
+                  "assists": 6
+                }
+              }
+            },
+            "label": "Single Game · 5v5",
+            "map": "Mirage"
+          }
+        ],
+        "format": "single",
+        "mode": "squads",
+        "teamSize": 5,
+        "groups": [],
+        "mapPool": [
+          "Mirage",
+          "Dust2",
+          "Inferno",
+          "Nuke",
+          "Ancient",
+          "Anubis"
+        ],
+        "mapMethod": "wheel",
+        "qualifiersPerGroup": 2
+      },
+      "drawRevision": "f1e3a61828"
     }
   ],
   "headers": {
@@ -2339,33 +2469,6 @@
             "Aatori",
             "ECKS",
             "sAMgpt 5K"
-          ]
-        }
-      ]
-    },
-    {
-      "revision": "f1e3a61828",
-      "at": "2026-12-15T22:19:19Z",
-      "map": "Mirage",
-      "teams": [
-        {
-          "name": "Team 01",
-          "players": [
-            "Dan",
-            "OnlyBrans",
-            "GR4YZEE",
-            "ECKS",
-            "nokje"
-          ]
-        },
-        {
-          "name": "Team 02",
-          "players": [
-            "Ramsten",
-            "Moothammed",
-            "Alex W",
-            "Tubesta",
-            "Sam lvl 10 25k"
           ]
         }
       ]
