@@ -1878,3 +1878,14 @@ button.history-player:is(:hover,:focus-visible)>span{color:var(--accent);text-de
 #connect-form input:focus-visible{outline:2px solid #ffad19}
 #login-status{color:#ffce85;margin:0}
 #login-status:empty{display:none}
+
+/* Keep the left-aligned score readable even on bright maps. */
+.recent-match.has-map-image{
+  background-image:linear-gradient(105deg,rgba(7,11,17,.91),rgba(7,11,17,.72) 62%,rgba(7,11,17,.63)),var(--map-image);
+  background-position:center;
+  background-size:cover;
+  color:#fff;
+  text-shadow:0 1px 3px #000;
+}
+.recent-match.has-map-image :is(.rules,small){color:#edf1f6}
+.recent-match.has-map-image>strong{color:#ffca66}

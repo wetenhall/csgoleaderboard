@@ -461,7 +461,9 @@ function createGameNightTools({saveServer,getData,getDraft,isOrganiser,isBusy,se
     publicRoot.hidden=!data.teams.length && !data.serverAddress && !past.length;
     const completed=data.format==='single' && !data.matches[0]?.hiddenFromTimeline && data.matches[0]?.result;
     if(past.length || completed){publicRoot.append(element('h3','','Recent custom matches'));const list=element('div','recent-matches');
-      for(const entry of [...(completed?[{title:'Current match',tournament:data}]:[]),...past]){const state=resolveTournament(entry.tournament),match=state.matches[0],card=element('article','recent-match');card.append(element('strong','',match.map || 'Custom match'),element('p','',match.ids.map(id=>state.teams.get(id).name).join(' vs ')+' · '+match.result.scores.join(' – ')),element('p','rules','Winner: '+(state.teams.get(match.winner)?.name || 'Draw')),element('small','',entry.title));list.append(card);}publicRoot.append(list);
+      for(const entry of [...(completed?[{title:'Current match',tournament:data}]:[]),...past]){const state=resolveTournament(entry.tournament),match=state.matches[0],card=element('article','recent-match');
+        setMapBackdrop(card,match.map);
+        card.append(element('strong','',match.map || 'Custom match'),element('p','',match.ids.map(id=>state.teams.get(id).name).join(' vs ')+' · '+match.result.scores.join(' – ')),element('p','rules','Winner: '+(state.teams.get(match.winner)?.name || 'Draw')),element('small','',entry.title));list.append(card);}publicRoot.append(list);
     }publicRoot.hidden=!publicRoot.children.length;controls();
   }
   return {render,renderDraft,controls,mapCandidates};
