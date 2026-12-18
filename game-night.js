@@ -202,7 +202,7 @@ function renderRosterReveal(root,mode,players,commit){
   setup();
 }
 
-function createGameNightTools({saveServer,getData,getDraft,isOrganiser,isBusy,setMap,getMaps,setMapMethod,beginRematch,randomiseMatch,toggleSingleConfirmation,notify,getVoteEvent,startMapVote,readMapVote}) {
+function createGameNightTools({openHistoryMatch,saveServer,getData,getDraft,isOrganiser,isBusy,setMap,getMaps,setMapMethod,beginRematch,randomiseMatch,toggleSingleConfirmation,notify,getVoteEvent,startMapVote,readMapVote}) {
   const $=id=>document.getElementById(id);
   const draftRoot=element('section','map-draw-options'),methodRoot=element('div','map-method-control'),publicRoot=element('section','match-tools');
   let pendingMethod='',serverEditorOpen=false;
@@ -461,9 +461,21 @@ function createGameNightTools({saveServer,getData,getDraft,isOrganiser,isBusy,se
     publicRoot.hidden=!data.teams.length && !data.serverAddress && !past.length;
     const completed=data.format==='single' && !data.matches[0]?.hiddenFromTimeline && data.matches[0]?.result;
     if(past.length || completed){publicRoot.append(element('h3','','Recent custom matches'));const list=element('div','recent-matches');
-      for(const entry of [...(completed?[{title:'Current match',tournament:data}]:[]),...past]){const state=resolveTournament(entry.tournament),match=state.matches[0],card=element('article','recent-match');
+      const recent=completed?[{id:data.autoHistoryId,title:'Current match',tournament:data},...past]:past;
+      for(const entry of recent){
+        const state=resolveTournament(entry.tournament),match=state.matches[0];
+        if(!match.result)continue;
+        const card=element('button','recent-match');
+        card.type='button';
+        card.onclick=()=>openHistoryMatch(entry.id,match.id);
         setMapBackdrop(card,match.map);
-        card.append(element('strong','',match.map || 'Custom match'),element('p','',match.ids.map(id=>state.teams.get(id).name).join(' vs ')+' · '+match.result.scores.join(' – ')),element('p','rules','Winner: '+(state.teams.get(match.winner)?.name || 'Draw')),element('small','',entry.title));list.append(card);}publicRoot.append(list);
+        card.append(element('strong','',match.map || 'Custom match'),
+          element('span','',match.ids.map(id=>state.teams.get(id).name).join(' vs ')+' · '+match.result.scores.join(' – ')),
+          element('span','rules','Winner: '+(state.teams.get(match.winner)?.name || 'Draw')),
+          element('small','',entry.title),element('span','recent-link','View player scores →'));
+        list.append(card);
+      }
+      publicRoot.append(list);
     }publicRoot.hidden=!publicRoot.children.length;controls();
   }
   return {render,renderDraft,controls,mapCandidates};

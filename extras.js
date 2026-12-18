@@ -382,13 +382,17 @@ function createTournamentExtras({canClear,verifyClear,getData,isOrganiser,isBusy
     return box;
   }
   let historySize=null;
-  function renderHistory(data) {
+  function openHistoryMatch(entryId,fixture){
+    historySize=null;
+    renderHistory(getData(),{entryId,fixture});
+  }
+  function renderHistory(data,selected) {
     const root=$('cup-history'),entries=[],tournaments=[];
     root.replaceChildren();
     const removed=[];
     function addMatch(item,target,entry){
       const hidden=item.hiddenFromTimeline===true;
-      (hidden?removed:entries).push({...entry,scored:!!item.result,render(){
+      (hidden?removed:entries).push({...entry,target,scored:!!item.result,render(){
         const card=entry.render();
         if(!hidden && !item.result && (target.revision || (target.sessionId && data.gameProvider!=='faceit'))){
           card.append(historyImport(data,target,target.revision?item:data.customSession));
@@ -473,9 +477,11 @@ function createTournamentExtras({canClear,verifyClear,getData,isOrganiser,isBusy
     const more=element('button','secondary');
     more.type='button';
     root.append(more);
+    const selectedIndex=selected && selected.entryId!=null
+      ?items.findIndex(({target})=>target.entryId===selected.entryId && target.fixture===selected.fixture):-1;
     let index=0;
     function showMore(){
-      const end=Math.min(index+(items[0].scored?25:15),items.length);
+      const end=Math.min(Math.max(selectedIndex+1,index+(items[0].scored?25:15)),items.length);
       while(index<end)root.insertBefore(items[index++].render(),more);
       more.hidden=index===items.length;
       more.textContent='Show more ('+index+' of '+items.length+')';
@@ -483,6 +489,12 @@ function createTournamentExtras({canClear,verifyClear,getData,isOrganiser,isBusy
     }
     more.onclick=showMore;
     showMore();
+    if(selectedIndex>=0){
+      const card=root.children[selectedIndex];
+      card.open=true;
+      card.querySelector('summary').focus({preventScroll:true});
+      card.scrollIntoView({block:'start'});
+    }else if(selected)notify('This match is no longer in history.');
   }
   async function downloadCard(data,title=label(data)) {
     try {
@@ -533,5 +545,5 @@ function createTournamentExtras({canClear,verifyClear,getData,isOrganiser,isBusy
     try{const next=archiveCup(getData(),resolveTournament,emptyTournament,$('archive-title').value);await save(next,'Archive completed cup and start a new tournament');resetDraw();$('archive-dialog').close();notify('Cup archived. Load players in Team setup for your next tournament.');}
     catch(e){$('archive-status').textContent=e.message;}finally{$('confirm-archive').disabled=false;}
   };
-  return {controls,render(data){renderSaved(data);renderNight(data);renderHistory(data);$('champion-card').hidden=!cupFinal(data,resolveTournament)?.winner;controls();}};
+  return {controls,openHistoryMatch,render(data){renderSaved(data);renderNight(data);renderHistory(data);$('champion-card').hidden=!cupFinal(data,resolveTournament)?.winner;controls();}};
 }
