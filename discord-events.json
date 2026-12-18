@@ -612,6 +612,19 @@
         "ECKS": "850289ef-7aef-413c-9899-0c5c499526c0",
         "Aatori": "5f6d80b9-0478-4325-b104-9e1a6b9fc4f7"
       }
+    },
+    {
+      "id": "13ee89c8-5dfa-4acc-8f80-837ea388acac",
+      "title": "test 1v1",
+      "players": [
+        "cantlon",
+        "GR4YZEE"
+      ],
+      "publishedAt": "2026-12-17T21:24:59.818Z",
+      "playerIds": {
+        "cantlon": "0709a62e-796d-42a3-adaa-db63651f3377",
+        "GR4YZEE": "275653d5-bc6d-49d5-9560-9cd4429ac724"
+      }
     }
   ],
   "faceitRefreshRequest": {
