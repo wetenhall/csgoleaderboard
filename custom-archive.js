@@ -101,33 +101,36 @@ const customArchive=typeof document==='undefined'?null:(()=>{
     const grid=document.getElementById('player-awards');
     grid.replaceChildren();
     for(const award of playerAwards(rows.filter(row=>row.games>=minimum))){
-      const card=node('article');
-      card.className='award-card'+(award.winners.length?'':' award-pending');
-      const stars=node('div');
-      stars.className='award-stars';
-      stars.setAttribute('aria-hidden','true');
-      stars.append('★',node('span','★'),'★');
-      const title=node('h3',award.title);
-      title.className='award-title';
-      const winners=node('div');
-      winners.className='award-winner';
-      if(award.winners.length>1)winners.classList.add('shared');
-      for(const winner of award.winners)winners.append(nameButton(winner.id,true));
-      if(award.winners.length>1)winners.append(node('span','Joint winners'));
-      if(!award.winners.length)winners.textContent='Still up for grabs';
-      const metric=node('p');
-      metric.className='award-metric';
-      if(award.winners.length){
-        const [value,...unit]=award.metric.split(' ');
-        metric.append(node('strong',value),node('span',unit.join(' ').replace('/game',' per game')));
-      }else{
-        metric.textContent=award.metric;
-      }
-      const rule=node('p',award.rule);
-      rule.className='award-rule';
-      card.append(stars,title,winners,metric,rule);
-      grid.append(card);
+      grid.append(awardCard(award));
     }
+  }
+  function awardCard(award,historyData){
+    const card=node('article');
+    card.className='award-card'+(award.winners.length?'':' award-pending');
+    const stars=node('div');
+    stars.className='award-stars';
+    stars.setAttribute('aria-hidden','true');
+    stars.append('★',node('span','★'),'★');
+    const title=node('h3',award.title);
+    title.className='award-title';
+    const winners=node('div');
+    winners.className='award-winner';
+    if(award.winners.length>1)winners.classList.add('shared');
+    for(const winner of award.winners)winners.append(nameButton(winner.id,true,historyData));
+    if(award.winners.length>1)winners.append(node('span','Joint winners'));
+    if(!award.winners.length)winners.textContent='Still up for grabs';
+    const metric=node('p');
+    metric.className='award-metric';
+    if(award.winners.length){
+      const [value,...unit]=award.metric.split(' ');
+      metric.append(node('strong',value),node('span',unit.join(' ').replace('/game',' per game')));
+    }else{
+      metric.textContent=award.metric;
+    }
+    const rule=node('p',award.rule);
+    rule.className='award-rule';
+    card.append(stars,title,winners,metric,rule);
+    return card;
   }
   function steamImage(hash,large=false){
     if(typeof hash!=='string' || !/^[a-f0-9]{40}$/.test(hash))return null;
@@ -137,19 +140,41 @@ const customArchive=typeof document==='undefined'?null:(()=>{
     return img;
   }
   let rosterLoad,expires=0;
+  function rosterData(){
+    if(!rosterLoad || Date.now()>=expires){
+      expires=Date.now()+60000;
+      rosterLoad=load();
+    }
+    return rosterLoad;
+  }
+  function historyGame(data,result,map){
+    const games=data.games.filter(g=>Date.parse(g.date)===Date.parse(result.recordedAt) &&
+      g.map===map && g.scores.every((score,i)=>score===result.scores[i]));
+    return games.length===1?games[0]:null;
+  }
+  async function matchMvp(container,result,map,teams){
+    let data;
+    try{data=await rosterData();}catch{return;}
+    const game=historyGame(data,result,map);
+    if(!game?.players.length || container.querySelector('.match-mvp'))return;
+    const [mvp]=playerAwards(game.players.map(p=>({...p,games:1})));
+    const {kills,deaths}=mvp.winners[0];
+    const kd=deaths?(kills/deaths).toFixed(2):kills?'∞':'0.00';
+    const sides=[...new Set(mvp.winners.map(p=>teams[p.side]))];
+    const panel=node('div');
+    panel.className='match-mvp';
+    panel.append(awardCard({...mvp,title:'Match MVP',metric:kills+(kills===1?' kill':' kills'),
+      rule:sides.join(' / ')+' · '+kd+' K/D'},data));
+    container.prepend(panel);
+  }
   async function rosterPortrait(id,fallback,history){
     try{
-      if(!rosterLoad || Date.now()>=expires){
-        expires=Date.now()+60000;
-        rosterLoad=load();
-      }
-      const data=await rosterLoad;
+      const data=await rosterData();
       if(history?.stats){
         const {result,map,side,stats}=history;
-        const games=data.games.filter(g=>Date.parse(g.date)===Date.parse(result.recordedAt) &&
-          g.map===map && g.scores.every((score,i)=>score===result.scores[i]));
-        if(games.length!==1)return;
-        const players=games[0].players.filter(p=>p.side===side && (!id || p.id===id) &&
+        const game=historyGame(data,result,map);
+        if(!game)return;
+        const players=game.players.filter(p=>p.side===side && (!id || p.id===id) &&
           p.kills===stats.kills && p.assists===stats.assists && p.deaths===stats.deaths);
         if(players.length!==1)return;
         id=players[0].id;
@@ -186,19 +211,20 @@ const customArchive=typeof document==='undefined'?null:(()=>{
     }
     return face;
   }
-  function nameButton(id,award=false){
+  function nameButton(id,award=false,historyData){
+    const data=historyData || archive;
     const button=node('button');
-    const face=portrait(id,archive,award);
+    const face=portrait(id,data,award);
     if(award){
       const medal=node('span');
       medal.className='award-medal';
       medal.append(face);
       button.append(medal);
     }else button.append(face);
-    button.append(node('span',archive.players[id]||'Unknown'));
+    button.append(node('span',data.players[id]||'Unknown'));
     button.type='button';button.className='custom-player';
     button.setAttribute('aria-haspopup','dialog');
-    button.onclick=()=>showProfile(id);
+    button.onclick=()=>showProfile(id,historyData);
     return button;
   }
   function ratio(k,d){return d?(k/d).toFixed(2):'—';}
@@ -300,5 +326,5 @@ const customArchive=typeof document==='undefined'?null:(()=>{
     next.customSession={id:crypto.randomUUID(),at:new Date().toISOString(),fixture:match.id,map:match.map,ids,slots:teams.map(t=>t.map(p=>p.id))};
     return next;
   }
-  return {start,rosterPortrait,setTournament};
+  return {start,rosterPortrait,setTournament,matchMvp};
 })();

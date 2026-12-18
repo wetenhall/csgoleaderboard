@@ -232,7 +232,16 @@ function createTournamentExtras({canClear,verifyClear,getData,isOrganiser,isBusy
     else if(!result)card.append(element('p','rules','No verified score yet. Organisers can link the Leetify match in Fixtures.'));
     if(result?.tiebreakWinner)card.append(element('p','rules','Tiebreak winner · '+teamLabel(state,result.tiebreakWinner)));
     if(result)card.append(element('p','rules',scored?'Individual stats are shown only for verified Steam players.':'No verified Steam stats for this match.'));
-    card.append(breakdown);
+    if(scored && typeof customArchive!=='undefined' && customArchive){
+      const results=element('div','history-results');
+      results.append(breakdown);
+      card.append(results);
+      card.addEventListener('toggle',()=>{
+        if(card.open && !results.querySelector('.match-mvp')){
+          void customArchive.matchMvp(results,result,map,m.ids.map(id=>teamDisplayName(state.teams.get(id))));
+        }
+      });
+    }else card.append(breakdown);
     return card;
   }
   function tournamentHistory(entry,state,games){
