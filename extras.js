@@ -200,6 +200,7 @@ function createTournamentExtras({canClear,verifyClear,getData,isOrganiser,isBusy
     const board=element('div','match-scoreboard');
     const breakdown=element('div','past-teams');
     breakdown.style.setProperty('--lineup-size',String(cup.teamSize));
+    const refreshSides=[];
     const stats=resultPlayerStats(cup,result);
     const scored=Boolean(result?.recordedAt && Object.keys(stats).length &&
       (cup.format==='single' || result.importSource?.provider==='leetify'));
@@ -215,8 +216,8 @@ function createTournamentExtras({canClear,verifyClear,getData,isOrganiser,isBusy
       const lineup=result?.lineups?.[id] || team.players;
       function playerLabel(player,index,showStats){
         const label=element('span','history-player');
-        const verified=!player.guest && Object.hasOwn(cup.verifiedRoster||{},player.name)?cup.verifiedRoster[player.name]:null;
-        const v=stats[player.id];
+        const verified=player.archiveId || (!player.guest && Object.hasOwn(cup.verifiedRoster||{},player.name)?cup.verifiedRoster[player.name]:null);
+        const v=player.archiveStats || stats[player.id];
         const lookup=scored && !player.guest && v && (verified || lineup.filter(p=>{
           const other=stats[p.id];
           return other && other.kills===v.kills && other.deaths===v.deaths && other.assists===v.assists;
@@ -246,7 +247,7 @@ function createTournamentExtras({canClear,verifyClear,getData,isOrganiser,isBusy
       const head=table.createTHead().insertRow();
       for(const label of ['Player','Kills','Deaths','Assists','K/D'])head.append(element('th','',label));
       const body=table.createTBody();
-      for(const [index,player] of lineup.entries()){
+      function addPlayer(player,index){
         const row=body.insertRow(),name=element('th');
         row.append(name);
         const cells=Array.from({length:4},()=>row.insertCell());
@@ -256,6 +257,16 @@ function createTournamentExtras({canClear,verifyClear,getData,isOrganiser,isBusy
           cells.forEach((cell,n)=>cell.textContent=values[n]);
         }));
       }
+      lineup.forEach(addPlayer);
+      refreshSides.push((players,names)=>{
+        const sidePlayers=players.filter(p=>p.side===i);
+        if(!sidePlayers.some(p=>p.backfilled))return;
+        // Guest aliases are not reliable identifiers. Rebuild this side by archive ID.
+        body.replaceChildren();
+        guestIndex=0;
+        sidePlayers.forEach((p,j)=>addPlayer({name:names[p.id],archiveId:p.id,archiveStats:p},j));
+        for(let j=sidePlayers.length;j<lineup.length;j++)addPlayer({name:'Player '+(j+1),guest:true},j);
+      });
       breakdown.append(table);
     });
     hero.append(meta,element('h3','',map?map.replace(/_faceit$/i,'').replaceAll('_',' '):m.label || m.id.toUpperCase()),board,element('span','past-toggle',scored?'Player scores':'Lineups'));
@@ -269,8 +280,9 @@ function createTournamentExtras({canClear,verifyClear,getData,isOrganiser,isBusy
       results.append(breakdown);
       card.append(results);
       card.addEventListener('toggle',()=>{
-        if(card.open && !results.querySelector('.award-carousel')){
-          void customArchive.matchAwards(results,result,map,m.ids.map(id=>teamDisplayName(state.teams.get(id))));
+        if(card.open){
+          void customArchive.matchAwards(results,result,map,m.ids.map(id=>teamDisplayName(state.teams.get(id))),
+            (players,names)=>refreshSides.forEach(refresh=>refresh(players,names)));
         }
       });
     }else card.append(breakdown);

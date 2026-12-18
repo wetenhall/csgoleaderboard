@@ -286,3 +286,56 @@ test('saved draw links verify rosters, orient the score and store no individual 
   }
   assert.match((await run(draw,{},429)).leetifyError,/429/);
 });
+
+test('Steam history uses private IDs, resolves reversed sides and rejects mismatches',()=>{
+  const {additions}=require('./backfill.cjs'),{archiveStats}=require('./custom-games.cjs');
+  const stored={...game,players:[game.players[0]]};
+  const directory=people.map(p=>({...p,pending:true}));
+  const recover=raw=>additions(stored,raw,directory,'custom',archiveStats);
+  const rows=recover(match);
+  assert.equal(rows.length,3);
+  assert.deepEqual(rows.map(x=>x.side),[0,1,1]);
+  assert.ok(rows.every(x=>x.backfilled&&!('steam_id' in x)&&!('name' in x)));
+  assert.throws(()=>recover({...match,map_name:'de_cache'}));
+  assert.throws(()=>recover({...match,id:randomUUID()}));
+  assert.throws(()=>recover({...match,data_source:'faceit'}));
+  assert.throws(()=>recover({...match,team_scores:match.team_scores.map(x=>({...x,score:7}))}));
+  assert.deepEqual(additions(stored,match,[{...people[0],steam_id:'76561199999999999',id:'unknown',pending:true}],'custom',archiveStats),[]);
+});
+
+test('first Steam registration resumes after rate limits and skips later guest matches',async t=>{
+  const fs=require('node:fs'),path=require('node:path');
+  const file=path.join(require('node:os').tmpdir(),randomUUID()+'.json');
+  t.after(()=>{if(fs.existsSync(file))fs.unlinkSync(file);});
+  const {worker}=require('./backfill.cjs'),{archiveStats}=require('./custom-games.cjs');
+  let time=0,calls=0,updates=0;
+  const directory=[people[0]],stored={...game,players:[game.players[0]]},games=[stored];
+  const make=()=>worker({file,source:'custom',now:()=>time,stats:archiveStats,
+    db:async(url,method,body,returning)=>{
+      if(url.startsWith('cs_players?'))return structuredClone(directory);
+      if(!method)return structuredClone(games);
+      assert.equal(method,'PATCH');
+      assert.equal(returning,true);
+      assert.ok(url.includes('players=eq.'+encodeURIComponent(JSON.stringify(stored.players))));
+      updates++;stored.players=body.players;return [{match_id:stored.match_id}];
+    },
+    leetify:async url=>{
+      assert.equal(url,'v2/matches/'+match.id);
+      if(++calls===1)throw Object.assign(Error(),{status:429});
+      return match;
+    }});
+  const run=make();
+  await run();
+  directory.push(people[2]);
+  await run();await run();
+  assert.equal(calls,1);
+  time=310000;
+  await run();
+  assert.equal(updates,1);
+  assert.deepEqual(stored.players.map(x=>x.id),[people[0].id,people[2].id]);
+  games.push({...game,match_id:randomUUID(),players:[]});
+  await make()();
+  assert.equal(calls,2);
+  assert.equal(updates,1);
+  assert.ok(!fs.readFileSync(file,'utf8').includes(people[2].steam_id));
+});

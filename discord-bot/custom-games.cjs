@@ -9,6 +9,17 @@ function avatarHash(url){
 
 const mapKey=s=>String(s||'').toLowerCase().replace(/^(de|cs|ar)_/,'').replace(/\s/g,'');
 const hour=3600000;
+function archiveStats(row,id,side){
+  // The archive is public. Only copy explicitly supported numeric stats.
+  const entry={id,side,kills:row.total_kills,deaths:row.total_deaths,assists:row.total_assists};
+  const fields={kd:'kd_ratio',adr:'dpr',multi2k:'multi2k',multi3k:'multi3k',
+    multi4k:'multi4k',multi5k:'multi5k',leetify:'leetify_rating',
+    kast:'kast_percentage',hltv:'hltv_rating',performance:'personal_performance'};
+  for(const [key,field] of Object.entries(fields)){
+    if(Number.isFinite(row[field]))entry[key]=row[field];
+  }
+  return entry;
+}
 function candidate(raw,session,teams,source,now=Date.now()){
   const finish=Date.parse(raw.finished_at),open=Date.parse(session.at);
   // The public match response generally provides only a finish timestamp.
@@ -33,15 +44,7 @@ function candidate(raw,session,teams,source,now=Date.now()){
       if(!p)continue;
       const row=stats.get(p.steam_id);
       if(row?.initial_team_number!==numbers[side])return;
-      // The archive is public. Only copy explicitly supported numeric stats.
-      const entry={id:p.id,side,kills:row.total_kills,deaths:row.total_deaths,assists:row.total_assists};
-      const fields={kd:'kd_ratio',adr:'dpr',multi2k:'multi2k',multi3k:'multi3k',
-        multi4k:'multi4k',multi5k:'multi5k',leetify:'leetify_rating',
-        kast:'kast_percentage',hltv:'hltv_rating',performance:'personal_performance'};
-      for(const [key,field] of Object.entries(fields)){
-        if(Number.isFinite(row[field]))entry[key]=row[field];
-      }
-      players.push(entry);
+      players.push(archiveStats(row,p.id,side));
     }
   }
   return {session_id:session.id,match_id:game.matchId,finished_at:raw.finished_at,map:session.map,
@@ -81,18 +84,18 @@ function createCloud(env=process.env,request=fetch){
   if(!env.SUPABASE_URL && !env.SUPABASE_SECRET_KEY)return null;
   const url=env.SUPABASE_URL?.replace(/\/$/,'');
   if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(url) || !env.SUPABASE_SECRET_KEY)throw Error('Check Supabase bot configuration.');
-  async function db(path,method='GET',body){
+  async function db(path,method='GET',body,representation=false){
     const key=env.SUPABASE_SECRET_KEY;
     const response=await request(url+'/rest/v1/'+path,{method,headers:{apikey:key,
       ...(key.startsWith('eyJ')?{Authorization:'Bearer '+key}:{}),'Content-Type':'application/json',
-      Prefer:path==='cs_logins'?'resolution=merge-duplicates,return=minimal':'return=minimal'},body:JSON.stringify(body),signal:AbortSignal.timeout(12000)});
+      Prefer:representation?'return=representation':path==='cs_logins'?'resolution=merge-duplicates,return=minimal':'return=minimal'},body:JSON.stringify(body),signal:AbortSignal.timeout(12000)});
     if(!response.ok)throw Error('Custom games database request failed ('+response.status+').');
-    if(method==='GET')return response.json();
+    if(method==='GET'||representation)return response.json();
   }
   async function login(user){
     const ticket=randomUUID();
     await db('cs_logins','POST',{discord_id:user,ticket,expires_at:new Date(Date.now()+600000).toISOString()});
-    return 'Your Steam name and custom game stats will be public. Do not share this one-use link. [Sign in with Steam]('+url+'/functions/v1/steam?ticket='+ticket+') within 10 minutes, then choose Join with Steam or Wait with Steam again.';
+    return 'Your Steam name and stats from previous recorded custom games will be public. Future guest entries stay untracked. Do not share this one-use link. [Sign in with Steam]('+url+'/functions/v1/steam?ticket='+ticket+') within 10 minutes, then choose Join with Steam or Wait with Steam again.';
   }
   async function saveProfile(p,name,url){
     const hash=avatarHash(url);
@@ -263,6 +266,14 @@ function createCloud(env=process.env,request=fetch){
     if(!stored)await db('cs_games','POST',game);
     await write({'tournament.json':{sha:file.sha,data:next}},'Record verified custom game');
   }
-  return {profile,login,sync,refreshNames};
+  function startBackfill(){
+    const path=require('node:path');
+    const file=path.join(path.dirname(path.resolve(env.DATA_FILE||'./data/events.json')),'steam-history.json');
+    const run=require('./backfill.cjs').worker({db,leetify,source:env.LEETIFY_CUSTOM_SOURCE,stats:archiveStats,file});
+    const tick=()=>run().catch(()=>console.error('Steam history sync failed. Will retry.'));
+    tick();
+    return setInterval(tick,60000);
+  }
+  return {profile,login,sync,refreshNames,startBackfill};
 }
-module.exports={createCloud,candidate};
+module.exports={createCloud,candidate,archiveStats};

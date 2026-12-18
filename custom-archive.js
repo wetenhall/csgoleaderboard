@@ -241,11 +241,15 @@ const customArchive=typeof document==='undefined'?null:(()=>{
       g.map===map && g.scores.every((score,i)=>score===result.scores[i]));
     return games.length===1?games[0]:null;
   }
-  async function matchAwards(container,result,map,teams){
+  async function matchAwards(container,result,map,teams,updateTeams){
     let data;
     try{data=await rosterData();}catch{return;}
     const game=historyGame(data,result,map);
-    if(!game?.players.length || container.querySelector('.award-carousel'))return;
+    if(!game?.players.length)return;
+    if(game.players.some(p=>p.backfilled))updateTeams?.(game.players,data.players);
+    if(container.dataset.awardCount===String(game.players.length))return;
+    container.querySelector('.award-carousel')?.remove();
+    container.dataset.awardCount=String(game.players.length);
     const panel=template.cloneNode(true);
     const suffix='-match-'+(++matchNumber);
     for(const el of [panel,...panel.querySelectorAll('[id]')])el.id+=suffix;

@@ -239,6 +239,7 @@ if(cloud){
   setInterval(refresh,30*60*1000);
 }
 if(cloud && process.env.LEETIFY_API_KEY && process.env.LEETIFY_CUSTOM_SOURCE){
+  cloud.startBackfill();
   const lookup=require('./discord-lookup.cjs').discordLookup(client,data);
   let syncing=false;
   setInterval(async()=>{
