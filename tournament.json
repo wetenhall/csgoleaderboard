@@ -2283,7 +2283,8 @@
             "Dan"
           ]
         }
-      ]
+      ],
+      "hiddenFromTimeline": true
     },
     {
       "revision": "2793880c2d",
