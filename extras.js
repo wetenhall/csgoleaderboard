@@ -168,6 +168,7 @@ function createTournamentExtras({canClear,verifyClear,getData,isOrganiser,isBusy
     meta.firstChild.append(' · '+new Date(date).toLocaleTimeString('en-GB',{timeZone:'Europe/London'}));
     const board=element('div','match-scoreboard');
     const breakdown=element('div','past-teams');
+    breakdown.style.setProperty('--lineup-size',String(cup.teamSize));
     const stats=resultPlayerStats(cup,result);
     const scored=Boolean(result?.recordedAt && Object.keys(stats).length &&
       (cup.format==='single' || result.importSource?.provider==='leetify'));

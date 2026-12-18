@@ -55,3 +55,23 @@ test('multi-kill awards count rounds and history only ranks a single verified ga
   assert.equal(match[0].winners[0].kills,10);
   assert.equal(match[7].winners.length,0);
 });
+
+test('profile counts each shared award once per verified match and respects the selected games',()=>{
+  const {steamPlayerAwards}=require('./manager.js');
+  const {customProfile,playerHonours}=require('./custom-archive.js');
+  const players={a:'Same name',b:'Same name',c:'No games'};
+  const game=kills=>({map:'Italy',scores:[13,6],players:[
+    {id:'a',side:0,kills,deaths:4,assists:2},
+    {id:'b',side:1,kills:12,deaths:4,assists:3},
+    {id:'guest',side:1,kills:40,deaths:1,assists:20}
+  ]});
+  const games=[game(12),game(15)];
+  const counts=(id,subset=games)=>Object.fromEntries(playerHonours(players,customProfile({players,games:subset},id).games,id,steamPlayerAwards));
+  assert.equal(counts('a')['Match MVP'],2);
+  assert.equal(counts('b')['Match MVP'],1);
+  assert.equal(counts('a',[games[1]])['Match MVP'],1);
+  assert.equal(counts('a').Survivor,2);
+  assert.equal(counts('a')['The Ace'],undefined);
+  assert.equal(counts('b').Veteran,undefined);
+  assert.deepEqual(counts('c'),{});
+});

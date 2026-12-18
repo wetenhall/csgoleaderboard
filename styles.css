@@ -1788,3 +1788,27 @@ button.history-player:is(:hover,:focus-visible)>span{color:var(--accent);text-de
 .award-carousel .award-track .many button.custom-player{padding:2px 0}
 .many .award-medal .steam-portrait{inset:0;width:100%;font-size:22px}
 .many .award-medal::after{display:none}
+
+/* Keep Steam links and guest labels on the same lineup baseline. */
+#cup-history .past-teams .history-player{
+  margin:0;padding:0;min-height:0;height:auto;line-height:1.25;
+}
+#cup-history .history-player img{flex:none;display:block;margin:0}
+@supports(grid-template-rows:subgrid){
+  .past-teams:has(.draw-lineup){row-gap:0;align-items:stretch}
+  .past-teams>section:has(.draw-lineup){
+    display:grid;grid-template-rows:subgrid;grid-row:span calc(var(--lineup-size) + 1);
+  }
+  .past-teams .draw-lineup{display:grid;grid-template-rows:subgrid;grid-row:span var(--lineup-size)}
+  .past-teams .draw-lineup li{display:flex;align-items:center;min-width:0}
+}
+.profile-awards h3{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.profile-awards h3 span{font-size:15px;color:#f3ce70;text-transform:none}
+.profile-awards ul{list-style:none;margin:10px 0 6px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:7px}
+.profile-awards li{
+  display:flex;align-items:center;gap:8px;padding:9px 12px;background:linear-gradient(110deg,#352e21,#171c24);
+  border:1px solid #51452d;border-left:2px solid #eac36a;font:700 16px var(--ui);
+}
+.profile-awards li span:first-child,.profile-awards strong{color:#f3ce70}
+.profile-awards strong{margin-left:auto;font-size:20px;white-space:nowrap}
+.profile-awards small{color:var(--muted)}

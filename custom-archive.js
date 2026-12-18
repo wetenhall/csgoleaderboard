@@ -55,6 +55,21 @@ function customProfile(data,id){
   }
   return {games,maps:[...maps.values()].sort((a,b)=>b.games-a.games)};
 }
+function matchHonours(players,game,rank=steamPlayerAwards){
+  const roster=Object.fromEntries(game.players.filter(p=>Object.hasOwn(players,p.id)).map(p=>[p.id,players[p.id]]));
+  const awards=rank(customTotals({players:roster,games:[game]}),1,{singleMatch:true});
+  awards[0].title='Match MVP';
+  return awards;
+}
+function playerHonours(players,games,id,rank=steamPlayerAwards){
+  const counts=new Map();
+  for(const {game} of games){
+    for(const {title,winners} of matchHonours(players,game,rank)){
+      if(winners.some(w=>w.id===id))counts.set(title,(counts.get(title)||0)+1);
+    }
+  }
+  return [...counts].sort((a,b)=>b[1]-a[1]);
+}
 function tournamentArchive(data,tournament){
   const games=data.games.filter(game=>tournament?.matches?.some(({result,map})=>
     result?.recordedAt && Date.parse(result.recordedAt)===Date.parse(game.date) &&
@@ -63,7 +78,7 @@ function tournamentArchive(data,tournament){
   const players=Object.fromEntries(Object.entries(data.players).filter(([id])=>ids.has(id)));
   return {...data,games,players};
 }
-if(typeof module!=='undefined')module.exports={tournamentArchive,customTotals,customProfile,customAverages,formatCustomStat};
+if(typeof module!=='undefined')module.exports={playerHonours,tournamentArchive,customTotals,customProfile,customAverages,formatCustomStat};
 const customArchive=typeof document==='undefined'?null:(()=>{
   const root=document.getElementById('panel-stats');
   const config=document.querySelector('meta[name="custom-archive"]');
@@ -240,14 +255,12 @@ const customArchive=typeof document==='undefined'?null:(()=>{
     panel.querySelector('.section-heading span').textContent='Verified Steam players';
     const list=panel.querySelector('.award-track');
     for(const button of panel.querySelectorAll('button'))button.setAttribute('aria-controls',list.id);
-    const participants=customTotals({players:data.players,games:[game]});
-    const awards=steamPlayerAwards(participants,1,{singleMatch:true});
+    const awards=matchHonours(data.players,game);
     const mvp=awards[0];
     const {kills,deaths}=mvp.winners[0];
     const kd=deaths?(kills/deaths).toFixed(2):kills?'∞':'0.00';
     const ids=new Set(mvp.winners.map(p=>p.id));
     const sides=new Set(game.players.filter(p=>ids.has(p.id)).map(p=>teams[p.side]));
-    mvp.title='Match MVP';
     mvp.metric=kills+(kills===1?' kill':' kills');
     mvp.rule=[...sides].join(' / ')+' · '+kd+' K/D';
     list.append(...awards.map(a=>awardCard(a,data)));
@@ -315,6 +328,28 @@ const customArchive=typeof document==='undefined'?null:(()=>{
     return button;
   }
   function ratio(k,d){return d?(k/d).toFixed(2):'—';}
+  function profileAwards(counts){
+    const section=node('section');
+    section.className='profile-awards';
+    const heading=node('h3','Bragging rights');
+    section.append(heading);
+    if(!counts.length){
+      section.append(node('p','No match awards yet.'));
+      return section;
+    }
+    const total=counts.reduce((sum,[,count])=>sum+count,0);
+    heading.append(node('span',total+(total===1?' award':' awards')));
+    const list=node('ul');
+    for(const [title,count] of counts){
+      const item=node('li');
+      const star=node('span','★');
+      star.setAttribute('aria-hidden','true');
+      item.append(star,node('span',title),node('strong','×'+count));
+      list.append(item);
+    }
+    section.append(list,node('small','Shared awards count once for each winner.'));
+    return section;
+  }
   function showProfile(id,historyData){
     const data=historyData || archive;
     const row=(historyData?customTotals(data):rows).find(r=>r.id===id);
@@ -325,7 +360,8 @@ const customArchive=typeof document==='undefined'?null:(()=>{
     title.prepend(portrait(id,data));
     title.id='custom-profile-name';
     content.replaceChildren(title,node('p',!historyData && currentOnly?'Current tournament':'All-time player records'));
-    if(!games.length)content.append(node('p','No completed custom games yet.'));
+    const honours=profileAwards(playerHonours(data.players,games,id));
+    if(!games.length)content.append(node('p','No completed custom games yet.'),honours);
     else{
       const stats=node('div');stats.className='custom-metrics';
       for(const [label,value] of [['Games',row.games],['Win rate',Math.round(row.wins/row.games*100)+'%'],['K/D',ratio(row.kills,row.deaths)],['K / D / A',[row.kills,row.deaths,row.assists].join(' / ')]]){
@@ -339,13 +375,13 @@ const customArchive=typeof document==='undefined'?null:(()=>{
         averages.append(metric);
       }
       content.append(stats,node('p',row.wins+' wins · '+(row.games-row.wins-row.draws)+' losses · '+row.draws+' draws'),
-        node('h3','Per-game averages'),averages,
+        honours,node('h3','Per-game averages'),averages,
         node('p','Each game counts equally. A dash means no data. Missing stats are excluded from that average.'),
         node('h3','Maps'),table(['Map','Games','Wins','K/D'],maps.map(m=>[m.name,m.games,m.wins,ratio(m.kills,m.deaths)])),
         node('h3','Match history'),table(['Date','Map','Result','K','D','A'],games.map(({game,player,scores,outcome})=>
           [new Date(game.date).toLocaleDateString(),game.map,outcome+' · '+scores.join('–'),player.kills,player.deaths,player.assists])));
     }
-    if(!dialog.open)dialog.showModal();
+    if(!dialog.open){dialog.showModal();dialog.scrollTop=0;}
   }
   function renderPlayers(){
     const filtered=rows.filter(r=>r.name.toLowerCase().includes(search.value.trim().toLowerCase()));
