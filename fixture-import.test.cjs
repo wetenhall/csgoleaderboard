@@ -32,3 +32,11 @@ test('FACEIT list includes only today and yesterday in UK time across midnight a
   assert.deepEqual(recentFaceitGames(games,new Date('2026-10-27T23:45:00Z')).map(g=>g.id),['today','yesterday']);
   assert.deepEqual(recentFaceitGames([game('BST','2026-10-23T23:30:00Z'),game('old','2026-10-23T22:30:00Z')],new Date('2026-10-25T12:00:00Z')).map(g=>g.id),['BST']);
 });
+test('history links accept both Leetify detail pages without retaining query parameters',()=>{
+  const {leetifyMatchId}=require('./fixture-import.js');
+  const id='02d86cd8-56f1-4072-94a2-c1c6bb9da48e';
+  for(const tab of ['details-general','your-match']){
+    assert.equal(leetifyMatchId('https://leetify.com/app/match-details/'+id+'/'+tab+'?ref=abc#details'),id);
+    assert.throws(()=>leetifyMatchId('https://example.org/app/match-details/'+id+'/'+tab));
+  }
+});

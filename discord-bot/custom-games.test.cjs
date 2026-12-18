@@ -260,3 +260,29 @@ test('only official Leetify posts supply bot links, including embeds and buttons
   assert.deepEqual(signals([fake],{players:[]},start),{start,matches:[]});
   assert.deepEqual(signals([report],{players:[]},start),{start,matches:ids});
 });
+test('saved draw links verify rosters, orient the score and store no individual results',async()=>{
+  const raw={...match,stats:match.stats.map((p,i)=>({...p,name:'P'+i}))};
+  const draw={revision:'abc',at:session.at,map:'Nuke',teams:[{players:['P0','p1']},{players:['P2','guest']}],leetifyMatchId:match.id};
+  async function run(d,body=raw,status=200){
+    const data={savedDraws:[d]};
+    let saved,requests=0;
+    const cloud=createCloud({SUPABASE_URL:'https://example.supabase.co',SUPABASE_SECRET_KEY:'test',LEETIFY_CUSTOM_SOURCE:'custom'},async url=>{
+      requests++;
+      assert.ok(url.endsWith('/v2/matches/'+match.id));
+      return new Response(JSON.stringify(body),{status});
+    });
+    const sync=()=>cloud.sync({read:async()=>({data:saved||data,sha:'before'}),write:async files=>{saved=files['tournament.json'].data;}});
+    await sync();await sync();
+    assert.equal(requests,1);
+    return saved.savedDraws[0];
+  }
+  const success=await run(draw);
+  assert.deepEqual(success.result.scores,[13,5]);
+  assert.equal(success.result.players,undefined);
+  assert.equal(success.leetifyMatchId,undefined);
+  for(const invalid of [{...draw,map:'Italy'},{...draw,teams:[{players:['P0','P2']},{players:['P1','guest']}]},
+    {...draw,teams:[{players:['P0','other']},{players:['P2','guest']}]},{...draw,at:iso(-4*3600000)}]){
+    assert.ok((await run(invalid)).leetifyError);
+  }
+  assert.match((await run(draw,{},429)).leetifyError,/429/);
+});

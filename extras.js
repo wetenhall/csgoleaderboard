@@ -184,7 +184,7 @@ function createTournamentExtras({canClear,verifyClear,getData,isOrganiser,isBusy
     const meta=element('div','match-broadcast-meta');
     const size=cup.teamSize+'v'+cup.teamSize;
     meta.append(element('span','eyebrow',size+(drawNumber?' · #'+drawNumber:'')+' · '+new Date(date).toLocaleDateString('en-GB',{timeZone:'Europe/London',day:'numeric',month:'short',year:'numeric'})),
-      element('span','match-broadcast-status',result?(m.winner?'Final':'Draw'):drawNumber?'Saved draw':'Awaiting result'));
+      element('span','match-broadcast-status',result?(m.winner!=null?'Final':'Draw'):drawNumber?'Saved draw':'Awaiting result'));
     card.dataset.date=date;
     meta.firstChild.append(' · '+new Date(date).toLocaleTimeString('en-GB',{timeZone:'Europe/London'}));
     const board=element('div','match-scoreboard');
@@ -250,8 +250,8 @@ function createTournamentExtras({canClear,verifyClear,getData,isOrganiser,isBusy
     });
     hero.append(meta,element('h3','',map?map.replace(/_faceit$/i,'').replaceAll('_',' '):m.label || m.id.toUpperCase()),board,element('span','past-toggle',scored?'Player scores':'Lineups'));
     card.append(hero);
-    if(drawNumber)card.append(element('p','rules','Revision '+m.id+' · No score recorded'));
-    else if(!result)card.append(element('p','rules','No verified score yet. Organisers can link the Leetify match in Fixtures.'));
+    if(drawNumber)card.append(element('p','rules','Revision '+m.id+(result?' · Leetify team score':' · No score recorded')));
+    else if(!result)card.append(element('p','rules','No verified score yet.'));
     if(result?.tiebreakWinner)card.append(element('p','rules','Tiebreak winner · '+teamLabel(state,result.tiebreakWinner)));
     if(result)card.append(element('p','rules',scored?'Individual stats are shown only for verified Steam players.':'No verified Steam stats for this match.'));
     if(scored && typeof customArchive!=='undefined' && customArchive){
@@ -322,6 +322,43 @@ function createTournamentExtras({canClear,verifyClear,getData,isOrganiser,isBusy
 
     return wrap;
   }
+  function historyImport(data,target,record){
+    const box=element('div','history-import');
+    box.dataset.historyAdmin='';
+    const input=element('input');
+    input.type='text';input.placeholder='Paste a Leetify match URL';input.autocomplete='off';
+    input.setAttribute('aria-label','Leetify match URL');
+    const linked=record.leetifyMatchId;
+    if(linked)input.value='https://leetify.com/app/match-details/'+linked;
+    const note=element('p','rules',record.leetifyError || (linked?
+      'Queued for the Discord bot. Reload saved data after it checks the match.':
+      target.revision?'Score only · The bot checks map, time and at least 75% of player names.':'The bot checks the map, time and linked Steam players before importing.'));
+    note.setAttribute('role','status');
+    async function update(clear){
+      try{
+        if(!canClear() || isBusy())return;
+        const id=clear?null:leetifyMatchId(input.value);
+        if(id && (importedGameUsage(data,'leetify:'+id).length ||
+          (data.savedDraws||[]).some(d=>d!==record && (d.result?.importSource?.matchId===id || d.leetifyMatchId===id)) ||
+          (target.revision && data.customSession?.leetifyMatchId===id)))throw Error('This Leetify match is already linked to another game.');
+        if(!await verifyClear())throw Error('GitHub administrator access could not be verified.');
+        if(!canClear() || isBusy() || data!==getData() || !box.isConnected)return;
+        const next=structuredClone(data);
+        const dest=target.revision?next.savedDraws.find(d=>d.revision===target.revision):next.customSession;
+        delete dest.leetifyError;
+        if(clear)delete dest.leetifyMatchId;
+        else dest.leetifyMatchId=id;
+        await save(next,clear?'Clear Leetify match link':'Queue Leetify match import');
+        notify(clear?'Leetify link removed.':'Leetify match queued. Reload saved data after the bot checks it.');
+      }catch(e){note.textContent=e.message;}
+    }
+    const submit=button('Import from Leetify',()=>update(false));
+    input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();submit.click();}};
+    box.append(input,submit);
+    if(linked)box.append(button('Clear link',()=>update(true)));
+    box.append(note);
+    return box;
+  }
   let historySize=null;
   function renderHistory(data) {
     const root=$('cup-history'),entries=[],tournaments=[];
@@ -331,6 +368,9 @@ function createTournamentExtras({canClear,verifyClear,getData,isOrganiser,isBusy
       const hidden=item.hiddenFromTimeline===true;
       (hidden?removed:entries).push({...entry,render(){
         const card=entry.render();
+        if(!hidden && !item.result && (target.revision || (target.sessionId && data.gameProvider!=='faceit'))){
+          card.append(historyImport(data,target,target.revision?item:data.customSession));
+        }
         const action=button(hidden?'Restore to timeline':'Remove from timeline',async()=>{
           if(!canClear() || isBusy() || !card.isConnected)return;
           if(!await verifyClear()){notify('GitHub administrator access could not be verified. History is unchanged.');return;}
@@ -378,8 +418,10 @@ function createTournamentExtras({canClear,verifyClear,getData,isOrganiser,isBusy
     draws.forEach((draw,i)=>{
       addMatch(draw,{revision:draw.revision},{size:draw.teams[0].players.length,date:draw.at,render(){
       const teams=draw.teams.map(t=>({...t,players:t.players.map(name=>({name}))}));
+      const scores=draw.result?.scores;
+      const winner=!scores || scores[0]===scores[1]?null:scores[0]>scores[1]?0:1;
       return historyMatch({teamSize:teams[0].players.length,teams},{teams:new Map(teams.entries())},
-        {id:draw.revision,ids:[0,1],map:draw.map},draw.at,draws.length-i);
+        {id:draw.revision,ids:[0,1],map:draw.map,result:draw.result,winner},draw.at,draws.length-i);
       }});
     });
     const filters=$('history-filters');

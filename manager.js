@@ -809,12 +809,13 @@ if (typeof document !== 'undefined') (() => {
             if(value===null)return;
             try{
               const next=structuredClone(current);
-              if(value.trim())next.customSession.leetifyMatchId=leetifyMatchId(value.trim().replace(/\/(?:details-general|your-match)\/?(?:[?#].*)?$/i,''));
+              delete next.customSession.leetifyError;
+              if(value.trim())next.customSession.leetifyMatchId=leetifyMatchId(value.trim());
               else delete next.customSession.leetifyMatchId;
               await publish(next,'Update Leetify lookup for tracked fixture');
             }catch(error){message.textContent=error.message;}
           };
-          if(current.customSession.leetifyMatchId)message.textContent='Checking the linked match against this fixture. Reload saved data after import.';
+          if(current.customSession.leetifyMatchId)message.textContent=current.customSession.leetifyError || 'Checking the linked match against this fixture. Reload saved data after import.';
           body.append(link);
         }
       }

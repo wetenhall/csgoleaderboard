@@ -48,6 +48,35 @@ function candidate(raw,session,teams,source,now=Date.now()){
     scores:numbers.map(n=>raw.team_scores.find(t=>t.team_number===n).score),players};
 }
 
+// Older draws have names only. Never assign personal stats from a name match.
+function savedDrawScore(raw,draw,source,now=Date.now()){
+  const end=Date.parse(raw.finished_at),start=Date.parse(draw.at);
+  if(!source || /^(matchmaking|faceit|premier|competitive)$/i.test(source) ||
+    raw.data_source!==source || raw.id!==draw.leetifyMatchId ||
+    !mapKey(draw.map) || mapKey(raw.map_name)!==mapKey(draw.map) ||
+    !(end>start && end<=start+2*hour && end<=now) ||
+    (raw.started_at!=null && !(Date.parse(raw.started_at)>=start && Date.parse(raw.started_at)<end)))return;
+  const game=normalizeLeetifyMatch(raw);
+  const key=s=>s.normalize('NFKC').trim().toLowerCase();
+  const sides=draw.teams.map(t=>t.players.map(key));
+  const actual=game.teams.map(t=>t.players.map(p=>key(p.name)));
+  const size=sides[0].length;
+  if(!size || sides.length!==2 || [...sides,...actual].some(t=>t.length!==size) ||
+    [sides,actual].some(pair=>new Set(pair.flat()).size!==2*size || pair.flat().includes('')))return;
+  const orders=[0,1].filter(first=>{
+    let matches=0;
+    for(const side of [0,1])for(const name of sides[side]){
+      const index=side===0?first:1-first;
+      if(actual[1-index].includes(name))return false;
+      if(actual[index].includes(name))matches++;
+    }
+    return matches>=Math.ceil(2*size*0.75);
+  });
+  if(orders.length!==1)return;
+  const first=orders[0];
+  return {scores:[game.teams[first].score,game.teams[1-first].score],recordedAt:new Date(end).toISOString(),
+    importSource:{provider:'leetify',id:game.id,matchId:game.matchId}};
+}
 function createCloud(env=process.env,request=fetch){
   if(!env.SUPABASE_URL && !env.SUPABASE_SECRET_KEY)return null;
   const url=env.SUPABASE_URL?.replace(/\/$/,'');
@@ -122,6 +151,26 @@ function createCloud(env=process.env,request=fetch){
   let lastScan='';
   async function sync({read,write,lookup}){
     const file=await read('tournament.json'),data=file.data,s=data.customSession;
+    const draw=data.savedDraws?.find(d=>d.leetifyMatchId && !d.result && !d.leetifyError);
+    if(draw){
+      const next=structuredClone(data);
+      const dest=next.savedDraws.find(d=>d.revision===draw.revision);
+      try{
+        const id=leetifyMatchId(draw.leetifyMatchId);
+        const used=[...(data.matches||[]),...(data.history||[]).flatMap(e=>e.tournament.matches),...data.savedDraws]
+          .some(m=>m.result?.importSource?.id==='leetify:'+id);
+        if(used || s?.leetifyMatchId===id)dest.leetifyError='Match already linked to another game.';
+        else{
+          const score=savedDrawScore(await leetify('v2/matches/'+id),draw,env.LEETIFY_CUSTOM_SOURCE);
+          if(score){dest.result=score;delete dest.leetifyMatchId;}
+          else dest.leetifyError='Could not verify the custom server, map, two-hour window or team lineups. Check the link and retry.';
+        }
+      }catch(error){
+        dest.leetifyError=error.status?'Leetify returned HTTP '+error.status+'. Check the link or retry later.':'Match unavailable or incomplete. Check the link and retry.';
+      }
+      await write({'tournament.json':{sha:file.sha,data:next}},'Check Leetify score for saved draw');
+      return;
+    }
     if(!s || data.gameProvider==='faceit' || data.activeMatchId!==s.fixture)return;
     const state=resolveTournament(data),fixture=state.matches.find(m=>m.id===s.fixture);
     if(!fixture || fixture.result || fixture.skipped || fixture.map!==s.map)return;
@@ -138,7 +187,8 @@ function createCloud(env=process.env,request=fetch){
     const stored=!!game;
     if(!game){
       const open=Date.parse(s.at);
-      if(!(Date.now()>=open && Date.now()<open+24*hour))return;
+      if(!(Date.now()>=open && (s.leetifyMatchId || Date.now()<open+24*hour)))return;
+      if(s.leetifyError && s.leetifyMatchId)return;
       let start=open;
       const idsToCheck=new Set();
       if(s.leetifyMatchId)idsToCheck.add(leetifyMatchId(s.leetifyMatchId));
@@ -168,15 +218,28 @@ function createCloud(env=process.env,request=fetch){
         }
       }
       const found=[];
+      let failure;
       for(const id of idsToCheck){
-        let raw;
-        try{raw=await leetify('v2/matches/'+id);}
-        catch(error){if(!s.leetifyMatchId && [403,404].includes(error.status))continue;throw error;}
-        if(raw.id!==id)continue;
-        const row=candidate(raw,{...s,at:new Date(start).toISOString()},teams,env.LEETIFY_CUSTOM_SOURCE);
-        if(row)found.push(row);
+        if(data.savedDraws?.some(d=>d.result?.importSource?.matchId===id))continue;
+        try{
+          const raw=await leetify('v2/matches/'+id);
+          if(raw.id!==id)continue;
+          const row=candidate(raw,{...s,at:new Date(start).toISOString()},teams,env.LEETIFY_CUSTOM_SOURCE);
+          if(row)found.push(row);
+        }catch(error){
+          if(s.leetifyMatchId){
+            failure=error.status?'Leetify returned HTTP '+error.status+'. Check the link or retry later.':'Match unavailable or incomplete. Check the link and retry.';
+          }else if(![403,404].includes(error.status))throw error;
+        }
       }
-      if(found.length!==1)return;
+      if(found.length!==1){
+        if(s.leetifyMatchId){
+          const next=structuredClone(data);
+          next.customSession.leetifyError=failure || 'Could not verify the server, map, two-hour window or Steam roster. Check the match link.';
+          await write({'tournament.json':{sha:file.sha,data:next}},'Report unmatched Leetify result');
+        }
+        return;
+      }
       game=found[0];
     }
     if(game.map!==s.map || game.players.length!==ids.length || teams.some((t,i)=>t.some(p=>p && !game.players.some(r=>r.side===i && r.id===p.id))))return;

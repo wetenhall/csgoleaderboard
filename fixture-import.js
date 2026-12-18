@@ -128,7 +128,7 @@ function createImportCentre({data,resolve,isBusy,isOrganiser,saveImport,saveAlia
 const LEETIFY_API='https://api-public.cs-prod.leetify.com';
 function leetifyMatchId(value){
   let id=String(value).trim();
-  if(id.startsWith('https://')){let url;try{url=new URL(id);}catch{throw Error('Enter a Leetify match URL or match ID.');}if(!['leetify.com','www.leetify.com'].includes(url.hostname)||url.port||url.username||url.password)throw Error('Use a match link from leetify.com.');id=url.pathname.match(/^\/app\/match-details\/([a-f0-9-]+)\/?$/i)?.[1]||'';}
+  if(id.startsWith('https://')){let url;try{url=new URL(id);}catch{throw Error('Enter a Leetify match URL or match ID.');}if(!['leetify.com','www.leetify.com'].includes(url.hostname)||url.port||url.username||url.password)throw Error('Use a match link from leetify.com.');id=url.pathname.match(/^\/app\/match-details\/([a-f0-9-]+)(?:\/(?:details-general|your-match))?\/?$/i)?.[1]||'';}
   if(!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(id))throw Error('Enter a Leetify match URL or match ID.');return id.toLowerCase();
 }
 async function leetifyRequest(path){

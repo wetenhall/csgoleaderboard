@@ -1813,3 +1813,7 @@ button.history-player:is(:hover,:focus-visible)>span{color:var(--accent);text-de
 .profile-awards strong{margin-left:auto;font-size:20px;white-space:nowrap}
 .profile-awards small{color:var(--muted)}
 .past-game>.timeline-action{margin:0 16px 16px}
+.history-import:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:16px;padding:14px;border:1px solid var(--border);background:var(--bg)}
+.history-import input{min-width:0;flex:1 1 280px;padding:10px}
+#cup-history .history-import button,#cup-history .history-import p{margin:0}
+.history-import p{flex-basis:100%}
