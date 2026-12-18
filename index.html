@@ -113,7 +113,7 @@ Another player"></textarea></label>
 <label class="custom-search">Find a player <input id="custom-search" type="search" placeholder="Search Steam names" autocomplete="off"></label>
 <div id="custom-career"></div>
 </section>
-<a href="https://leetify.com/" rel="noopener"><img src="assets/images/leetify-data-badge.png" alt="Data provided by Leetify" width="128"></a>
+
 </div>
 <div id="panel-history" class="tab-panel" role="tabpanel" aria-labelledby="tab-history" tabindex="0" hidden="">
 <section aria-labelledby="history-heading"><div class="section-heading"><h2 id="history-heading">Match history</h2></div><div id="history-filters" role="group" aria-label="Filter history by tournament or team size"></div><div id="cup-history"></div><button id="clear-history" type="button" class="secondary danger" hidden="" disabled="">Clear all history</button></section>
@@ -176,7 +176,7 @@ Another player"></textarea></label>
 <dialog id="custom-profile" aria-labelledby="custom-profile-name">
 <form method="dialog"><button class="secondary" autofocus>Close</button></form>
 <div id="custom-profile-content"></div></dialog>
-  <footer><span><span id="footer-brand">Friends Cup</span> <span class="muted">/ Built for game night.</span></span><span>Results updated after each match</span><div class="footer-status"><p id="connection-status" class="connection-status" role="status">Viewing the published tournament. Connect in Settings to publish changes.</p><p id="viewer-update" class="viewer-update" role="status">Automatic updates every 30 seconds.</p></div></footer>
+  <footer><span><span id="footer-brand">Friends Cup</span> <span class="muted">/ Built for game night.</span></span><a href="https://leetify.com/" rel="noopener"><img src="assets/images/leetify-data-badge.png" alt="Data provided by Leetify" width="128"></a><span>Results updated after each match</span><div class="footer-status"><p id="connection-status" class="connection-status" role="status">Viewing the published tournament. Connect in Settings to publish changes.</p><p id="viewer-update" class="viewer-update" role="status">Automatic updates every 30 seconds.</p></div></footer>
 
 
 <dialog id="connect-dialog" class="options-dialog" aria-labelledby="connect-title"><div class="section-heading"><h2 id="connect-title">Connect to match</h2><button id="close-connect" class="options-close" type="button" aria-label="Close connection window">×</button></div><p id="status" role="status">Loading match details…</p><section id="connection" hidden><div class="game-actions"><a id="launch" class="connect-launch">Open CS2 &amp; connect</a><button id="copy" class="secondary" type="button">Copy connection command</button></div><code id="command" class="connection-command"></code><p class="rules">Steam and Counter-Strike 2 must be installed. Allow your browser to open Steam. If it does not connect, paste the command above into the CS2 console.</p></section><div class="setup-navigation"><button id="dismiss-connect" type="button" class="secondary">Close</button></div></dialog><script src="connect.js" defer></script><dialog id="waiting-screen" class="waiting-screen" aria-labelledby="waiting-heading"><div class="waiting-scenes" aria-hidden="true">
