@@ -1812,3 +1812,4 @@ button.history-player:is(:hover,:focus-visible)>span{color:var(--accent);text-de
 .profile-awards li span:first-child,.profile-awards strong{color:#f3ce70}
 .profile-awards strong{margin-left:auto;font-size:20px;white-space:nowrap}
 .profile-awards small{color:var(--muted)}
+.past-game>.timeline-action{margin:0 16px 16px}

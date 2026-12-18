@@ -15,6 +15,25 @@ function updateSavedPlayers(data,added=[],removed=[]) {
   const names=mergePlayerNames('',[...savedPlayers(data.history,data.savedPlayers),...added]).split('\n').filter(name=>name && !exclude.has(key(name)));
   return {...structuredClone(data),savedPlayers:names.sort((a,b)=>a.localeCompare(b))};
 }
+function setTimelineHidden(data,target,hidden){
+  const next=structuredClone(data);
+  const {revision,entryId,sessionId,fixture}=target;
+  const entry=next.history?.find(e=>e.id===entryId);
+  const active=next.matches?.find(m=>m.id===fixture);
+  let item;
+  if(revision)item=next.savedDraws?.find(d=>d.revision===revision);
+  else if(entryId)item=entry?.tournament.matches.find(m=>m.id===fixture);
+  else if(sessionId && next.customSession?.id===sessionId && next.customSession.fixture===fixture)item=active;
+  if(!item)throw Error('This match has changed. Reload History and try again.');
+  function update(record){
+    if(hidden)record.hiddenFromTimeline=true;
+    else delete record.hiddenFromTimeline;
+  }
+  update(item);
+  // Automatic snapshots are regenerated from the current fixtures after score corrections.
+  if(entryId && entryId===next.autoHistoryId && active)update(active);
+  return next;
+}
 function removeCupHistory(data,id=null) {
   if(id!==null && !(data.history || []).some(entry=>entry.id===id))throw Error('This archived cup no longer exists. Reload the latest tournament.');
   const next=structuredClone(data);
@@ -71,7 +90,7 @@ function matchNight(data, resolve, ordered) {
   const active=ready.find(m=>m.id===data.activeMatchId) || null;
   return {state,active,next:ready.filter(m=>m!==active).slice(0,2),pending:pending.length};
 }
-if(typeof module!=='undefined')module.exports={cupMode,cupFinal,completedCup,archiveCup,careerRecords,matchNight,savedPlayers,updateSavedPlayers,mergePlayerNames,removeCupHistory};
+if(typeof module!=='undefined')module.exports={setTimelineHidden,cupMode,cupFinal,completedCup,archiveCup,careerRecords,matchNight,savedPlayers,updateSavedPlayers,mergePlayerNames,removeCupHistory};
 
 function createTournamentExtras({canClear,verifyClear,getData,isOrganiser,isBusy,isPoolLocked,addNames,save,resetDraw,notify,goToFixtures}) {
   const $=id=>document.getElementById(id);
@@ -83,6 +102,8 @@ function createTournamentExtras({canClear,verifyClear,getData,isOrganiser,isBusy
     document.querySelectorAll('[data-organiser-action]').forEach(b=>{b.hidden=!isOrganiser();b.disabled=isBusy();});
     $('archive-cup').disabled=isBusy() || !completedCup(getData(),resolveTournament);
     $('archive-cup').hidden=!isOrganiser();
+    if(historySize==='removed' && !canClear()){historySize=null;renderHistory(getData());}
+    document.querySelectorAll('[data-history-admin]').forEach(b=>{b.hidden=!canClear();b.disabled=isBusy();});
     $('clear-history').hidden=!canClear();
     $('clear-history').disabled=!canClear() || isBusy() || !(getData().history?.length || getData().savedDraws?.length);
     const frozen=isBusy() || isPoolLocked() || !isOrganiser();
@@ -292,16 +313,45 @@ function createTournamentExtras({canClear,verifyClear,getData,isOrganiser,isBusy
       wrap.append(grid);
     }
     wrap.append(detail);
+    const remove=button('Delete archived cup',async()=>{
+      if(!canClear() || isBusy() || !await verifyClear() || !canClear() || isBusy())return;
+      if(!confirm('Delete the archived cup “'+entry.title+'” for everyone? Its results will be removed from History. Players from this cup leave the picker unless you have saved a player list. The current tournament and typed player pool are kept.'))return;
+      await save(removeCupHistory(getData(),entry.id),'Delete archived cup: '+entry.title);
+      notify('Archived cup deleted. Saved players updated.');
+    });remove.classList.add('danger');remove.dataset.historyAdmin='';wrap.append(remove);
+
     return wrap;
   }
   let historySize=null;
   function renderHistory(data) {
     const root=$('cup-history'),entries=[],tournaments=[];
     root.replaceChildren();
+    const removed=[];
+    function addMatch(item,target,entry){
+      const hidden=item.hiddenFromTimeline===true;
+      (hidden?removed:entries).push({...entry,render(){
+        const card=entry.render();
+        const action=button(hidden?'Restore to timeline':'Remove from timeline',async()=>{
+          if(!canClear() || isBusy() || !card.isConnected)return;
+          if(!await verifyClear()){notify('GitHub administrator access could not be verified. History is unchanged.');return;}
+          if(!canClear() || isBusy() || !card.isConnected || getData()!==data)return;
+          const title=(item.map || 'Match')+' · '+entry.size+'v'+entry.size+' · '+new Date(entry.date).toLocaleString('en-GB',{timeZone:'Europe/London'});
+          const question=hidden?'Restore this match to the timeline for everyone?':'Remove this match from the timeline for everyone? You can restore it under Removed. Results, brackets and stats are kept.';
+          if(!confirm(title+'\n\n'+question))return;
+          await save(setTimelineHidden(data,target,!hidden),hidden?'Restore match to timeline':'Remove match from timeline');
+          notify(hidden?'Match restored to the timeline.':'Match removed from the timeline. Restore it under Removed.');
+        });
+        action.dataset.historyAdmin='';
+        action.classList.add('timeline-action');
+        if(!hidden)action.classList.add('danger');
+        card.append(action);
+        return card;
+      }});
+    }
     if(data.customSession){
       const state=resolveTournament(data),m=state.matches.find(m=>m.id===data.customSession.fixture);
       if(m && !m.result && m.ids.every(id=>state.teams.has(id))){
-        entries.push({size:data.teamSize,date:data.customSession.at,render:()=>historyMatch(data,state,m,data.customSession.at)});
+        addMatch(m,{sessionId:data.customSession.id,fixture:m.id},{size:data.teamSize,date:data.customSession.at,render:()=>historyMatch(data,state,m,data.customSession.at)});
       }
     }
     for(const entry of [...(data.history||[])].reverse()){
@@ -312,18 +362,12 @@ function createTournamentExtras({canClear,verifyClear,getData,isOrganiser,isBusy
       }
       for(const m of games){
         const date=m.result.recordedAt || entry.archivedAt;
-        entries.push({size:cup.teamSize,date,render(){
+        addMatch(m,{entryId:entry.id,fixture:m.id},{size:cup.teamSize,date,render(){
           const card=historyMatch(cup,state,m,date);
           if(games.length>1)card.querySelector('.eyebrow').append(' · '+entry.title);
-          if(m===games[0]){
+          if(m===games[0] && !entry.partial && cup.format!=='single'){
             const details=element('div','past-draw');
-            const download=element('button','secondary','Download champion card');download.type='button';download.onclick=()=>downloadCard(cup,entry.title);if(!entry.partial && cup.format!=='single')details.append(download);
-            const remove=button('Delete archived cup',async()=>{
-              if(!isOrganiser() || isBusy())return;
-              if(!confirm('Delete the archived cup “'+entry.title+'” for everyone? Its results will be removed from History. Players from this cup leave the picker unless you have saved a player list. The current tournament and typed player pool are kept.'))return;
-              await save(removeCupHistory(getData(),entry.id),'Delete archived cup: '+entry.title);
-              notify('Archived cup deleted. Saved players updated.');
-            });remove.classList.add('danger');details.append(remove);
+            const download=element('button','secondary','Download champion card');download.type='button';download.onclick=()=>downloadCard(cup,entry.title);details.append(download);
             card.append(details);
           }
           return card;
@@ -332,7 +376,7 @@ function createTournamentExtras({canClear,verifyClear,getData,isOrganiser,isBusy
     }
     const draws=data.savedDraws||[];
     draws.forEach((draw,i)=>{
-      entries.push({size:draw.teams[0].players.length,date:draw.at,render(){
+      addMatch(draw,{revision:draw.revision},{size:draw.teams[0].players.length,date:draw.at,render(){
       const teams=draw.teams.map(t=>({...t,players:t.players.map(name=>({name}))}));
       return historyMatch({teamSize:teams[0].players.length,teams},{teams:new Map(teams.entries())},
         {id:draw.revision,ids:[0,1],map:draw.map},draw.at,draws.length-i);
@@ -341,11 +385,13 @@ function createTournamentExtras({canClear,verifyClear,getData,isOrganiser,isBusy
     const filters=$('history-filters');
     const sizes=[...new Set(entries.map(item=>item.size))].sort((a,b)=>b-a);
     if(tournaments.length)sizes.unshift('tournaments');
+    if(removed.length && canClear())sizes.push('removed');
     if(!sizes.includes(historySize))historySize=null;
     filters.replaceChildren();
     for(const size of [null,...sizes]){
-      const choice=element('button','secondary',size===null?'All':size==='tournaments'?'Tournaments':size+'v'+size);
+      const choice=element('button','secondary',size===null?'All':size==='removed'?'Removed':size==='tournaments'?'Tournaments':size+'v'+size);
       choice.type='button';
+      if(size==='removed')choice.dataset.historyAdmin='';
       choice.setAttribute('aria-pressed',String(size===historySize));
       choice.onclick=()=>{
         historySize=size;
@@ -355,7 +401,7 @@ function createTournamentExtras({canClear,verifyClear,getData,isOrganiser,isBusy
       };
       filters.append(choice);
     }
-    const items=historySize==='tournaments'?tournaments:entries.filter(item=>historySize===null || item.size===historySize);
+    const items=historySize==='removed'?removed:historySize==='tournaments'?tournaments:entries.filter(item=>historySize===null || item.size===historySize);
     items.sort((a,b)=>Date.parse(b.date)-Date.parse(a.date));
     if(!items.length){root.append(element('p','rules','No matches saved yet.'));return;}
     const more=element('button','secondary');
