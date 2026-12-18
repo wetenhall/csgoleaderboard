@@ -3,6 +3,28 @@
   const dialog=byId('connect-dialog'),status=byId('status'),panel=byId('connection');
   const launch=byId('launch'),copy=byId('copy'),command=byId('command');
   let generation=0;
+  const query=new URLSearchParams(location.search);
+  // Support old standalone pages with no dialog. Never launch an address
+  // that needs a private password without the new prompt.
+  if(!dialog)return (async()=>{
+    try{
+      const response=await fetch('tournament.json',{cache:'no-store'});
+      if(!response.ok)throw Error('Could not load the match. Please try again.');
+      const data=await response.json(),event=query.get('event');
+      if((event&&data.discordEventId!==event)||(query.has('draw')&&data.serverSetupAt!==query.get('draw')))
+        throw Error('This event is no longer the current match.');
+      const server=validServerAddress(data.serverAddress||'');
+      if(!server)throw Error('The organiser has not added a server address yet.');
+      if(data.serverRequiresPassword)throw Error('Open the current leaderboard to enter the password privately.');
+      const value=serverConnectionCommand(data);
+      command.textContent=value;
+      launch.href='steam://connect/'+server+(data.serverPassword?'/'+encodeURIComponent(data.serverPassword):'');
+      copy.onclick=async()=>{try{await navigator.clipboard.writeText(value);status.textContent='Connection command copied.';}catch{status.textContent='Copy the command below.';}};
+      status.textContent='Your match server is '+server;
+      panel.hidden=false;
+      if(query.get('autoconnect')==='1')location.href=launch.href;
+    }catch(error){status.textContent=error.message;}
+  })();
   const label=document.createElement('label'),input=document.createElement('input');
   label.textContent='Password or full connect command from #private-matches';
   input.type='password';
@@ -109,6 +131,5 @@
     }catch(error){if(current===generation)status.textContent=error.message;}
   }
   window.openPrivateMatch=open;
-  const query=new URLSearchParams(location.search);
-  if(!dialog||query.get('connect')==='1')open(query);
+  if(query.get('connect')==='1')return open(query);
 })();
