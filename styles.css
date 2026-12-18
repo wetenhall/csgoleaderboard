@@ -1911,3 +1911,37 @@ button.recent-match:hover,button.recent-match:focus-visible{outline:2px solid va
   color:#d9e1ec;font-weight:600;line-height:1.2
 }
 .leetify-clock strong{color:var(--accent);font-size:1.3em;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+#open-changelog{padding:0;border:0;background:transparent;color:var(--accent);font:700 15px var(--ui);letter-spacing:1px;text-transform:uppercase}
+#open-changelog:hover{text-decoration:underline;text-underline-offset:4px}
+#changelog{width:min(920px,95vw);max-height:86dvh;overflow:auto;overscroll-behavior:contain;background:var(--bg);color:var(--text);border:1px solid var(--border);border-top:3px solid var(--accent);padding:0}
+#changelog::backdrop{background:#050a10dd}
+.change-top{position:sticky;top:0;z-index:1;background:var(--panel);padding:18px 26px;border-bottom:1px solid var(--border)}
+.change-top .section-heading{margin:0 0 12px}
+#change-months{display:flex;gap:6px;flex-wrap:wrap}
+#change-months button{padding:7px 12px;font-size:14px}
+#change-months [aria-pressed=true]{background:var(--accent);color:#101316;border-color:var(--accent)}
+#change-list{padding:0 26px}
+#change-list article{display:grid;grid-template-columns:122px 1fr;padding:26px 0;border-bottom:1px solid var(--border)}
+#change-list article:last-child{border-bottom:0}
+#change-list time{font-weight:700;font-size:15px;letter-spacing:.6px;color:var(--accent);text-transform:uppercase;line-height:1.7}
+#change-list article>div{border-left:2px solid var(--border);padding-left:22px}
+#change-list h3{font-size:23px;line-height:1.2;margin:0}
+#change-list ul{padding-left:18px;margin:10px 0 0;font-size:17px;line-height:1.4;color:#d2dae3}
+#change-list li+li{margin-top:7px}
+#change-list li::marker{color:var(--accent)}
+@media(max-width:620px){
+  .change-top{padding:12px 16px}
+  #change-months button{padding:6px 8px}
+  #change-list{padding:0 16px}
+  #change-list article{display:block;padding:18px 0}
+  #change-list article>div{border:0;padding:0;margin-top:5px}
+}
+
+.stats-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:18px 0 22px}
+.stats-toolbar #stats-filters{margin:0}
+#link-steam{padding:10px 20px}
+#steam-signup{width:min(500px,94vw);line-height:1.5}
+#steam-signup p{color:#dae2ea}
+#steam-signup strong,#steam-feedback{color:var(--accent)}
+#steam-signup-form button{width:100%;margin-top:6px}

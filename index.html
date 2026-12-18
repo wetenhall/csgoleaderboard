@@ -96,10 +96,20 @@ Another player"></textarea></label>
     <section class="schedule-section" aria-labelledby="schedule-heading"><div class="section-heading"><h2 id="schedule-heading">Fixtures</h2></div><div id="schedule"></div><p class="rules" id="schedule-rules">Group games alternate between A and B, followed by semi-finals and the final. Connect as organiser to enter or correct results.</p><div id="tie-controls"></div></section>
 </div>
 <div id="panel-stats" class="tab-panel" role="tabpanel" aria-labelledby="tab-stats" tabindex="0" hidden="">
+<div class="stats-toolbar">
 <div id="stats-filters" role="group" aria-label="Stats period">
 <button class="secondary" type="button" aria-pressed="true" data-period="all">All-time player records</button>
 <button class="secondary" type="button" aria-pressed="false" data-period="current">Current tournament</button>
 </div>
+<button id="link-steam" type="button" hidden aria-haspopup="dialog" aria-controls="steam-signup">Link Steam</button>
+</div>
+<p id="steam-feedback" role="status" hidden></p>
+<dialog class="options-dialog" id="steam-signup" aria-labelledby="steam-heading">
+  <div class="section-heading"><h2 id="steam-heading">Link Steam</h2><form method="dialog"><button class="options-close" aria-label="Close Steam registration">×</button></form></div>
+  <p>Sign in on Steam to register your player profile. Your Steam name, avatar and stats from recorded custom games will be public. We’ll check previous matches for your Steam account.</p>
+  <p>To track future Discord games, use <strong>/cssteam</strong> in Discord with the same Steam account and choose <strong>Join with Steam</strong>. Guest signups stay untracked.</p>
+  <form id="steam-signup-form" method="post"><button name="consent" value="yes" type="submit">Continue to Steam ↗</button></form>
+</dialog>
 <section class="awards-section award-carousel" id="award-carousel" aria-roledescription="carousel" aria-labelledby="award-heading">
 <div class="section-heading"><h2 id="award-heading">Player bragging rights</h2><span id="award-minimum"></span>
 <div class="award-controls" hidden>
@@ -163,7 +173,14 @@ Another player"></textarea></label>
 <dialog id="custom-profile" aria-labelledby="custom-profile-name">
 <form method="dialog"><button class="secondary" autofocus>Close</button></form>
 <div id="custom-profile-content"></div></dialog>
-  <footer><span><span id="footer-brand">Friends Cup</span> <span class="muted">/ Built for game night.</span></span><a href="https://leetify.com/" rel="noopener"><img src="assets/images/leetify-data-badge.png" alt="Data provided by Leetify" width="128"></a><span>Results updated after each match</span><div class="footer-status"><p id="connection-status" class="connection-status" role="status">Viewing the published tournament. Log in to publish changes.</p><p id="viewer-update" class="viewer-update" role="status">Automatic updates every 30 seconds.</p></div></footer>
+  <footer><span><span id="footer-brand">Friends Cup</span> <span class="muted">/ Built for game night.</span></span><a href="https://leetify.com/" rel="noopener"><img src="assets/images/leetify-data-badge.png" alt="Data provided by Leetify" width="128"></a><span>Results updated after each match</span><button type="button" id="open-changelog" aria-haspopup="dialog" aria-controls="changelog">Changelog</button><div class="footer-status"><p id="connection-status" class="connection-status" role="status">Viewing the published tournament. Log in to publish changes.</p><p id="viewer-update" class="viewer-update" role="status">Automatic updates every 30 seconds.</p></div></footer>
+<dialog id="changelog" aria-labelledby="change-heading">
+  <div class="change-top">
+    <div class="section-heading"><h2 id="change-heading">Changelog</h2><form method="dialog"><button type="submit" class="options-close" aria-label="Close changelog" autofocus>×</button></form></div>
+    <div id="change-months" role="group" aria-label="Filter by month"></div>
+  </div>
+  <div id="change-list"></div>
+</dialog><script defer src="changelog.js"></script>
 
 
 <dialog id="connect-dialog" class="options-dialog" aria-labelledby="connect-title"><div class="section-heading"><h2 id="connect-title">Connect to match</h2><button id="close-connect" class="options-close" type="button" aria-label="Close connection window">×</button></div><p id="status" role="status">Loading match details…</p><section id="connection" hidden><div class="game-actions"><a id="launch" class="connect-launch">Open CS2 &amp; connect</a><button id="copy" class="secondary" type="button">Copy connection command</button></div><code id="command" class="connection-command"></code><p class="rules">Steam and Counter-Strike 2 must be installed. Allow your browser to open Steam. If it does not connect, paste the command above into the CS2 console.</p></section><div class="setup-navigation"><button id="dismiss-connect" type="button" class="secondary">Close</button></div></dialog><script src="connect.js" defer></script><dialog id="waiting-screen" class="waiting-screen" aria-labelledby="waiting-heading"><div class="waiting-scenes" aria-hidden="true">

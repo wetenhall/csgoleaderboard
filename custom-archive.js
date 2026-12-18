@@ -116,6 +116,21 @@ const customArchive=typeof document==='undefined'?null:(()=>{
   const config=document.querySelector('meta[name="custom-archive"]');
   const status=document.getElementById('custom-status');
   if(!root || !config){if(status)status.textContent='Steam stats unavailable';return null;}
+  const steamButton=document.getElementById('link-steam');
+  document.getElementById('steam-signup-form').action=config.content+'/functions/v1/steam?site=1';
+  steamButton.hidden=false;
+  steamButton.onclick=()=>document.getElementById('steam-signup').showModal();
+  const pageURL=new URL(location.href);
+  const steamStatus=pageURL.searchParams.get('steam');
+  if(['linked','failed'].includes(steamStatus)){
+    const feedback=document.getElementById('steam-feedback');
+    feedback.textContent=steamStatus==='linked'?
+      'Steam linked. New profiles may take a few minutes to show previous games. For Discord events, use /cssteam with the same account.':
+      'Steam registration was cancelled or could not be verified. Choose Link Steam to try again.';
+    feedback.hidden=false;
+    pageURL.searchParams.delete('steam');
+    history.replaceState(history.state,'',pageURL);
+  }
   function node(tag,text){
     const el=document.createElement(tag);
     if(text!==undefined)el.textContent=text;
@@ -490,7 +505,7 @@ const customArchive=typeof document==='undefined'?null:(()=>{
     const filtered=rows.filter(r=>r.name.toLowerCase().includes(search.value.trim().toLowerCase()));
     document.getElementById('custom-career').replaceChildren(filtered.length?
       table(['Steam player','Played','Wins','Draws','Losses','Kills','Deaths','Assists','K/D'],filtered.map(r=>[nameButton(r.id),r.games,r.wins,r.draws,r.games-r.wins-r.draws,r.kills,r.deaths,r.assists,ratio(r.kills,r.deaths)])):
-      node('p',rows.length?'No matching Steam players.':currentOnly?'No verified results for the current tournament yet.':'Check in through Discord to appear here.'));
+      node('p',rows.length?'No matching Steam players.':currentOnly?'No verified results for the current tournament yet.':'Link Steam here or check in through Discord to appear here.'));
   }
   search.addEventListener('input',renderPlayers);
   async function load(){
