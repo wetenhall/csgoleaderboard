@@ -31,6 +31,7 @@
 </div>
     </div>
       <div class="organiser-navigation" role="group" aria-label="Organiser">
+<button type="button" id="open-login" aria-haspopup="dialog" aria-controls="login-dialog">Login</button>
 <div id="admin-menu" hidden class="nav-section admin-nav">
 <button type="button" class="nav-trigger" aria-expanded="false" aria-controls="admin-tabs">Admin</button>
 <div id="admin-tabs" class="page-tabs admin-tabs" role="tablist" aria-label="Admin sections">
@@ -39,15 +40,15 @@
 <button type="button" id="tab-manage-players" hidden="" role="tab" aria-controls="panel-manage-players" aria-selected="false" tabindex="-1">Manage Players</button>
       </div>
       </div>
-<button type="button" id="open-options" class="secondary organiser-settings" aria-label="Open settings" aria-haspopup="dialog" aria-controls="options-dialog" title="Open settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 3 .6-1h3.8l.6 2.5 2 .9L19 4.6l2 3.4-1.8 1.8.2 2.2L21 14l-2 3.5-2.5-.6-1.9 1.1-.7 2.5h-3.8L9.4 18l-2-1.1-2.4.6L3 14l1.7-2-.1-2.2L3 8l2-3.4 2.5.8 2-.9Z" transform="translate(0 1)"/><circle cx="12" cy="12" r="3"/></svg></button>
+<button type="button" id="open-options" hidden class="secondary organiser-settings" aria-label="Open settings" aria-haspopup="dialog" aria-controls="options-dialog" title="Open settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 3 .6-1h3.8l.6 2.5 2 .9L19 4.6l2 3.4-1.8 1.8.2 2.2L21 14l-2 3.5-2.5-.6-1.9 1.1-.7 2.5h-3.8L9.4 18l-2-1.1-2.4.6L3 14l1.7-2-.1-2.2L3 8l2-3.4 2.5.8 2-.9Z" transform="translate(0 1)"/><circle cx="12" cy="12" r="3"/></svg></button>
       </div>
-    </nav><button type="button" id="open-waiting-screen" class="secondary" aria-haspopup="dialog" aria-controls="waiting-screen" aria-label="Waiting screen" title="Waiting screen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6.5V12l3.5 2"/></svg></button></div></header><main>
+    </nav><button type="button" id="open-waiting-screen" hidden class="secondary" aria-haspopup="dialog" aria-controls="waiting-screen" aria-label="Waiting screen" title="Waiting screen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6.5V12l3.5 2"/></svg></button></div></header><main>
     <div class="intro"><div><p class="eyebrow">COUNTER-STRIKE <span class="slash"> / </span> PRIVATE MATCH CENTRE</p><h1 id="title">Friends Cup<span>.</span></h1><p class="subtitle">Your squad. Your server. Your tournament.</p></div><div class="broadcast-state"><span class="label">TOURNAMENT SIGNAL</span><strong id="broadcast-status">READY</strong><span id="broadcast-caption">COUNTER-STRIKE / FRIENDS CUP</span></div></div>
     <section class="overview" aria-label="Tournament summary"><div><span class="label">FORMAT</span><strong id="format-name">Groups → playoffs</strong></div><div><span class="label">TEAMS</span><strong id="team-count">8 teams entered</strong></div><div><span class="label">PROGRESS</span><strong id="progress">0 / 15 <small>matches complete</small></strong></div><div><span class="label">STATUS</span><strong id="status" class="accent">Awaiting first match</strong></div></section>
 
 
 <div id="panel-team-setup" class="tab-panel" role="tabpanel" aria-labelledby="tab-team-setup" tabindex="0" hidden="">
-<p id="team-setup-locked" class="rules">Connect your GitHub token in Settings to create teams and configure the tournament.</p>
+<p id="team-setup-locked" class="rules">Log in to create teams and configure the tournament.</p>
 <section class="organiser"><div class="organiser-body">
         <div id="connected-setup" hidden="">
 
@@ -144,31 +145,17 @@ Another player"></textarea></label>
   </section>
 </div>
 <dialog id="archive-dialog" class="options-dialog" aria-labelledby="archive-heading"><div class="section-heading"><h2 id="archive-heading">Archive this cup</h2><button type="button" id="close-archive" class="options-close" aria-label="Close archive">×</button></div><form id="archive-form"><label>Cup name<input id="archive-title" required="" maxlength="120"></label><p class="rules">Save this completed tournament, its champion, fixtures and results to History, then clear the current teams and results for a new draw. Your headers and previous archives are kept. Any unfinished wheel draw will be discarded.</p><p id="archive-status" role="alert"></p><button id="confirm-archive" type="submit">Archive &amp; start new tournament</button></form></dialog>
+<dialog id="login-dialog" class="options-dialog" aria-labelledby="login-heading">
+<div class="section-heading"><h2 id="login-heading">Admin login</h2><button type="button" class="options-close" id="close-login" aria-label="Close login">×</button></div>
+<form id="connect-form" method="dialog">
+<label>Username<input id="login-user" autocomplete="username" autocapitalize="none" required autofocus></label>
+<label>Password<input id="login-password" type="password" autocomplete="current-password" required maxlength="256"></label>
+<p role="alert" id="login-status"></p>
+<button type="submit">Log in</button>
+</form></dialog>
 <dialog id="options-dialog" class="options-dialog" aria-labelledby="options-heading">
 <section aria-labelledby="options-heading"><div class="section-heading"><h2 id="options-heading">Settings</h2><button type="button" id="close-options" class="options-close" aria-label="Close settings">×</button></div>
-<p id="options-status" role="status"></p><div id="connection-setup">
-    <section class="organiser" id="organiser" aria-labelledby="setup-heading"><div class="section-heading"><h2 id="setup-heading">Organiser connection</h2></div>
-      <div class="organiser-body">
-        <p>Connect to publish draws and results for everyone. Remember your token on this device to reconnect after refresh or reopening the browser. Disconnect clears the saved token.</p>
-        <form id="connect-form" class="connection"><label>GitHub token <input id="github-token" type="password" autocomplete="off" required="" placeholder="Fine-grained access token"></label><button>Connect organiser</button><button id="disconnect" type="button" hidden="">Disconnect</button></form>
-        <label class="remember-token"><input id="remember-token" type="checkbox" checked=""> Remember on this device</label>
-        <section class="token-help" aria-labelledby="token-help-heading">
-          <h3 id="token-help-heading">Create a dashboard access key</h3>
-          <p>This dashboard uses a fine-grained GitHub personal access token to save teams, results and options to <strong>the repository hosting this dashboard</strong>.</p>
-          <ol>
-            <li>Sign in to GitHub as <strong>your repository’s owner</strong>, then open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Create a fine-grained token</a>.</li>
-            <li>Give it a name such as <strong>Tournament dashboard</strong> and choose an expiration date.</li>
-            <li>Set <strong>Resource owner</strong> to <strong>your account or organisation that owns the repository</strong>.</li>
-            <li>Under <strong>Repository access</strong>, choose <strong>Only select repositories</strong>, then select <strong>your dashboard repository</strong>.</li>
-            <li>Under <strong>Repository permissions</strong>, set <strong>Contents</strong> to <strong>Read and write</strong>. Leave Metadata at its required read access; no other permissions are needed.</li>
-            <li>Click <strong>Generate token</strong>, copy it, paste it into the GitHub token field above, then click <strong>Connect organiser</strong>.</li>
-          </ol>
-          <p>GitHub only shows the new token once. Keep it private: it can change this repository. Never put it in a URL or commit it to the repository.</p>
-          <p>If connection or saving fails, check expiry, selected repository and Contents permissions. If you cannot select this repository, contact its owner. <a href="https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens" target="_blank" rel="noopener noreferrer">GitHub token guide</a>.</p>
-        </section>
-      </div>
-    </section>
-</div>
+<p id="options-status" role="status"></p><button id="disconnect" type="button" class="secondary" hidden>Log out</button>
 <form id="options-form" class="options-form" hidden=""><h3>Page settings</h3><label>Top header text<input id="option-brand" maxlength="80" required=""></label><label>Large banner heading<input id="option-banner" maxlength="120" required=""></label><p class="rules">Include the event date in the banner text, for example: 12 October 2026 · Friends Cup. Saving publishes these headings for everyone.</p><label>Registration heading<input id="option-registration-title" maxlength="80" placeholder="Register to play"></label><label>Registration description<textarea id="option-registration-description" rows="3" maxlength="500" placeholder="Enter your player name to register for the next tournament."></textarea></label><p class="rules">Leave either field blank to use its default registration text.</p><label class="registration-toggle"><input id="option-registration" type="checkbox" checked=""> Registration open</label><p class="rules">On: visitors see registration; connected organisers can also view Leader board, Fixtures and Stats. Off: play mode shows the tournament tabs and hides registration. Organiser setup remains available.</p><label>Game server address<input id="option-server" maxlength="253" placeholder="server.example.com:27015"></label><p class="rules">Optional. Published for everyone; use only the server address, without a password. Players can copy its connection command from the match page.</p><button id="save-options" type="submit">Save &amp; publish settings</button></form></section></dialog>
     <p id="error" role="alert" hidden=""></p>
     <noscript><p>Please enable JavaScript to view the tournament bracket and results.</p></noscript>
@@ -176,7 +163,7 @@ Another player"></textarea></label>
 <dialog id="custom-profile" aria-labelledby="custom-profile-name">
 <form method="dialog"><button class="secondary" autofocus>Close</button></form>
 <div id="custom-profile-content"></div></dialog>
-  <footer><span><span id="footer-brand">Friends Cup</span> <span class="muted">/ Built for game night.</span></span><a href="https://leetify.com/" rel="noopener"><img src="assets/images/leetify-data-badge.png" alt="Data provided by Leetify" width="128"></a><span>Results updated after each match</span><div class="footer-status"><p id="connection-status" class="connection-status" role="status">Viewing the published tournament. Connect in Settings to publish changes.</p><p id="viewer-update" class="viewer-update" role="status">Automatic updates every 30 seconds.</p></div></footer>
+  <footer><span><span id="footer-brand">Friends Cup</span> <span class="muted">/ Built for game night.</span></span><a href="https://leetify.com/" rel="noopener"><img src="assets/images/leetify-data-badge.png" alt="Data provided by Leetify" width="128"></a><span>Results updated after each match</span><div class="footer-status"><p id="connection-status" class="connection-status" role="status">Viewing the published tournament. Log in to publish changes.</p><p id="viewer-update" class="viewer-update" role="status">Automatic updates every 30 seconds.</p></div></footer>
 
 
 <dialog id="connect-dialog" class="options-dialog" aria-labelledby="connect-title"><div class="section-heading"><h2 id="connect-title">Connect to match</h2><button id="close-connect" class="options-close" type="button" aria-label="Close connection window">×</button></div><p id="status" role="status">Loading match details…</p><section id="connection" hidden><div class="game-actions"><a id="launch" class="connect-launch">Open CS2 &amp; connect</a><button id="copy" class="secondary" type="button">Copy connection command</button></div><code id="command" class="connection-command"></code><p class="rules">Steam and Counter-Strike 2 must be installed. Allow your browser to open Steam. If it does not connect, paste the command above into the CS2 console.</p></section><div class="setup-navigation"><button id="dismiss-connect" type="button" class="secondary">Close</button></div></dialog><script src="connect.js" defer></script><dialog id="waiting-screen" class="waiting-screen" aria-labelledby="waiting-heading"><div class="waiting-scenes" aria-hidden="true">

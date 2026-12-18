@@ -1868,3 +1868,13 @@ button.history-player:is(:hover,:focus-visible)>span{color:var(--accent);text-de
 .player-trend strong:last-child{color:var(--blue)}
 .player-trend svg{display:block;width:100%;background:var(--bg);cursor:crosshair}
 .player-trend input[type=range]{width:100%;accent-color:var(--accent);padding:0;margin:6px 0;cursor:pointer}
+
+#open-login[hidden],#open-options[hidden],#open-waiting-screen[hidden],#admin-menu[hidden]{display:none!important}
+#login-dialog{width:min(400px,92vw);padding:24px;border-top:3px solid #ffad19}
+#login-dialog::backdrop{background:rgb(4 8 14 / 78%);backdrop-filter:blur(4px)}
+#connect-form,#connect-form label{display:grid;gap:8px}
+#connect-form{gap:18px;margin-top:22px}
+#connect-form input{width:100%;min-width:0;padding:12px;background:#10151c;border:1px solid #434d59;color:#fff;font:inherit}
+#connect-form input:focus-visible{outline:2px solid #ffad19}
+#login-status{color:#ffce85;margin:0}
+#login-status:empty{display:none}

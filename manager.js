@@ -452,8 +452,10 @@ if (typeof document !== 'undefined') (() => {
   const repository=repositorySettings(document.querySelector('meta[name=dashboard-repository]')?.content,document.querySelector('meta[name=dashboard-branch]')?.content,location.hostname,location.pathname);
   const localPreview=location.protocol==='file:' || ['localhost','127.0.0.1','[::1]'].includes(location.hostname);
   const previewKey='friends-cup.local-tournament';
-  const isOrganiser=()=>localPreview || Boolean(token);
-  const api=repository?.api;
+  const isOrganiser=()=>Boolean(token);
+  const project=document.querySelector('meta[name="custom-archive"]')?.content;
+  const dashboard=project+'/functions/v1/dashboard/';
+  const api=dashboard+'tournament.json';
   let current = openTracking(structuredClone(TOURNAMENT)), token = '', fileSha = '', busy = false;
   function loadPreview(){
     const saved=localStorage.getItem(previewKey);
@@ -469,14 +471,8 @@ if (typeof document !== 'undefined') (() => {
   let drawnMap=null,manualAssignments=[],manualNames=[],autoSpinTimer=null,captainDraft=null,rosterPlan=null;
   let pool = [], remaining = [], selected = [], draw = null, spinning = false, locked = false, drawOrder = [];
   const tokenStorageKey = 'friends-cup.organiser-token.'+(repository?repository.owner+'/'+repository.repo:'unconfigured');
-  function storeToken(value) {
-    try { sessionStorage.removeItem(tokenStorageKey); } catch { /* Clear legacy tab storage when available. */ }
-    try {
-      if (value) localStorage.setItem(tokenStorageKey,value);
-      else localStorage.removeItem(tokenStorageKey);
-      return true;
-    } catch { return false; }
-  }
+  try { localStorage.removeItem(tokenStorageKey); sessionStorage.removeItem(tokenStorageKey); } catch {}
+  const sessionKey='friends-cup.admin.'+project;
   const say = text => { $('connection-status').textContent = text; if($('options-dialog').open)$('options-status').textContent=text; };
   const announce = (text, isError = false) => {
     const status=$('draw-announcement');
@@ -546,11 +542,14 @@ if (typeof document !== 'undefined') (() => {
     });
     $('draw-animation').disabled=busy || spinning;
     $('case-reel').setAttribute('aria-label',draw?.format==='single' && !remaining.length?'Map selection case reel':'Player selection case reel');
-    $('open-options').hidden = false;
+    $('open-options').hidden = !isOrganiser();
+    $('open-waiting-screen').hidden = !isOrganiser();
+    $('open-login').hidden = isOrganiser();
+    $('open-login').disabled = busy;
     $('open-options').disabled = busy;
     $('save-options').disabled = busy || !isOrganiser();
     $('options-form').hidden = !isOrganiser();
-    document.querySelector('.token-help').hidden = isOrganiser();
+
     $('tab-team-setup').hidden = !isOrganiser();
     $('tab-manage-players').hidden = !isOrganiser();
     $('tab-fixture-import').hidden = !isOrganiser();
@@ -586,7 +585,7 @@ if (typeof document !== 'undefined') (() => {
     $('wheel').setAttribute('aria-label',selectingMap?'Map selection wheel':'Player selection wheel');
     $('spin').disabled = (captains && (!draw || remaining.length>0)) || busy || spinning || (!remaining.length && !mapPending) || (mapPending && !mapCandidates.length);
     $('disconnect').disabled = busy;
-    $('remember-token').disabled = busy;
+
     const publishReason=drawPublishReason(draw,{busy,spinning,connected:isOrganiser(),drawnMap,format:$('tournament-format').value,groups:Number($('group-count').value),qualifiers:Number($('qualifiers-per-group').value),teamSize:Number($('team-size').value),maps:selectedMaps()});
     $('publish-draw').disabled=!!publishReason;$('publish-expanded').disabled=!!publishReason;
     $('publish-draw').hidden=!locked || !manual || draw?.format==='single';$('publish-status').hidden=$('publish-draw').hidden;
@@ -600,10 +599,10 @@ if (typeof document !== 'undefined') (() => {
   }
   async function request(method, body, credential = token) {
     if(!repository)throw Error('Repository not configured. Deploy with the included GitHub Actions workflow, or set GITHUB_REPOSITORY and GITHUB_REF_NAME when building.');
-    const response = await fetch(api + (method === 'GET' ? '?ref='+encodeURIComponent(repository.branch) : ''), { method, cache:'no-store', headers: {Accept:'application/vnd.github+json',Authorization:`Bearer ${credential}`,'Content-Type':'application/json','X-GitHub-Api-Version':'2022-11-28'}, ...(body ? {body:JSON.stringify(body)} : {}) });
+    const response = await fetch(api + (method === 'GET' ? '?ref='+encodeURIComponent(repository.branch) : ''), { method, cache:'no-store', headers: {Accept:'application/vnd.github+json',Authorization:`Bearer ${credential}`,'Content-Type':'application/json'}, ...(body ? {body:JSON.stringify(body)} : {}) });
     if (!response.ok) {
       if (response.status === 409 || response.status === 422) throw Error('The repository changed. Reload the latest saved tournament before editing again; your current inputs have not been published.');
-      if ([401,403,404].includes(response.status)) {const error=Error('GitHub denied access. Check token expiry, repository access and Contents: Read and write permission.');error.status=response.status;throw error;}
+      if ([401,403,404].includes(response.status)) {const error=Error('Admin access denied. Please log in again.');error.status=response.status;throw error;}
       throw Error(`GitHub could not save or load this tournament (${response.status}). Try again.`);
     }
     return response.json();
@@ -635,39 +634,85 @@ if (typeof document !== 'undefined') (() => {
     } catch(error) { say(error.message); throw error; }
     finally { busy = false; controls(); }
   }
-  let historyAdmin=false;
+  let historyAdmin=false, refreshTimer;
+  async function authRequest(route,body,credential){
+    const response=await fetch(dashboard+route,{
+      method:body?'POST':'GET',cache:'no-store',redirect:'error',
+      headers:{'Content-Type':'application/json',...(credential?{Authorization:'Bearer '+credential}:{})},
+      body:body && JSON.stringify(body)
+    });
+    if(!response.ok)throw Error(response.status===429?'Too many attempts. Try again later.':
+      response.status===401?'Invalid username or password.':'Admin service unavailable. Try again later.');
+    return response.json();
+  }
   async function checkHistoryAdmin(credential){
-    if(!credential || localPreview)return false;
+    try{return !!credential && (await authRequest('session',null,credential)).admin===true;}
+    catch{return false;}
+  }
+  function forget(){
+    clearTimeout(refreshTimer);
+    token=''; historyAdmin=false; fileSha='';
+    try{sessionStorage.removeItem(sessionKey);}catch{}
+  }
+  function remember(session){
+    token=session.access_token;
+    historyAdmin=true;
+    session.expiresAt ??= Date.now()+session.expires_in*1000;
+    try{sessionStorage.setItem(sessionKey,JSON.stringify(session));}catch{}
+    refreshTimer=setTimeout(async()=>{
+      try{
+        const next=await authRequest('refresh',{refresh_token:session.refresh_token});
+        if(token===session.access_token)remember(next);
+      }catch{
+        if(token===session.access_token){forget();location.reload();}
+      }
+    },Math.max(0,session.expiresAt-Date.now()-60000));
+  }
+  async function connect(saved){
+    busy=true; controls();
     try{
-      const response=await fetch(repository.api.replace('/contents/tournament.json',''),{
-        cache:'no-store',headers:{Authorization:'Bearer '+credential,Accept:'application/vnd.github+json'}
-      });
-      return response.ok && (await response.json()).permissions?.admin===true;
-    }catch{return false;}
-  }
-  async function connect(candidate) {
-    busy = true; controls(); say('Connecting organiser…');
-    try {
-      const file = await request('GET',null,candidate);
-      const data = validateData(JSON.parse(decode(file.content)),resolveTournament);
-      historyAdmin=await checkHistoryAdmin(candidate);
-      token = candidate; fileSha = file.sha; current = data;
-      const remembered = storeToken($('remember-token').checked ? token : '');
+      let session=saved;
+      if(!session){
+        const password=$('login-password').value;
+        $('login-password').value='';
+        session=await authRequest('login',{username:$('login-user').value.trim(),password});
+      }else if(session.expiresAt<Date.now()+60000){
+        session=await authRequest('refresh',{refresh_token:session.refresh_token});
+      }
+      const file=await request('GET',null,session.access_token);
+      current=validateData(JSON.parse(decode(file.content)),resolveTournament);
+      fileSha=file.sha;
+      remember(session);
       renderAll();
-      say(remembered ? 'Organiser connected. Latest repository data loaded.' : 'Organiser connected. Device storage is unavailable; enter your token again after refreshing.');
-    } catch(error) { token = ''; fileSha = ''; if([401,403,404].includes(error.status))storeToken(''); say(error.message); }
-    finally { busy = false; controls(); }
+      $('login-dialog').close();
+      say('Logged in as admin.');
+    }catch(error){
+      forget();
+      if(saved)say('Please log in again.');
+      else $('login-status').textContent=error.message;
+    }finally{busy=false; controls();}
   }
-  $('connect-form').addEventListener('submit',async event => {
-    event.preventDefault(); if (busy || token) return;
-    const candidate = $('github-token').value.trim(); $('github-token').value = '';
-    if (candidate) await connect(candidate);
-  });
-  $('remember-token').onchange = () => {
-    const saved = storeToken($('remember-token').checked ? token : '');
-    if (!saved) say('Device storage is unavailable; enter your token again after refreshing.');
+  $('open-login').onclick=()=>{
+    if(busy || token)return;
+    $('login-status').textContent='';
+    $('login-dialog').showModal();
   };
-  $('disconnect').onclick = () => { stopAutoSpin();token = ''; fileSha = ''; storeToken(''); controls(); say('Disconnected. The remembered token has been cleared.'); };
+  $('close-login').onclick=()=>$('login-dialog').close();
+  $('login-dialog').onclose=()=>$('connect-form').reset();
+  $('connect-form').onsubmit=event=>{
+    event.preventDefault();
+    if(busy || token)return;
+    if(!project || !repository){$('login-status').textContent='Login requires the deployed site.';return;}
+    $('login-status').textContent='Logging in…';
+    void connect();
+  };
+  $('disconnect').onclick=async()=>{
+    const credential=token;
+    stopAutoSpin(); forget(); busy=true; controls();
+    try{await authRequest('logout',{},credential);}
+    catch{alert('Signed out of this tab. Server logout could not be confirmed.');}
+    location.reload();
+  };
   $('refresh-data').onclick = async () => {
     if (busy || !confirm('Reload saved data? Any unsaved score entries will be discarded. The wheel draw is kept.')) return;
     busy = true; controls();
@@ -701,7 +746,7 @@ if (typeof document !== 'undefined') (() => {
     $('option-registration').checked=current.registrationEnabled!==false;
   }
   $('open-options').onclick=()=>{
-    if(busy)return;
+    if(busy || !isOrganiser())return;
     $('option-brand').value=current.headers?.brand || current.name;
     $('option-banner').value=current.headers?.banner || current.name;
     $('option-registration-title').value=current.headers?.registrationTitle || 'Register to play';
@@ -710,7 +755,7 @@ if (typeof document !== 'undefined') (() => {
     $('option-registration').checked=current.registrationEnabled!==false;
     $('options-status').textContent=$('connection-status').textContent;
     $('options-dialog').showModal();
-    (isOrganiser()?$('option-brand'):$('github-token')).focus();
+    $('option-brand').focus();
   };
   $('close-options').onclick=()=>$('options-dialog').close();
   $('options-dialog').addEventListener('click',event=>{
@@ -1727,7 +1772,7 @@ if (typeof document !== 'undefined') (() => {
       if (target !== null) { event.preventDefault(); selectTab(visibleTabs[target],true); }
     });
   });
-  const discordEventConfig=()=>({api:repository.api.replace(/tournament\.json$/,'discord-events.json'),branch:repository.branch,token});
+  const discordEventConfig=()=>({api:api.replace(/tournament\.json$/,'discord-events.json'),branch:repository.branch,token});
   faceitRefreshConfig=discordEventConfig;
   discordEventUI=createDiscordEventLoader({readEvents:async()=>token?(await readPublishedDiscordEvents(discordEventConfig())).data:null,clearEvents:async()=>{
     if(!isOrganiser() || !repository || locked || busy || spinning)throw Error('Connect as organiser and finish or reset the draw before clearing events.');
@@ -1910,12 +1955,12 @@ if (typeof document !== 'undefined') (() => {
   renderMapOptions();paintWheel([]);renderAll();
   selectLinkedTab();
   if(localPreview){
-    say('Local organiser preview · Games save in this browser.');
+    say('Local preview.');
     return;
   }
   if(!repository)say('Read-only preview. Deploy with GitHub Actions to enable organiser connection for your repository.');
-  let rememberedToken = '';
-  try { rememberedToken = localStorage.getItem(tokenStorageKey) || ''; } catch { /* Storage may be disabled by browser settings. */ }
-  if(!rememberedToken)try { rememberedToken=sessionStorage.getItem(tokenStorageKey) || ''; } catch { /* Legacy tab storage is optional. */ }
-  if (rememberedToken) { $('remember-token').checked = true; void connect(rememberedToken); }
+  try{
+    const saved=JSON.parse(sessionStorage.getItem(sessionKey));
+    if(project && repository && saved?.access_token && saved.refresh_token)void connect(saved);
+  }catch{}
 })();

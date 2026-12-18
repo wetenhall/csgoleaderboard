@@ -15,6 +15,7 @@ if (typeof document !== 'undefined') (() => {
     open.focus();
   }
   open.addEventListener('click',()=>{
+    if(open.hidden)return;
     screen.showModal();
     document.body.classList.add('waiting-screen-open');
     document.getElementById('waiting-tournament-name').textContent=document.getElementById('brand-title')?.textContent || 'Friends Cup';

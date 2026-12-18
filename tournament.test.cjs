@@ -33,13 +33,16 @@ test('new draws do not inherit another Discord event link and valid links surviv
   assert.equal(emptyTournament(cup).discordEventId,undefined);
   assert.throws(()=>validateData({...cup,discordEventId:'bad/link'},resolveTournament),/Discord event link/);
 });
-test('remembered organiser token persists on device and clears both device and legacy storage',()=>{
-  const source=fs.readFileSync('manager.js','utf8'),persistent=new Map(),legacy=new Map([['repo','legacy']]);
-  const context={tokenStorageKey:'repo',localStorage:{setItem:(k,v)=>persistent.set(k,v),removeItem:k=>persistent.delete(k)},sessionStorage:{removeItem:k=>legacy.delete(k)}};
-  vm.runInNewContext(source.slice(source.indexOf('  function storeToken(value)'),source.indexOf('  const say =')),context);
-  assert.equal(context.storeToken('test-key'),true);assert.equal(persistent.get('repo'),'test-key');assert.equal(legacy.has('repo'),false);
-  context.storeToken('');assert.equal(persistent.has('repo'),false);
-  context.localStorage.setItem=()=>{throw Error('Storage unavailable');};assert.equal(context.storeToken('test-key'),false);
+test('legacy GitHub credentials are cleared and visitors see only Login',()=>{
+  const source=fs.readFileSync('manager.js','utf8'),removed=[];
+  const storage={removeItem:key=>removed.push(key)};
+  vm.runInNewContext(source.slice(source.indexOf('  const tokenStorageKey'),source.indexOf('  const say =')),
+    {repository:{owner:'a',repo:'b'},project:'example',localStorage:storage,sessionStorage:storage});
+  assert.deepEqual(removed,Array(2).fill('friends-cup.organiser-token.a/b'));
+  const html=fs.readFileSync('index.html','utf8');
+  for(const id of ['open-options','open-waiting-screen','admin-menu'])assert.ok(html.includes('id="'+id+'" hidden'));
+  assert.ok(html.includes('id="open-login"'));
+  assert.ok(!html.includes('github-token'));
 });
 test('Single Game games support 2v2 through 32v32 with exactly two teams and a working result',()=>{
   const {makeTournament,validateData,applyResult}=require('./manager.js');

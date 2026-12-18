@@ -2,6 +2,9 @@ const {PGlite}=require('@electric-sql/pglite'),fs=require('fs'),assert=require('
 ;(async()=>{
 const db=new PGlite()
 await db.exec(`create role anon;create role authenticated;create role service_role;
+create schema auth;
+create table auth.users(id uuid,email text,raw_app_meta_data jsonb,deleted_at timestamptz,banned_until timestamptz,created_at timestamptz);
+create table auth.sessions(id uuid,user_id uuid,created_at timestamptz,not_after timestamptz);
 create schema extensions;create schema vault;create schema cron;
 create function cron.schedule(text,text,text) returns int language sql as 'select 1';
 create table vault.decrypted_secrets(name text,decrypted_secret text);
