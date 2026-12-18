@@ -90,11 +90,17 @@ function matchNight(data, resolve, ordered) {
   const active=ready.find(m=>m.id===data.activeMatchId) || null;
   return {state,active,next:ready.filter(m=>m!==active).slice(0,2),pending:pending.length};
 }
-function historyBySize(entries,size){
-  const matches=entries.filter(entry=>entry.size===size);
-  return [matches.filter(entry=>entry.scored),matches.filter(entry=>!entry.scored)];
+function historyGroups(entries){
+  const groups=new Map([[null,[]]]);
+  for(const entry of entries){
+    if(entry.scored)groups.get(null).push(entry);
+    const key=entry.scored?entry.size:'unscored';
+    if(!groups.has(key))groups.set(key,[]);
+    groups.get(key).push(entry);
+  }
+  return groups;
 }
-if(typeof module!=='undefined')module.exports={historyBySize,setTimelineHidden,cupMode,cupFinal,completedCup,archiveCup,careerRecords,matchNight,savedPlayers,updateSavedPlayers,mergePlayerNames,removeCupHistory};
+if(typeof module!=='undefined')module.exports={historyGroups,setTimelineHidden,cupMode,cupFinal,completedCup,archiveCup,careerRecords,matchNight,savedPlayers,updateSavedPlayers,mergePlayerNames,removeCupHistory};
 
 function createTournamentExtras({canClear,verifyClear,getData,isOrganiser,isBusy,isPoolLocked,addNames,save,resetDraw,notify,goToFixtures}) {
   const $=id=>document.getElementById(id);
@@ -363,7 +369,7 @@ function createTournamentExtras({canClear,verifyClear,getData,isOrganiser,isBusy
     box.append(note);
     return box;
   }
-  let historySize=null,showUnscored=false;
+  let historySize=null;
   function renderHistory(data) {
     const root=$('cup-history'),entries=[],tournaments=[];
     root.replaceChildren();
@@ -429,47 +435,29 @@ function createTournamentExtras({canClear,verifyClear,getData,isOrganiser,isBusy
       }});
     });
     const filters=$('history-filters');
-    const sizes=[...new Set(entries.map(item=>item.size))].sort((a,b)=>b-a);
+    const groups=historyGroups(entries);
+    const sizes=[...groups.keys()].filter(key=>typeof key==='number').sort((a,b)=>b-a);
+    if(groups.has('unscored'))sizes.push('unscored');
     if(tournaments.length)sizes.unshift('tournaments');
     if(removed.length && canClear())sizes.push('removed');
     if(!sizes.includes(historySize))historySize=null;
     filters.replaceChildren();
     for(const size of [null,...sizes]){
-      const choice=element('button','secondary',size===null?'All':size==='removed'?'Removed':size==='tournaments'?'Tournaments':size+'v'+size);
+      const choice=element('button','secondary',size===null?'All':size==='unscored'?'Unscored ('+groups.get(size).length+')':size==='removed'?'Removed':size==='tournaments'?'Tournaments':size+'v'+size);
       choice.type='button';
       if(size==='removed')choice.dataset.historyAdmin='';
       choice.setAttribute('aria-pressed',String(size===historySize));
       choice.onclick=()=>{
-        historySize=size;showUnscored=false;
+        historySize=size;
         renderHistory(getData());
         controls();
         filters.querySelector('[aria-pressed=true]').focus({preventScroll:true});
       };
       filters.append(choice);
     }
-    let items=historySize==='removed'?removed:historySize==='tournaments'?tournaments:entries;
-    if(typeof historySize==='number'){
-      const [scored,unscored]=historyBySize(entries,historySize);
-      items=scored.length && (!showUnscored || !unscored.length)?scored:unscored;
-      const group=element('div','');
-      group.setAttribute('role','group');
-      group.setAttribute('aria-label','Filter by result');
-      for(const list of [scored,unscored]){
-        if(!list.length)continue;
-        const choice=element('button','secondary',(list===scored?'Scored':'Unscored')+' ('+list.length+')');
-        choice.type='button';
-        choice.setAttribute('aria-pressed',String(items===list));
-        choice.onclick=()=>{
-          showUnscored=list===unscored;
-          renderHistory(getData());
-          filters.querySelector('div [aria-pressed=true]').focus({preventScroll:true});
-        };
-        group.append(choice);
-      }
-      filters.append(group);
-    }
+    const items=historySize==='removed'?removed:historySize==='tournaments'?tournaments:groups.get(historySize);
     items.sort((a,b)=>Date.parse(b.date)-Date.parse(a.date));
-    if(!items.length){root.append(element('p','rules','No matches saved yet.'));return;}
+    if(!items.length){root.append(element('p','rules',groups.has('unscored')?'No scores yet. Open Unscored to see pending games.':'No matches saved yet.'));return;}
     const more=element('button','secondary');
     more.type='button';
     root.append(more);

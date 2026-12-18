@@ -25,11 +25,19 @@ test('saved draws and pending matches have independent timeline visibility',()=>
   assert.throws(()=>setTimelineHidden(data,{sessionId:'old',fixture:'a'},true));
 });
 
-test('team size separates completed results from drafts before pagination',()=>{
-  const {historyBySize}=require('./extras.js');
-  const drafts=Array.from({length:128},()=>({size:5,scored:false}));
-  const scores=Array.from({length:19},()=>({size:5,scored:true}));
-  const entries=[...drafts,...scores,{size:6,scored:true}];
-  assert.deepEqual(historyBySize(entries,5),[scores,drafts]);
-  assert.equal(entries.length,148);
+test('pending games move from Unscored to All and their size when scored',()=>{
+  const {historyGroups}=require('./extras.js');
+  const game={size:5,scored:false},pending={size:6,scored:false},final={size:4,scored:true};
+  const entries=[game,pending,final];
+  let groups=historyGroups(entries);
+  assert.deepEqual(groups.get(null),[final]);
+  assert.deepEqual(groups.get('unscored'),[game,pending]);
+  assert.equal(groups.has(5),false);
+  game.scored=true;
+  groups=historyGroups(entries);
+  assert.deepEqual(groups.get(null),[game,final]);
+  assert.deepEqual(groups.get(5),[game]);
+  assert.deepEqual(groups.get('unscored'),[pending]);
+  pending.scored=true;
+  assert.equal(historyGroups(entries).has('unscored'),false);
 });
