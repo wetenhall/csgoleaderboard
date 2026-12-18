@@ -152,7 +152,7 @@ function createCloud(env=process.env,request=fetch){
     return res.json();
   }
   let lastScan='';
-  async function sync({read,write,lookup}){
+  async function sync({read,write,lookup,discover}){
     const file=await read('tournament.json'),data=file.data,s=data.customSession;
     const draw=data.savedDraws?.find(d=>d.leetifyMatchId && !d.result && !d.leetifyError);
     if(draw){
@@ -190,12 +190,16 @@ function createCloud(env=process.env,request=fetch){
     const stored=!!game;
     if(!game){
       const open=Date.parse(s.at);
-      if(!(Date.now()>=open && (s.leetifyMatchId || Date.now()<open+24*hour)))return;
+      if(!(Date.now()>=open && (s.leetifyMatchId || discover || Date.now()<open+24*hour)))return;
       if(s.leetifyError && s.leetifyMatchId)return;
       let start=open;
       const idsToCheck=new Set();
       if(s.leetifyMatchId)idsToCheck.add(leetifyMatchId(s.leetifyMatchId));
-      else{
+      else if(discover){
+        const id=await discover(teams.flat().filter(Boolean),leetify);
+        if(!id)return;
+        idsToCheck.add(leetifyMatchId(id));
+      }else{
         // Poll all participants, slowing down for delayed reports after the playing window.
         const scan=s.id+':'+Math.floor((Date.now()-open)/(Date.now()-open>2*hour?600000:60000));
         if(lastScan===scan)return;

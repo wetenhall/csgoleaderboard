@@ -16,6 +16,10 @@ Deploy the resulting bundle as the index.js entrypoint. This packages the score 
 
 New tracking requests use cloudSession and cloudMatchId in the repository so legacy bot instances ignore them. The website converts these fields on load and publish. Confirm a supported game with at least one linked player. Each linked Steam ID must match the correct side. Guests count towards team size but get no stats. If profile histories omit the game, use the organiser link field. Discord messages are not read by this job. Saved draws with no verified player IDs support score-only matching. Knockout ties require organiser intervention.
 
+Apply the match_poll migration before deploying the scheduled collector. An organiser can mark an active tracked match finished. From the next cron minute the collector checks once per minute for 20 minutes, then once every three minutes for two hours and stops. Without that click, it checks every five minutes from minute 70 until 24 hours after confirmation. A supplied match ID bypasses discovery. The existing two-hour match finish validation still applies.
+
+Each discovery slot uses at most one Leetify request. The private poll record rotates through linked players and saves a unique candidate for verification on the next slot. The record has no client RLS policies by design. Only the service-role RPC can claim a slot. Historical recovery has its own schedule.
+
 Check the last attempt without selecting the private runner column.
 
 ```sql

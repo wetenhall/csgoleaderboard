@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {makeTournament,openTracking,storeTracking} from '../manager.js';
-const {handler,collect}=await import(process.env.COLLECTOR_TEST_BUNDLE||'./functions/collect-results/index.mjs');
+const {handler,collect,pollDue}=await import(process.env.COLLECTOR_TEST_BUNDLE||'./functions/collect-results/index.mjs');
 const env={url:'https://example.supabase.co',service:'service',github:'test',leetify:'test'};
 test('no public access or credential response',async()=>{
   const res=await handler(new Request('https://example.com',{method:'POST'}),env,()=>assert.fail());
@@ -23,13 +23,21 @@ for(const mode of ['automatic','link','changed','hidden','guest','conflict'])tes
     return players[i*6+j].id;
   }));
   t.customSession={id:crypto.randomUUID(),at:new Date(now-3600000).toISOString(),fixture:t.activeMatchId,map:'Nuke',ids,slots:teams.map(x=>x.players.map(p=>p.id))};
+  t.customSession.finishedAt=new Date(now-60000).toISOString();
   if(mode==='link')t.customSession.leetifyMatchId=id;
   if(mode==='hidden')t.matches[0].hiddenFromTimeline=true;
   const published=storeTracking(t);
   assert(!published.customSession);
   assert.deepEqual(openTracking(structuredClone(published)),t);
   let reads=0,stored=[],writes=0,scans=0;
+  let queued=null;
   async function request(url,opts){
+    if(url.endsWith('/rpc/cs_match_poll')){
+      const {match_key:found}=JSON.parse(opts.body);
+      const candidate=queued;
+      queued=found;
+      return Response.json(found?null:{player:0,candidate});
+    }
     if(url.includes('api.github.com')){
       if(opts.method==='GET'){
         reads++;
@@ -53,11 +61,31 @@ for(const mode of ['automatic','link','changed','hidden','guest','conflict'])tes
     if(url.includes('v2/matches/'))return Response.json(game);
     assert.fail('unexpected destination');
   }
-  if(mode==='conflict')await assert.rejects(collect(env,request,now),{status:409});
-  const out=await collect(env,request,now);
+  if(!['link','hidden'].includes(mode)){
+    assert.equal(await collect(env,request,now),'scanned');
+    assert.equal(scans,1);
+    assert.equal(queued,id);
+    assert.equal(stored.length,0);
+    reads=0;
+  }
+  if(mode==='conflict')await assert.rejects(collect(env,request,now+60000),{status:409});
+  const out=await collect(env,request,now+(mode==='conflict'?120000:60000));
   if(mode==='hidden'||mode==='changed'){assert.equal(stored.length,0);return;}
   assert.equal(out,'published');
   assert.equal(stored.length,1);
   assert.equal(stored[0].players.length,7);
-  assert.equal(scans,mode==='link'?0:7);
+  assert.equal(scans,mode==='link'?0:1);
+});
+
+test('automatic scan slots follow confirmation and finish independently',()=>{
+  const start=Date.parse('2026-12-18T12:00:00Z');
+  const s={at:new Date(start).toISOString()};
+  const due=i=>pollDue(s,start+i*60000);
+  const range=(a,b)=>Array.from({length:b-a},(_,i)=>a+i).filter(due);
+  assert.deepEqual(range(0,81),[70,75,80]);
+  assert.equal(due(1440),false);
+  s.finishedAt=new Date(start+80*60000+12000).toISOString();
+  assert.equal(due(80),false);
+  assert.equal(range(81,101).length,20);
+  assert.deepEqual(range(101,250),Array.from({length:40},(_,i)=>103+i*3));
 });

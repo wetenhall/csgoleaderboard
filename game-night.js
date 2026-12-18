@@ -202,7 +202,7 @@ function renderRosterReveal(root,mode,players,commit){
   setup();
 }
 
-function createGameNightTools({openHistoryMatch,saveServer,getData,getDraft,isOrganiser,isBusy,setMap,getMaps,setMapMethod,beginRematch,randomiseMatch,toggleSingleConfirmation,notify,getVoteEvent,startMapVote,readMapVote}) {
+function createGameNightTools({finishMatch,openHistoryMatch,saveServer,getData,getDraft,isOrganiser,isBusy,setMap,getMaps,setMapMethod,beginRematch,randomiseMatch,toggleSingleConfirmation,notify,getVoteEvent,startMapVote,readMapVote}) {
   const $=id=>document.getElementById(id);
   const draftRoot=element('section','map-draw-options'),methodRoot=element('div','map-method-control'),publicRoot=element('section','match-tools');
   let pendingMethod='',serverEditorOpen=false;
@@ -226,7 +226,7 @@ function createGameNightTools({openHistoryMatch,saveServer,getData,getDraft,isOr
     return button;
   }
   async function copy(text){try{await navigator.clipboard.writeText(text);return true;}catch{const dialog=element('dialog','options-dialog'),field=element('textarea');field.value=text;field.rows=12;field.readOnly=true;dialog.append(element('h2','','Copy match details'),field,makeButton('Close',()=>{dialog.close();dialog.remove();}));document.body.append(dialog);dialog.showModal();field.select();}}
-  function controls(){$('panel-leaderboard').querySelectorAll('[data-server-toggle]').forEach(button=>{button.hidden=!isOrganiser();button.disabled=isBusy();button.setAttribute('aria-expanded',String(serverEditorOpen && isOrganiser()));});publicRoot.querySelectorAll('[data-server-editor]').forEach(form=>{form.hidden=!isOrganiser() || !serverEditorOpen;form.querySelectorAll('input,button').forEach(el=>el.disabled=isBusy());});publicRoot.hidden=![...publicRoot.children].some(child=>!child.hidden);[draftRoot,methodRoot].forEach(root=>root.querySelectorAll('input,select,button').forEach(el=>el.disabled=isBusy() || !isOrganiser() || (el.hasAttribute('data-map-vote-action') && fetchingVote)));const confirm=$('confirm-map-method');if(confirm)confirm.disabled=isBusy() || !isOrganiser() || !$('map-selection-method').value || !!getDraft()?.mapMethod;$('panel-leaderboard').querySelectorAll('[data-rematch],[data-randomise-match],[data-confirm-match]').forEach(el=>{el.hidden=!isOrganiser();el.disabled=isBusy();});}
+  function controls(){$('panel-leaderboard').querySelectorAll('[data-server-toggle]').forEach(button=>{button.hidden=!isOrganiser();button.disabled=isBusy();button.setAttribute('aria-expanded',String(serverEditorOpen && isOrganiser()));});publicRoot.querySelectorAll('[data-server-editor]').forEach(form=>{form.hidden=!isOrganiser() || !serverEditorOpen;form.querySelectorAll('input,button').forEach(el=>el.disabled=isBusy());});publicRoot.hidden=![...publicRoot.children].some(child=>!child.hidden);[draftRoot,methodRoot].forEach(root=>root.querySelectorAll('input,select,button').forEach(el=>el.disabled=isBusy() || !isOrganiser() || (el.hasAttribute('data-map-vote-action') && fetchingVote)));const confirm=$('confirm-map-method');if(confirm)confirm.disabled=isBusy() || !isOrganiser() || !$('map-selection-method').value || !!getDraft()?.mapMethod;$('panel-leaderboard').querySelectorAll('[data-rematch],[data-randomise-match],[data-confirm-match],[data-finish-match]').forEach(el=>{el.hidden=!isOrganiser();el.disabled=isBusy();});}
   function voteKey(){
     const method=getDraft()?.mapMethod,eventId=getVoteEvent?.();
     return eventId && ['duel','player-vote'].includes(method)?eventId+':'+method:'';
@@ -425,6 +425,20 @@ function createGameNightTools({openHistoryMatch,saveServer,getData,getDraft,isOr
       confirm.title=data.activeMatchId?'Return to Upcoming and stop tracking':'Lock in these teams and map before playing';
       if(!data.activeMatchId)confirm.classList.remove('secondary');
       actions.append(confirm);
+    }
+    const session=data.customSession;
+    if(isOrganiser() && session && session.fixture===data.activeMatchId &&
+       data.matches.some(m=>m.id===session.fixture && !m.result && !m.hiddenFromTimeline)){
+      if(session.finishedAt){
+        const ended=Date.now()-Date.parse(session.finishedAt)>=140*60000;
+        actions.append(element('span','rules',ended?'Automatic checks ended · Link result in Fixtures':'Match finished · Awaiting result'));
+      }else{
+        const finish=makeButton('Match finished',()=>finishMatch(data));
+        finish.dataset.finishMatch='';
+        finish.classList.remove('secondary');
+        finish.title='Start checking Leetify for the result now';
+        actions.append(finish);
+      }
     }
     if(data.format==='single' && data.teamSize>=2){const rematch=makeButton('Rematch · Same teams, new map',beginRematch);rematch.dataset.rematch='';actions.append(rematch);}
     if(data.format==='single' && data.teamSize>=2 && data.teams.length===2 && !data.activeMatchId && !data.matches[0]?.result){

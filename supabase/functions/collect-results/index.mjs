@@ -7,6 +7,17 @@ const source='https://api-public.cs-prod.leetify.com/';
 const headers=token=>({Authorization:'Bearer '+token,'User-Agent':'wetenhall-leaderboard','Content-Type':'application/json'});
 const fail=status=>{throw Object.assign(new Error('Request failed'),{status})};
 
+// Anchor to the first whole cron minute after the saved timestamp.
+export function pollDue(session,now){
+  const minute=Math.floor(now/60000);
+  if(session.finishedAt){
+    const elapsed=minute-Math.ceil(Date.parse(session.finishedAt)/60000);
+    return elapsed>=0 && elapsed<140 && (elapsed<20 || (elapsed-19)%3===0);
+  }
+  const age=minute-Math.ceil(Date.parse(session.at)/60000);
+  return age>=70 && age<1440 && age%5===0;
+}
+
 export async function collect(env,request=fetch,now=Date.now()){
   let outcome='idle',initial;
   const github=async(method,body)=>{
@@ -38,7 +49,7 @@ export async function collect(env,request=fetch,now=Date.now()){
     const age=now-Date.parse(s.at);
     if(!Number.isFinite(age)||age<0)return 'waiting';
     if(s.leetifyError&&s.leetifyMatchId)return 'invalid-link';
-    if(!s.leetifyMatchId && (age>=86400000 || (age>7200000 && new Date(now).getUTCMinutes()%10!==0)))return 'waiting';
+    if(!s.leetifyMatchId && !pollDue(s,now))return 'waiting';
   }
   const cloud=createCloud({SUPABASE_URL:env.url,SUPABASE_SECRET_KEY:env.service,
     LEETIFY_API_KEY:env.leetify,LEETIFY_CUSTOM_SOURCE:'leetify_match'},async(url,options)=>{
@@ -48,8 +59,33 @@ export async function collect(env,request=fetch,now=Date.now()){
     if(url.endsWith('/cs_games')&&options.method==='POST'&&r.ok)outcome='archived';
     return r;
   });
+  const tick=Math.floor(now/60000);
+  async function poll(found=null){
+    const r=await request(env.url+'/rest/v1/rpc/cs_match_poll',{
+      method:'POST',headers:{...headers(env.service),apikey:env.service},redirect:'error',
+      body:JSON.stringify({session_key:s.id,tick,match_key:found}),signal:AbortSignal.timeout(6000)
+    });
+    if(!r.ok)fail(r.status);
+    return r.json();
+  }
+  // A history lookup and the subsequent detail request occupy separate slots.
+  async function discover(players,leetify){
+    const state=await poll();
+    if(!state)return;
+    if(state.candidate)return state.candidate;
+    const player=players[state.player%players.length];
+    const history=await leetify('v3/profile/matches?steam64_id='+player.steam_id);
+    const mapKey=name=>String(name||'').toLowerCase().replace(/^(de|cs|ar)_/,'').replace(/\s/g,'');
+    const ids=new Set();
+    for(const h of history){
+      const elapsed=Date.parse(h.finished_at)-Date.parse(s.at);
+      if(elapsed>0 && elapsed<=7200000 && mapKey(h.map_name)===mapKey(s.map) &&
+        (!h.data_source || h.data_source==='leetify_match') && /^[a-f0-9-]{36}$/i.test(h.id))ids.add(h.id);
+    }
+    if(ids.size===1)await poll([...ids][0]);
+  }
   let first=true;
-  await cloud.sync({read:async()=>{if(first){first=false;return initial;}return read();},write});
+  await cloud.sync({discover,read:async()=>{if(first){first=false;return initial;}return read();},write});
   return outcome;
 }
 
