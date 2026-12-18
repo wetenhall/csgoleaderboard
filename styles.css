@@ -1763,3 +1763,20 @@ button.history-player:is(:hover,:focus-visible)>span{color:var(--accent);text-de
   .history-results:has(.match-mvp){grid-template-columns:minmax(265px,26%) minmax(0,1fr)}
   .match-mvp{margin:16px 0 16px 16px;width:calc(100% - 16px)}
 }
+
+/* One swipeable row, with room for the keyboard focus outline. */
+#award-carousel .section-heading{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px}
+#award-carousel .award-controls:not([hidden]){display:flex;gap:5px;margin-left:auto}
+#award-carousel .award-controls button{margin:0;min-width:36px;min-height:36px;padding:0 9px;font:700 24px/1 var(--ui)}
+#award-carousel #award-play{min-width:72px;font-size:14px;letter-spacing:.06em}
+#player-awards{
+  --visible:4;display:grid;grid-template-columns:none;grid-auto-flow:column;
+  grid-auto-columns:calc((100% + 12px) / var(--visible) - 12px);gap:12px;
+  overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;
+  scrollbar-width:thin;scrollbar-color:#977744 #12171e;padding-bottom:10px;
+}
+#player-awards .award-card{scroll-snap-align:start}
+@media(max-width:1050px){#player-awards{--visible:3}}
+@media(max-width:800px){#player-awards{--visible:2}}
+@media(max-width:560px){#player-awards{--visible:1}}
+#player-awards .award-pending .award-medal{filter:grayscale(1);opacity:.65}

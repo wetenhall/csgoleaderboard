@@ -1,9 +1,14 @@
 function customTotals({players,games}){
-  const rows=new Map(Object.entries(players).map(([id,name])=>[id,{id,name,games:0,wins:0,draws:0,kills:0,deaths:0,assists:0}]));
+  const rows=new Map(Object.entries(players).map(([id,name])=>[id,{id,name,games:0,wins:0,draws:0,kills:0,deaths:0,assists:0,adrSum:0,adrCount:0,leetifySum:0,leetifyCount:0,aces:0}]));
   for(const game of games)for(const p of game.players){
     const row=rows.get(p.id);
     if(!row)continue;
     row.games++;
+    for(const key of ['adr','leetify'])if(Number.isFinite(p[key])){
+      row[key+'Sum']+=p[key];
+      row[key+'Count']++;
+    }
+    if(Number.isFinite(p.multi5k))row.aces+=p.multi5k;
     const diff=game.scores[p.side]-game.scores[1-p.side];
     if(diff>0)row.wins++;
     if(diff===0)row.draws++;
@@ -95,14 +100,55 @@ const customArchive=typeof document==='undefined'?null:(()=>{
     tournament=data;
     if(currentOnly)renderPeriod();
   }
+  const carousel=document.getElementById('award-carousel');
+  const track=document.getElementById('player-awards');
+  const play=document.getElementById('award-play');
+  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+  let paused=reduced.matches,hovered=false,dragging=false,timer;
+  function advance(direction){
+    const step=track.children[1].offsetLeft-track.children[0].offsetLeft;
+    const max=track.scrollWidth-track.clientWidth;
+    let left=(Math.round(track.scrollLeft/step)+direction)*step;
+    if(direction>0 && track.scrollLeft>=max-2)left=0;
+    if(direction<0 && track.scrollLeft<=2)left=max;
+    track.scrollTo({left,behavior:reduced.matches?'instant':'smooth'});
+    schedule();
+  }
+  function schedule(){
+    clearTimeout(timer);
+    if(paused || hovered || dragging || document.hidden || root.hidden || dialog.open ||
+      track.children.length<2 || track.matches(':focus-within') || carousel.querySelector(':focus-visible'))return;
+    timer=setTimeout(()=>advance(1),4500);
+  }
+  function pause(value){
+    paused=value;
+    play.textContent=paused?'Play':'Pause';
+    play.setAttribute('aria-label',play.textContent+' award rotation');
+    schedule();
+  }
+  pause(paused);
+  reduced.addEventListener('change',()=>pause(reduced.matches));
+  play.onclick=()=>pause(!paused);
+  document.getElementById('award-prev').onclick=()=>advance(-1);
+  document.getElementById('award-next').onclick=()=>advance(1);
+  carousel.onpointerenter=e=>{if(e.pointerType==='mouse'){hovered=true;schedule();}};
+  carousel.onpointerleave=()=>{hovered=false;schedule();};
+  carousel.onfocusin=schedule;
+  carousel.onfocusout=()=>queueMicrotask(schedule);
+  track.onpointerdown=()=>{dragging=true;schedule();};
+  function endDrag(){if(dragging){dragging=false;schedule();}}
+  window.addEventListener('pointerup',endDrag);
+  window.addEventListener('pointercancel',endDrag);
+  track.onscroll=schedule;
+  document.addEventListener('visibilitychange',schedule);
+  dialog.addEventListener('close',schedule);
   function renderPlayerAwards(){
     const minimum=currentOnly && tournament?.format==='single'?1:2;
     document.getElementById('award-minimum').textContent=minimum===1?'Single match':'Minimum 2 verified games';
-    const grid=document.getElementById('player-awards');
-    grid.replaceChildren();
-    for(const award of playerAwards(rows.filter(row=>row.games>=minimum))){
-      grid.append(awardCard(award));
-    }
+    track.replaceChildren(...steamPlayerAwards(rows,minimum).map(a=>awardCard(a)));
+    track.scrollLeft=0;
+    carousel.querySelector('.award-controls').hidden=false;
+    schedule();
   }
   function awardCard(award,historyData){
     const card=node('article');
@@ -118,14 +164,22 @@ const customArchive=typeof document==='undefined'?null:(()=>{
     if(award.winners.length>1)winners.classList.add('shared');
     for(const winner of award.winners)winners.append(nameButton(winner.id,true,historyData));
     if(award.winners.length>1)winners.append(node('span','Joint winners'));
-    if(!award.winners.length)winners.textContent='Still up for grabs';
+    if(!award.winners.length){
+      const medal=node('span');
+      medal.className='award-medal';
+      medal.setAttribute('aria-hidden','true');
+      const face=node('span','?');
+      face.className='steam-portrait';
+      medal.append(face);
+      winners.append(medal,node('span','Still up for grabs'));
+    }
     const metric=node('p');
     metric.className='award-metric';
     if(award.winners.length){
       const [value,...unit]=award.metric.split(' ');
       metric.append(node('strong',value),node('span',unit.join(' ').replace('/game',' per game')));
     }else{
-      metric.textContent=award.metric;
+      metric.append(node('strong','—'),node('span',award.metric));
     }
     const rule=node('p',award.rule);
     rule.className='award-rule';
@@ -294,7 +348,7 @@ const customArchive=typeof document==='undefined'?null:(()=>{
       }
   }
   if(!root.hidden)refresh();
-  new MutationObserver(()=>{if(!root.hidden)refresh();}).observe(root,{attributes:true,attributeFilter:['hidden']});
+  new MutationObserver(()=>{schedule();if(!root.hidden)refresh();}).observe(root,{attributes:true,attributeFilter:['hidden']});
   setInterval(()=>{if(!root.hidden&&!document.hidden)refresh();},60000);
   async function start(data,match,state){
     if(!match.map)throw Error('Choose a map before starting custom tracking.');

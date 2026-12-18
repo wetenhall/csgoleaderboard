@@ -196,6 +196,21 @@ function playerAwards(players) {
     award('Respawn Regular','💀','Most deaths per recorded game.',players,r=>[r.deaths/r.games],r=>(r.deaths/r.games).toFixed(1)+' deaths/game')
   ];
 }
+function steamPlayerAwards(rows,minimum){
+  const players=rows.filter(p=>p.games>=minimum);
+  const kd=p=>p.deaths?p.kills/p.deaths:Infinity;
+  return [
+    ...playerAwards(players),
+    award('Damage Dealer','','Highest average damage per round.',players.filter(p=>p.adrCount>=minimum),
+      p=>[p.adrSum/p.adrCount],p=>(p.adrSum/p.adrCount).toFixed(2)+' ADR'),
+    award('Elite Operator','','Highest average Leetify rating.',players.filter(p=>p.leetifyCount>=minimum),
+      p=>[p.leetifySum/p.leetifyCount],p=>(p.leetifySum>0?'+':'')+(100*p.leetifySum/p.leetifyCount).toFixed(2)+' Leetify rating'),
+    award('The Executioner','','Highest overall kill-to-death ratio.',players.filter(p=>p.kills || p.deaths),
+      p=>[kd(p)],p=>(p.deaths?kd(p).toFixed(2):'∞')+' K/D'),
+    award('The Ace','','Most five-kill rounds.',players.filter(p=>p.aces>0),
+      p=>[p.aces],p=>p.aces+(p.aces===1?' ace':' aces'),'Awaiting an ace')
+  ];
+}
 function tournamentAwards(data) {
   const totals=new Map(data.teams.map(team=>[team.id,{...team,games:0,wins:0,difference:0,streak:0,conceded:0,biggestWin:0,closeWins:0,giantWins:0}]));
   // Streaks follow fixture order, so correcting an older result recomputes them.
@@ -374,7 +389,7 @@ function drawPublishReason(draw,state) {
   if(draw.format==='single' && !state.drawnMap)return 'Choose a map selection method, confirm it, then select the match map before publishing.';
   return '';
 }
-if (typeof module !== 'undefined') module.exports = { trackPublishedSingle, bestOfThreeFinal, undoResultChange, drawPublishReason, makeTournament, orderedMatches, playerTotals, validateData, applyResult, MAP_POOLS, assignMaps, emptyTournament, tournamentAwards, updateHeaders, repositorySettings, soloDrawGroups, drawTeamMembers };
+if (typeof module !== 'undefined') module.exports = { steamPlayerAwards, trackPublishedSingle, bestOfThreeFinal, undoResultChange, drawPublishReason, makeTournament, orderedMatches, playerTotals, validateData, applyResult, MAP_POOLS, assignMaps, emptyTournament, tournamentAwards, updateHeaders, repositorySettings, soloDrawGroups, drawTeamMembers };
 if (typeof document !== 'undefined') (() => {
   const $ = id => document.getElementById(id);
   const repository=repositorySettings(document.querySelector('meta[name=dashboard-repository]')?.content,document.querySelector('meta[name=dashboard-branch]')?.content,location.hostname,location.pathname);
