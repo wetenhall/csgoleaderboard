@@ -97,7 +97,30 @@ function openCaptainCase(state,index){
   next.cases[index].opened=true;next.cases[index].teamId=team.id;team.players.push(next.cases[index].player);next.turn++;
   return next;
 }
-if(typeof module!=='undefined')module.exports={validServerAddress,parseServerConnection,serverConnectionCommand,balanceRosters,rivalryRosters,swapDraftPlayers,discordMatchText,advanceMapVeto,manualRosters,createCaptainCases,openCaptainCase};
+// Mirror the whole-minute cron schedule in collect-results. A supplied link
+// goes straight to verification, even outside the automatic discovery window.
+function nextLeetifyCheck(session,now){
+  const minute=60000;
+  const next=Math.floor(now/minute)+1;
+  if(session.leetifyMatchId)return session.leetifyError?null:next*minute;
+  const finished=!!session.finishedAt;
+  const anchor=Math.ceil(Date.parse(session.finishedAt || session.at)/minute);
+  const elapsed=next-anchor;
+  if(!Number.isFinite(elapsed))return null;
+  if(!finished){
+    const slot=Math.max(70,Math.ceil(elapsed/5)*5);
+    return slot<1440?(anchor+slot)*minute:null;
+  }
+  const slot=elapsed<20?Math.max(0,elapsed):19+3*Math.ceil((elapsed-19)/3);
+  return slot<140?(anchor+slot)*minute:null;
+}
+function checkClock(ms){
+  const seconds=Math.max(0,Math.ceil(ms/1000));
+  const parts=[Math.floor(seconds/60)%60,seconds%60];
+  if(seconds>=3600)parts.unshift(Math.floor(seconds/3600));
+  return parts.map(v=>String(v).padStart(2,'0')).join(':');
+}
+if(typeof module!=='undefined')module.exports={nextLeetifyCheck,checkClock,validServerAddress,parseServerConnection,serverConnectionCommand,balanceRosters,rivalryRosters,swapDraftPlayers,discordMatchText,advanceMapVeto,manualRosters,createCaptainCases,openCaptainCase};
 
 function renderRosterReveal(root,mode,players,commit){
   const balanced=mode==='balanced',title=balanced?'Balanced Reveal':'Rivalry Draw';
@@ -202,7 +225,7 @@ function renderRosterReveal(root,mode,players,commit){
   setup();
 }
 
-function createGameNightTools({finishMatch,openHistoryMatch,saveServer,getData,getDraft,isOrganiser,isBusy,setMap,getMaps,setMapMethod,beginRematch,randomiseMatch,toggleSingleConfirmation,notify,getVoteEvent,startMapVote,readMapVote}) {
+function createGameNightTools({readMatchStatus,finishMatch,openHistoryMatch,saveServer,getData,getDraft,isOrganiser,isBusy,setMap,getMaps,setMapMethod,beginRematch,randomiseMatch,toggleSingleConfirmation,notify,getVoteEvent,startMapVote,readMapVote}) {
   const $=id=>document.getElementById(id);
   const draftRoot=element('section','map-draw-options'),methodRoot=element('div','map-method-control'),publicRoot=element('section','match-tools');
   let pendingMethod='',serverEditorOpen=false;
@@ -411,7 +434,50 @@ function createGameNightTools({finishMatch,openHistoryMatch,saveServer,getData,g
     }
     controls();
   }
+  let stopClock;
+  function matchClock(actions,session){
+    const box=element('div','leetify-clock');
+    const label=element('span','','Next Leetify check');
+    const time=element('strong');
+    time.setAttribute('role','timer');
+    box.title='Scheduled time. Leetify rate limits can delay a check.';
+    box.append(label,time);
+    actions.append(box);
+    let due=nextLeetifyCheck(session,Date.now()),timer,refresh,stopped=false;
+    stopClock=()=>{
+      stopped=true;
+      clearTimeout(timer);
+      clearTimeout(refresh);
+    };
+    function end(message){
+      stopClock();
+      box.replaceChildren(element('span','',message));
+    }
+    async function checkSaved(){
+      if(stopped || !isOrganiser())return;
+      try{
+        const status=await readMatchStatus(session);
+        if(!stopped && status)return end(status);
+      }catch{ /* Keep showing the schedule if the read failed. */ }
+      if(!stopped && !due)end('Automatic checks ended · Link result in Fixtures');
+    }
+    function tick(){
+      if(stopped)return;
+      if(!isOrganiser()){box.remove();stopClock();return;}
+      const now=Date.now();
+      if(due && due<=now){
+        due=nextLeetifyCheck(session,now);
+        refresh=setTimeout(checkSaved,15000);
+        if(!due){label.textContent='Final Leetify check due';time.hidden=true;return;}
+      }
+      if(!due)return end(session.leetifyError?'Check Leetify link in Fixtures':'Automatic checks ended · Link result in Fixtures');
+      time.textContent=checkClock(due-now);
+      timer=setTimeout(tick,1000-now%1000);
+    }
+    tick();
+  }
   function render(){
+    stopClock?.();
     publicRoot.replaceChildren();document.querySelector('[data-match-connect]')?.remove();let connectButton=null;const data=getData(),actions=element('div','game-actions');
     if(data.teams.length)actions.append(copyButton('Copy match details for Discord',()=>discordMatchText(getData(),resolveTournament)));
     if(data.serverAddress){
@@ -429,16 +495,14 @@ function createGameNightTools({finishMatch,openHistoryMatch,saveServer,getData,g
     const session=data.customSession;
     if(isOrganiser() && session && session.fixture===data.activeMatchId &&
        data.matches.some(m=>m.id===session.fixture && !m.result && !m.hiddenFromTimeline)){
-      if(session.finishedAt){
-        const ended=Date.now()-Date.parse(session.finishedAt)>=140*60000;
-        actions.append(element('span','rules',ended?'Automatic checks ended · Link result in Fixtures':'Match finished · Awaiting result'));
-      }else{
+      if(!session.finishedAt){
         const finish=makeButton('Match finished',()=>finishMatch(data));
         finish.dataset.finishMatch='';
         finish.classList.remove('secondary');
         finish.title='Start checking Leetify for the result now';
         actions.append(finish);
       }
+      matchClock(actions,session);
     }
     if(data.format==='single' && data.teamSize>=2){const rematch=makeButton('Rematch · Same teams, new map',beginRematch);rematch.dataset.rematch='';actions.append(rematch);}
     if(data.format==='single' && data.teamSize>=2 && data.teams.length===2 && !data.activeMatchId && !data.matches[0]?.result){

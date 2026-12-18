@@ -1643,7 +1643,12 @@ button.custom-player{background:transparent;color:var(--accent);border:0;padding
 .award-carousel .award-track .award-winner{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
 .award-carousel .award-track .custom-player{max-width:100%;white-space:normal;text-align:left;overflow-wrap:anywhere;color:var(--text)}
 .custom-player:hover{text-decoration:underline}
-#custom-profile{width:min(720px,95vw);max-height:88dvh;padding:24px;color:var(--text);background:var(--panel);border:1px solid var(--border);border-top:3px solid var(--accent);overflow:auto}
+#custom-profile{width:min(1040px,95vw);max-height:88dvh;padding:24px;color:var(--text);background:var(--panel);border:1px solid var(--border);border-top:3px solid var(--accent);overflow:auto}
+#custom-profile .custom-metrics:not(.custom-averages){grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:880px){
+  #custom-profile{padding:16px}
+  #custom-profile .custom-metrics:not(.custom-averages){grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 #custom-profile::backdrop{background:#070b10cc}
 #custom-profile form{float:right}
 #custom-profile h2{overflow-wrap:anywhere;text-transform:none}
@@ -1804,7 +1809,7 @@ button.history-player:is(:hover,:focus-visible)>span{color:var(--accent);text-de
 }
 .profile-awards h3{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .profile-awards h3 span{font-size:15px;color:#f3ce70;text-transform:none}
-.profile-awards ul{list-style:none;margin:10px 0 6px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:7px}
+.profile-awards ul{list-style:none;margin:10px 0 6px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:7px}
 .profile-awards li{
   display:flex;align-items:center;gap:8px;padding:9px 12px;background:linear-gradient(110deg,#352e21,#171c24);
   border:1px solid #51452d;border-left:2px solid #eac36a;font:700 16px var(--ui);
@@ -1899,3 +1904,10 @@ button.recent-match:hover,button.recent-match:focus-visible{outline:2px solid va
 .profile-match:is(:hover,:focus-within)>td{background:#332c20}
 .profile-match button{background:none;border:0;padding:0;color:var(--accent);font:inherit;text-transform:none;cursor:pointer}
 .profile-match:is(:hover,:focus-within) button{text-decoration:underline}
+
+.leetify-clock{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:8px 14px;background:#11171f;border:1px solid var(--border);
+  color:#d9e1ec;font-weight:600;line-height:1.2
+}
+.leetify-clock strong{color:var(--accent);font-size:1.3em;font-variant-numeric:tabular-nums;white-space:nowrap}

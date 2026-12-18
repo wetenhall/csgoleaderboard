@@ -1891,6 +1891,21 @@ if (typeof document !== 'undefined') (() => {
     await publish(next,'Confirm match teams and map');
     say(next.customSession?'Match confirmed. Click Match finished after playing. Automatic checks start after 70 minutes.':'Match confirmed. Save the score in Fixtures after playing.');
   }
+  async function readMatchStatus(session){
+    if(!isOrganiser() || current.customSession?.id!==session.id)return;
+    const file=await request('GET');
+    if(file.sha===fileSha)return;
+    const latest=openTracking(JSON.parse(decode(file.content)));
+    const active=latest.customSession;
+    if(active?.id!==session.id){
+      const result=latest.matches.find(m=>m.id===session.fixture)?.result;
+      return result && Date.parse(result.recordedAt)>=Date.parse(session.at)
+        ?'Result saved · Reload to view scores':'Match changed · Reload to update';
+    }
+    if(active.leetifyError)return 'Check Leetify link in Fixtures';
+    if(active.finishedAt!==session.finishedAt || active.leetifyMatchId!==session.leetifyMatchId)
+      return 'Tracking changed · Reload to update';
+  }
   async function finishMatch(displayed){
     const session=current.customSession;
     if(!isOrganiser() || busy || spinning || current!==displayed || !session || session.finishedAt ||
@@ -1904,7 +1919,7 @@ if (typeof document !== 'undefined') (() => {
     selectTab($('tab-history'));
     featureUI.openHistoryMatch(target);
   }
-  gameNightUI=createGameNightTools({finishMatch,openHistoryMatch,randomiseMatch,toggleSingleConfirmation,saveServer:async address=>{if(locked || spinning)throw Error('Finish or reset the current draw before updating the match server.');const next=structuredClone(current);Object.assign(next,parseServerConnection(address));await publish(next,'Update published match server');},getData:()=>current,getDraft:()=>draw,isOrganiser:()=>isOrganiser(),isBusy:()=>busy || spinning,refreshDraft:configureDraw,getMaps:selectedMaps,getVoteEvent:()=>loadedDiscordEvent?.id || (rematchSource?current.discordEventId:null),startMapVote:(id,method,maps)=>requestDiscordMapVote(discordEventConfig(),id,method,maps),readMapVote:async id=>(await readPublishedDiscordEvents(discordEventConfig())).data.events.find(event=>event.id===id)?.mapVoteRequest,setMapMethod:method=>{if(!draw || busy || spinning)return;drawnMap=null;draw.mapVeto=[];if(method)draw.mapMethod=method;else delete draw.mapMethod;if(['wheel','case','player-vote'].includes(method)){$('draw-animation').value=method==='player-vote'?'case':method;$('draw-animation').onchange();}configureDraw();controls();},setMap:map=>{drawnMap=map;configureDraw();controls();},notify:say,beginRematch:()=>{
+  gameNightUI=createGameNightTools({readMatchStatus,finishMatch,openHistoryMatch,randomiseMatch,toggleSingleConfirmation,saveServer:async address=>{if(locked || spinning)throw Error('Finish or reset the current draw before updating the match server.');const next=structuredClone(current);Object.assign(next,parseServerConnection(address));await publish(next,'Update published match server');},getData:()=>current,getDraft:()=>draw,isOrganiser:()=>isOrganiser(),isBusy:()=>busy || spinning,refreshDraft:configureDraw,getMaps:selectedMaps,getVoteEvent:()=>loadedDiscordEvent?.id || (rematchSource?current.discordEventId:null),startMapVote:(id,method,maps)=>requestDiscordMapVote(discordEventConfig(),id,method,maps),readMapVote:async id=>(await readPublishedDiscordEvents(discordEventConfig())).data.events.find(event=>event.id===id)?.mapVoteRequest,setMapMethod:method=>{if(!draw || busy || spinning)return;drawnMap=null;draw.mapVeto=[];if(method)draw.mapMethod=method;else delete draw.mapMethod;if(['wheel','case','player-vote'].includes(method)){$('draw-animation').value=method==='player-vote'?'case':method;$('draw-animation').onchange();}configureDraw();controls();},setMap:map=>{drawnMap=map;configureDraw();controls();},notify:say,beginRematch:()=>{
     if(!isOrganiser() || busy || spinning || current.format!=='single')return;
     if(current.teamSize>maxSetupSize){say('Rematches support up to 10 players per team.');return;}
     if((draw || remaining.length) && !confirm('Replace the unpublished draw with a rematch?'))return;

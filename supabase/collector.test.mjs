@@ -89,3 +89,25 @@ test('automatic scan slots follow confirmation and finish independently',()=>{
   assert.equal(range(81,101).length,20);
   assert.deepEqual(range(101,250),Array.from({length:40},(_,i)=>103+i*3));
 });
+test('admin countdown matches the next collector slot at every minute boundary',async()=>{
+  const {nextLeetifyCheck,checkClock}=await import('../game-night.js');
+  const base=Date.parse('2026-12-18T12:00:00Z');
+  const s={at:new Date(base+12345).toISOString()};
+  for(const finished of [false,true]){
+    if(finished)s.finishedAt=new Date(base+80*60000+12345).toISOString();
+    let next=null;
+    for(let i=1450;i>=0;i--){
+      const now=base+i*60000;
+      assert.equal(nextLeetifyCheck(s,now),next);
+      if(pollDue(s,now))next=now;
+      assert.equal(nextLeetifyCheck(s,now-1),next);
+    }
+  }
+  s.leetifyMatchId='linked';
+  assert.equal(nextLeetifyCheck(s,base+1),base+60000);
+  s.leetifyError='invalid';
+  assert.equal(nextLeetifyCheck(s,base),null);
+  assert.equal(checkClock(70*60000),'01:10:00');
+  assert.equal(checkClock(59001),'01:00');
+  assert.equal(checkClock(1),'00:01');
+});
