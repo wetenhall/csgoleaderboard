@@ -46,7 +46,11 @@ test('multi-kill awards count rounds and history only ranks a single verified ga
   assert.deepEqual(awards.slice(8).map(a=>a.winners.map(p=>p.id)),[[],['b'],['a'],['b'],['a'],['a','b']]);
   assert.equal(awards[10].metric,'4 2K rounds');
   const match=steamPlayerAwards(customTotals({players,games:[games[0]]}),1,{singleMatch:true});
-  assert.equal(match.length,8);
+  assert.equal(match.length,12);
+  assert.deepEqual(match.slice(8).map(a=>a.title),['Quad Killer','Triple Threat','Double Trouble','Survivor']);
+  assert.deepEqual(match.slice(8).map(a=>a.winners.map(p=>p.id)),[[],['b'],['a'],['a']]);
+  assert.equal(match[10].metric,'2 2K rounds');
+  assert.equal(match[11].metric,'3 deaths');
   assert.equal(match[0].winners[0].id,'a');
   assert.equal(match[0].winners[0].kills,10);
   assert.equal(match[7].winners.length,0);

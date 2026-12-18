@@ -210,15 +210,16 @@ function steamPlayerAwards(rows,minimum,{singleMatch=false}={}){
     award('The Ace','','Most five-kill rounds.',players.filter(p=>p.aces>0),
       p=>[p.aces],p=>p.aces+(p.aces===1?' ace':' aces'),'Awaiting an ace')
   ];
-  if(singleMatch)return awards;
   for(const [count,title] of [[4,'Quad Killer'],[3,'Triple Threat'],[2,'Double Trouble']]){
     const key='multi'+count+'k';
     awards.push(award(title,'','Most '+count+'-kill rounds.',players.filter(p=>p[key]>0),
       p=>[p[key]],p=>p[key]+' '+count+'K round'+(p[key]===1?'':'s'),'Awaiting a '+count+'K'));
   }
+  awards.push(award('Survivor','',singleMatch?'Fewest deaths in this match.':'Fewest deaths per game.',
+    players,p=>[-p.deaths/p.games],p=>singleMatch?p.deaths+(p.deaths===1?' death':' deaths'):
+      (p.deaths/p.games).toFixed(1)+' deaths/game'));
+  if(singleMatch)return awards;
   return awards.concat(
-    award('Survivor','','Fewest deaths per game.',players,p=>[-p.deaths/p.games],
-      p=>(p.deaths/p.games).toFixed(1)+' deaths/game'),
     award('Winner Winner','','Highest win percentage.',players.filter(p=>p.wins>0),p=>[p.wins/p.games],
       p=>Number((100*p.wins/p.games).toFixed(1))+'% wins','Awaiting a win'),
     award('Veteran','','Most games played.',players,p=>[p.games],p=>p.games+(p.games===1?' game':' games'))
