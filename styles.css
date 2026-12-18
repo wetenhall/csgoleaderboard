@@ -1881,7 +1881,7 @@ button.history-player:is(:hover,:focus-visible)>span{color:var(--accent);text-de
 
 /* Keep the left-aligned score readable even on bright maps. */
 .recent-match.has-map-image{
-  background-image:linear-gradient(105deg,rgba(7,11,17,.91),rgba(7,11,17,.72) 62%,rgba(7,11,17,.63)),var(--map-image);
+  background-image:linear-gradient(105deg,rgba(7,11,17,.91),rgba(7,11,17,.72) 62%,rgba(7,11,17,.69)),var(--map-image);
   background-position:center;
   background-size:cover;
   color:#fff;
