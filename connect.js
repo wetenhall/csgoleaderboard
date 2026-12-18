@@ -1,6 +1,8 @@
 (()=>{
   const byId=id=>document.getElementById(id);
-  const dialog=byId('connect-dialog'),status=byId('status'),panel=byId('connection');
+  const dialog=byId('connect-dialog'),panel=byId('connection');
+  // The leaderboard has a separate status element outside this dialog.
+  const status=dialog?.querySelector?.('[role="status"]')||byId('status');
   const launch=byId('launch'),copy=byId('copy'),command=byId('command');
   let generation=0;
   const query=new URLSearchParams(location.search);
