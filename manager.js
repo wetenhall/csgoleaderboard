@@ -284,6 +284,9 @@ function openTracking(data){
 }
 function storeTracking(data){
   const next=structuredClone(data);
+  // A Discord server password belongs only to the player's local join dialog.
+  if(next.serverPassword && next.serverAddress)next.serverRequiresPassword=true;
+  delete next.serverPassword;
   if(next.customSession){
     next.cloudSession=next.customSession;
     delete next.customSession;
@@ -403,7 +406,7 @@ function updateGameHistory(data,resolve){
   }
   data.autoHistoryId??=crypto.randomUUID();
   const snapshot={...data};
-  for(const key of ['history','savedDraws','autoHistoryId','activeMatchId','customSession','resultRevisions','serverAddress','serverPassword','leetifyProfiles','importAliases','verifiedRoster','savedPlayers'])delete snapshot[key];
+  for(const key of ['history','savedDraws','autoHistoryId','activeMatchId','customSession','resultRevisions','serverAddress','serverPassword','serverSetupAt','serverSyncDisabled','serverRequiresPassword','leetifyProfiles','importAliases','verifiedRoster','savedPlayers'])delete snapshot[key];
   const partial=!state.final?.winner || state.matches.some(m=>!m.skipped && !m.result);
   const title=(data.headers?.banner || data.name || 'Game')+(data.format==='single'?' · '+(played[0].map||'Single game'):'');
   data.history=[...previous,{id:data.autoHistoryId,title:title.slice(0,120),archivedAt:new Date().toISOString(),partial,tournament:structuredClone(snapshot)}];
@@ -614,7 +617,16 @@ if (typeof document !== 'undefined') (() => {
     if(next.discordEventId && next.verifiedRoster){
       for(const p of next.teams.flatMap(t=>t.players))if(next.verifiedRoster[p.name]===null)p.guest=true;
     }
-    if(newDraw)prepareUpcomingSingle(next);
+    if(newDraw){
+      prepareUpcomingSingle(next);
+      if(next.format==='single'){
+        next.serverSetupAt=new Date().toISOString();
+        next.serverAddress='';
+        delete next.serverPassword;
+        delete next.serverSyncDisabled;
+        delete next.serverRequiresPassword;
+      }
+    }
     if(next.activeMatchId){const active=resolveTournament(next).matches.find(m=>m.id===next.activeMatchId);if(!active || active.result || active.skipped || !active.ids.every(Boolean))delete next.activeMatchId;}
     if(next.customSession && (next.customSession.fixture!==next.activeMatchId || next.gameProvider==='faceit'))delete next.customSession;
     validateData(next, resolveTournament);
@@ -770,6 +782,11 @@ if (typeof document !== 'undefined') (() => {
       next.headers.registrationDescription=$('option-registration-description').value.trim() || 'Enter your player name to register for the next tournament.';
       next.registrationEnabled=$('option-registration').checked;
       next.serverAddress=validServerAddress($('option-server').value);
+      if(next.serverAddress!==(current.serverAddress||'')){
+        delete next.serverPassword;
+        delete next.serverRequiresPassword;
+        next.serverSyncDisabled=true;
+      }
       await publish(next,'Update page settings');
       if(draw){draw.headers=structuredClone(current.headers);draw.registrationEnabled=current.registrationEnabled;draw.serverAddress=current.serverAddress;}
       say('Settings saved to GitHub. The public page updates after deployment.');
@@ -1919,7 +1936,12 @@ if (typeof document !== 'undefined') (() => {
     selectTab($('tab-history'));
     featureUI.openHistoryMatch(target);
   }
-  gameNightUI=createGameNightTools({readMatchStatus,finishMatch,openHistoryMatch,randomiseMatch,toggleSingleConfirmation,saveServer:async address=>{if(locked || spinning)throw Error('Finish or reset the current draw before updating the match server.');const next=structuredClone(current);Object.assign(next,parseServerConnection(address));await publish(next,'Update published match server');},getData:()=>current,getDraft:()=>draw,isOrganiser:()=>isOrganiser(),isBusy:()=>busy || spinning,refreshDraft:configureDraw,getMaps:selectedMaps,getVoteEvent:()=>loadedDiscordEvent?.id || (rematchSource?current.discordEventId:null),startMapVote:(id,method,maps)=>requestDiscordMapVote(discordEventConfig(),id,method,maps),readMapVote:async id=>(await readPublishedDiscordEvents(discordEventConfig())).data.events.find(event=>event.id===id)?.mapVoteRequest,setMapMethod:method=>{if(!draw || busy || spinning)return;drawnMap=null;draw.mapVeto=[];if(method)draw.mapMethod=method;else delete draw.mapMethod;if(['wheel','case','player-vote'].includes(method)){$('draw-animation').value=method==='player-vote'?'case':method;$('draw-animation').onchange();}configureDraw();controls();},setMap:map=>{drawnMap=map;configureDraw();controls();},notify:say,beginRematch:()=>{
+  gameNightUI=createGameNightTools({readMatchStatus,finishMatch,openHistoryMatch,randomiseMatch,toggleSingleConfirmation,saveServer:async address=>{if(locked || spinning)throw Error('Finish or reset the current draw before updating the match server.');const next=structuredClone(current);const parsed=parseServerConnection(address);
+    next.serverRequiresPassword=!!parsed.serverPassword || !!(parsed.serverAddress && parsed.serverAddress===current.serverAddress && (current.serverRequiresPassword||current.serverPassword));
+    next.serverAddress=parsed.serverAddress;
+    delete next.serverPassword;
+    next.serverSyncDisabled=true;
+    await publish(next,'Update published match server');},getData:()=>current,getDraft:()=>draw,isOrganiser:()=>isOrganiser(),isBusy:()=>busy || spinning,refreshDraft:configureDraw,getMaps:selectedMaps,getVoteEvent:()=>loadedDiscordEvent?.id || (rematchSource?current.discordEventId:null),startMapVote:(id,method,maps)=>requestDiscordMapVote(discordEventConfig(),id,method,maps),readMapVote:async id=>(await readPublishedDiscordEvents(discordEventConfig())).data.events.find(event=>event.id===id)?.mapVoteRequest,setMapMethod:method=>{if(!draw || busy || spinning)return;drawnMap=null;draw.mapVeto=[];if(method)draw.mapMethod=method;else delete draw.mapMethod;if(['wheel','case','player-vote'].includes(method)){$('draw-animation').value=method==='player-vote'?'case':method;$('draw-animation').onchange();}configureDraw();controls();},setMap:map=>{drawnMap=map;configureDraw();controls();},notify:say,beginRematch:()=>{
     if(!isOrganiser() || busy || spinning || current.format!=='single')return;
     if(current.teamSize>maxSetupSize){say('Rematches support up to 10 players per team.');return;}
     if((draw || remaining.length) && !confirm('Replace the unpublished draw with a rematch?'))return;
@@ -1951,8 +1973,39 @@ if (typeof document !== 'undefined') (() => {
   });
   let lastViewerCheck=null, viewerChecking=false;
   function viewerStatus(message){$('viewer-update').textContent=message;}
+  // An organiser can stay on the Match tab while Discord fills the address.
+  // Adopt only a server-only revision, and never replace a draft or open editor.
+  function awaitingServer(){
+    return isOrganiser() && !localPreview && fileSha && current.format==='single' &&
+      current.discordEventId && current.gameProvider!=='faceit' && !current.serverAddress &&
+      !current.serverSyncDisabled && current.matches.length===1 && !current.matches[0].result &&
+      !current.matches[0].hiddenFromTimeline && !busy && !spinning && !locked && !draw &&
+      !$('options-dialog').open && !$('archive-dialog').open &&
+      !document.querySelector('[data-server-editor]:not([hidden])');
+  }
+  async function checkServerUpdate(){
+    viewerChecking=true;
+    const before=fileSha;
+    try{
+      const file=await request('GET');
+      if(file.sha===before || before!==fileSha || !awaitingServer())return;
+      const next=validateData(JSON.parse(decode(file.content)),resolveTournament);
+      if(!next.serverAddress || next.serverPassword)return;
+      const withoutServer=({serverAddress,serverRequiresPassword,...other})=>JSON.stringify(other);
+      if(withoutServer(next)!==withoutServer(current)){
+        viewerStatus('Server details and match data changed. Reload saved data when ready.');
+        return;
+      }
+      current=next;
+      fileSha=file.sha;
+      gameNightUI?.render();
+      viewerStatus('Server added from Discord.');
+    }catch{viewerStatus('Could not check for a server. Retrying in 30 seconds.');}
+    finally{viewerChecking=false;}
+  }
   async function checkViewerUpdates() {
     if(viewerChecking || document.hidden)return;
+    if(awaitingServer())return checkServerUpdate();
     if(isOrganiser() || busy || spinning || locked || draw || $('options-dialog').open || $('archive-dialog').open){viewerStatus('Automatic updates paused while organising or editing. Reload saved data when ready.');return;}
     viewerChecking=true;
     try{

@@ -482,8 +482,21 @@ function createGameNightTools({readMatchStatus,finishMatch,openHistoryMatch,save
     if(data.teams.length)actions.append(copyButton('Copy match details for Discord',()=>discordMatchText(getData(),resolveTournament)));
     if(data.serverAddress){
       const connection=parseServerConnection(serverConnectionCommand(data)),connect=element('a','connect-launch match-connect','Connect to match');connect.dataset.matchConnect='';connectButton=connect;
-      connect.href='steam://connect/'+connection.serverAddress+(connection.serverPassword?'/'+encodeURIComponent(connection.serverPassword):'');
-      actions.append(copyButton('Copy server connection',()=>serverConnectionCommand(getData())));
+      if(data.serverRequiresPassword || data.serverPassword){
+        const query=new URLSearchParams({connect:'1'});
+        if(data.discordEventId)query.set('event',data.discordEventId);
+        if(data.serverSetupAt)query.set('draw',data.serverSetupAt);
+        connect.href='?'+query+'#leaderboard';
+        connect.addEventListener('click',event=>{
+          if(!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&window.openPrivateMatch){
+            event.preventDefault();
+            window.openPrivateMatch(query);
+          }
+        });
+      }else{
+        connect.href='steam://connect/'+connection.serverAddress;
+        actions.append(copyButton('Copy server connection',()=>serverConnectionCommand(getData())));
+      }
     }
     if(data.format==='single' && data.matches.length===1 && data.matches[0].map && !data.matches[0].result){
       const confirm=makeButton(data.activeMatchId?'Undo confirmation':'Confirm match',()=>toggleSingleConfirmation(data));
@@ -517,14 +530,15 @@ function createGameNightTools({readMatchStatus,finishMatch,openHistoryMatch,save
     if(data.format==='single' && data.teams.length){
       const form=element('form','setup-card');form.dataset.serverEditor='';form.id='match-server-editor';
       const toggle=makeButton('Add server',()=>{serverEditorOpen=!serverEditorOpen;controls();if(serverEditorOpen)form.querySelector('input').focus();});toggle.dataset.serverToggle='';toggle.setAttribute('aria-controls',form.id);toggle.classList.remove('secondary');actions.append(toggle);
-      form.append(element('h3','','Match server'),element('p','rules','Once your game server is ready, add its address here. Saving updates Connect to match in Discord. Paste the full connect command, including a password if required. These details are published for players on the website and in its public repository. Leave blank to remove them.'));
-      const label=element('label','','Server connection details'),input=document.createElement('input');input.value=data.serverAddress?serverConnectionCommand(data):'';input.placeholder='server.example.com:27015';input.maxLength=450;input.autocomplete='off';label.append(input);
+      form.append(element('h3','','Match server'),element('p','rules','Post the connect command in #private-matches or enter it here. Only the address, port and password requirement are public. Players enter the password privately when joining. Save a blank field to clear the server and stop automatic updates for this match.'));
+      const label=element('label','','Server connection details'),input=document.createElement('input');input.value=data.serverAddress?serverConnectionCommand({serverAddress:data.serverAddress}):'';input.placeholder='server.example.com:27015';input.maxLength=450;input.autocomplete='off';label.append(input);
       const status=element('p','rules');status.setAttribute('role','status');const serverActions=element('div','setup-navigation'),save=element('button','','Save server details');save.type='submit';serverActions.append(save);form.append(label,status,serverActions);
       form.onsubmit=async event=>{
         event.preventDefault();
         if(!isOrganiser() || isBusy())return;
         try {
-          await saveServer(input.value);
+          const value=input.value;input.value='';
+          await saveServer(value);
           serverEditorOpen=false;
           controls();
           $('panel-leaderboard').querySelector('[data-server-toggle]')?.focus();
