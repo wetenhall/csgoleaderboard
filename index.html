@@ -99,14 +99,14 @@ Another player"></textarea></label>
 <button class="secondary" type="button" aria-pressed="true" data-period="all">All-time player records</button>
 <button class="secondary" type="button" aria-pressed="false" data-period="current">Current tournament</button>
 </div>
-<section class="awards-section" id="award-carousel" aria-roledescription="carousel" aria-labelledby="award-heading">
+<section class="awards-section award-carousel" id="award-carousel" aria-roledescription="carousel" aria-labelledby="award-heading">
 <div class="section-heading"><h2 id="award-heading">Player bragging rights</h2><span id="award-minimum"></span>
 <div class="award-controls" hidden>
-<button class="secondary" type="button" id="award-prev" aria-label="Previous award" aria-controls="player-awards">‹</button>
-<button class="secondary" type="button" id="award-play" aria-controls="player-awards">Pause</button>
-<button class="secondary" type="button" id="award-next" aria-label="Next award" aria-controls="player-awards">›</button>
+<button class="secondary award-prev" type="button" id="award-prev" aria-label="Previous award" aria-controls="player-awards">‹</button>
+<button class="secondary award-play" type="button" id="award-play" aria-controls="player-awards">Pause</button>
+<button class="secondary award-next" type="button" id="award-next" aria-label="Next award" aria-controls="player-awards">›</button>
 </div></div>
-<div id="player-awards" class="awards-grid"></div></section>
+<div id="player-awards" class="awards-grid award-track"></div></section>
 <section><div class="section-heading"><h2>Steam players</h2><span id="custom-status" role="status">Loading…</span></div>
 <p class="rules">Only players who sign in through Steam appear here. Stats count verified custom games hosted on this site. Players are ranked by wins, then kills.</p>
 <label class="custom-search">Find a player <input id="custom-search" type="search" placeholder="Search Steam names" autocomplete="off"></label>

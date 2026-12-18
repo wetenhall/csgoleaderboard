@@ -196,10 +196,10 @@ function playerAwards(players) {
     award('Respawn Regular','💀','Most deaths per recorded game.',players,r=>[r.deaths/r.games],r=>(r.deaths/r.games).toFixed(1)+' deaths/game')
   ];
 }
-function steamPlayerAwards(rows,minimum){
+function steamPlayerAwards(rows,minimum,{singleMatch=false}={}){
   const players=rows.filter(p=>p.games>=minimum);
   const kd=p=>p.deaths?p.kills/p.deaths:Infinity;
-  return [
+  const awards=[
     ...playerAwards(players),
     award('Damage Dealer','','Highest average damage per round.',players.filter(p=>p.adrCount>=minimum),
       p=>[p.adrSum/p.adrCount],p=>(p.adrSum/p.adrCount).toFixed(2)+' ADR'),
@@ -210,6 +210,19 @@ function steamPlayerAwards(rows,minimum){
     award('The Ace','','Most five-kill rounds.',players.filter(p=>p.aces>0),
       p=>[p.aces],p=>p.aces+(p.aces===1?' ace':' aces'),'Awaiting an ace')
   ];
+  if(singleMatch)return awards;
+  for(const [count,title] of [[4,'Quad Killer'],[3,'Triple Threat'],[2,'Double Trouble']]){
+    const key='multi'+count+'k';
+    awards.push(award(title,'','Most '+count+'-kill rounds.',players.filter(p=>p[key]>0),
+      p=>[p[key]],p=>p[key]+' '+count+'K round'+(p[key]===1?'':'s'),'Awaiting a '+count+'K'));
+  }
+  return awards.concat(
+    award('Survivor','','Fewest deaths per game.',players,p=>[-p.deaths/p.games],
+      p=>(p.deaths/p.games).toFixed(1)+' deaths/game'),
+    award('Winner Winner','','Highest win percentage.',players.filter(p=>p.wins>0),p=>[p.wins/p.games],
+      p=>Number((100*p.wins/p.games).toFixed(1))+'% wins','Awaiting a win'),
+    award('Veteran','','Most games played.',players,p=>[p.games],p=>p.games+(p.games===1?' game':' games'))
+  );
 }
 function tournamentAwards(data) {
   const totals=new Map(data.teams.map(team=>[team.id,{...team,games:0,wins:0,difference:0,streak:0,conceded:0,biggestWin:0,closeWins:0,giantWins:0}]));

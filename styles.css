@@ -1640,8 +1640,8 @@ body:has(#tab-stats[aria-selected=true]) :is(.intro,.overview){display:none}
 .custom-scroll :is(td,th){padding:10px;text-align:right}
 .custom-scroll :is(td,th):first-child{text-align:left}
 button.custom-player{background:transparent;color:var(--accent);border:0;padding:4px 0;text-transform:none;font:700 18px var(--ui);letter-spacing:normal;cursor:pointer}
-:is(#player-awards,.match-mvp) .award-winner{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
-:is(#player-awards,.match-mvp) .custom-player{max-width:100%;white-space:normal;text-align:left;overflow-wrap:anywhere;color:var(--text)}
+.award-carousel .award-track .award-winner{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.award-carousel .award-track .custom-player{max-width:100%;white-space:normal;text-align:left;overflow-wrap:anywhere;color:var(--text)}
 .custom-player:hover{text-decoration:underline}
 #custom-profile{width:min(720px,95vw);max-height:88dvh;padding:24px;color:var(--text);background:var(--panel);border:1px solid var(--border);border-top:3px solid var(--accent);overflow:auto}
 #custom-profile::backdrop{background:#070b10cc}
@@ -1718,65 +1718,73 @@ button.history-player:is(:hover,:focus-visible)>span{color:var(--accent);text-de
 .past-teams thead th:last-child{width:12%}
 }
 /* Steam player medals */
-:is(#player-awards,.match-mvp) .award-card{
+.award-carousel .award-track .award-card{
   --gold:#f3ce70;--edge:#a88646;
   display:flex;flex-direction:column;align-items:center;text-align:center;
   container-type:inline-size;padding:24px 18px 22px;border:0;border-top:3px solid var(--gold);
   box-shadow:none;isolation:isolate;
   background:radial-gradient(ellipse 90% 52% at 50% 37%,#574325 0%,transparent 85%),linear-gradient(#21252c,#131820);
 }
-:is(#player-awards,.match-mvp) .award-card::before{
+.award-carousel .award-track .award-card::before{
   content:"";position:absolute;inset:7px;pointer-events:none;border:1px solid var(--edge);
   --line:linear-gradient(var(--gold) 0 0);
   background:var(--line) left top,var(--line) right top,var(--line) left bottom,var(--line) right bottom,
     var(--line) top left,var(--line) top right,var(--line) bottom left,var(--line) bottom right;
   background-repeat:no-repeat;background-size:18px 2px,18px 2px,18px 2px,18px 2px,2px 18px,2px 18px,2px 18px,2px 18px;
 }
-:is(#player-awards,.match-mvp) .award-stars{display:flex;align-items:center;gap:8px;color:var(--gold);font:14px/1 sans-serif}
-:is(#player-awards,.match-mvp) .award-stars span{font-size:24px}
-:is(#player-awards,.match-mvp) .award-title{display:block;color:#fff3dc;font-size:clamp(19px,8.3cqi,28px);letter-spacing:.035em;margin:9px 0 16px;line-height:1.1}
-:is(#player-awards,.match-mvp) .award-winner{flex:1;width:100%;align-items:center;justify-content:center;margin:0 0 16px}
-:is(#player-awards,.match-mvp) .award-winner.shared{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;align-content:center;row-gap:18px}
-:is(#player-awards,.match-mvp) .shared>span{grid-column:1/-1;color:var(--gold);text-transform:uppercase;letter-spacing:.14em;font-size:14px}
-:is(#player-awards,.match-mvp) button.custom-player{
+.award-carousel .award-track .award-stars{display:flex;align-items:center;gap:8px;color:var(--gold);font:14px/1 sans-serif}
+.award-carousel .award-track .award-stars span{font-size:24px}
+.award-carousel .award-track .award-title{display:block;color:#fff3dc;font-size:clamp(19px,8.3cqi,28px);letter-spacing:.035em;margin:9px 0 16px;line-height:1.1}
+.award-carousel .award-track .award-winner{flex:1;width:100%;align-items:center;justify-content:center;margin:0 0 16px}
+.award-carousel .award-track .award-winner.shared{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;align-content:center;row-gap:18px}
+.award-carousel .award-track .shared>span{grid-column:1/-1;color:var(--gold);text-transform:uppercase;letter-spacing:.14em;font-size:14px}
+.award-carousel .award-track button.custom-player{
   flex-direction:column;gap:10px;width:100%;padding:0;text-align:center;
   font:700 clamp(22px,11cqi,36px)/1.1 var(--ui);text-decoration:none;
 }
-:is(#player-awards,.match-mvp) button.custom-player>span:last-child{max-width:100%;overflow-wrap:anywhere}
-:is(#player-awards,.match-mvp) button.custom-player:is(:hover,:focus-visible){color:var(--gold)}
-:is(#player-awards,.match-mvp) .shared button.custom-player{font-size:clamp(16px,6.5cqi,22px)}
+.award-carousel .award-track button.custom-player>span:last-child{max-width:100%;overflow-wrap:anywhere}
+.award-carousel .award-track button.custom-player:is(:hover,:focus-visible){color:var(--gold)}
+.award-carousel .award-track .shared button.custom-player{font-size:clamp(16px,6.5cqi,22px)}
 .award-medal{position:relative;width:min(83%,212px);aspect-ratio:200/168;background:center/contain no-repeat url("assets/images/award-laurels.svg")}
 .shared .award-medal{width:100%}
 .award-medal .steam-portrait{position:absolute;top:4.76%;left:15%;width:70%;height:auto;aspect-ratio:1;border-radius:50%;border:2px solid var(--gold);font-size:16cqi}
 .award-medal .steam-portrait img{border:3px solid #15191f;border-radius:50%;object-fit:cover}
 .award-medal::after{content:"★";position:absolute;left:41%;bottom:0;width:18%;aspect-ratio:1;display:grid;place-items:center;background:linear-gradient(#ffe69e,#b4883c);color:#322512;border-radius:50%;box-shadow:0 0 0 3px #161a21,inset 0 0 0 2px #80612d;font:clamp(14px,7cqi,24px)/1 sans-serif}
 .shared .award-medal::after{font-size:4cqi}
-:is(#player-awards,.match-mvp) .award-metric{width:85%;margin:0;padding:14px 0 0;border-top:1px solid #967746;color:#fff3dc;font:700 15px/1.3 var(--ui);letter-spacing:.06em;text-transform:uppercase}
-:is(#player-awards,.match-mvp) .award-metric strong{display:block;color:var(--gold);font-size:clamp(38px,17cqi,56px);line-height:1}
-:is(#player-awards,.match-mvp) .award-rule{margin:7px 0 0;line-height:1.3;color:#b3b9c2;font-size:13px}
-:is(#player-awards,.match-mvp) .award-pending{--gold:#b4bfcb;--edge:#53606e;background:#1a2028}
-:is(#player-awards,.match-mvp) .award-pending .award-winner{min-height:70px}
+.award-carousel .award-track .award-metric{width:85%;margin:0;padding:14px 0 0;border-top:1px solid #967746;color:#fff3dc;font:700 15px/1.3 var(--ui);letter-spacing:.06em;text-transform:uppercase}
+.award-carousel .award-track .award-metric strong{display:block;color:var(--gold);font-size:clamp(38px,17cqi,56px);line-height:1}
+.award-carousel .award-track .award-rule{margin:7px 0 0;line-height:1.3;color:#b3b9c2;font-size:13px}
+.award-carousel .award-track .award-pending{--gold:#b4bfcb;--edge:#53606e;background:#1a2028}
+.award-carousel .award-track .award-pending .award-winner{min-height:70px}
 
 .history-results{display:grid;grid-template-columns:minmax(0,1fr);align-items:center}
-.match-mvp{margin:16px auto 0;width:min(320px,calc(100% - 24px))}
-@media(min-width:900px){
-  .history-results:has(.match-mvp){grid-template-columns:minmax(265px,26%) minmax(0,1fr)}
-  .match-mvp{margin:16px 0 16px 16px;width:calc(100% - 16px)}
-}
+.history-results .award-carousel{min-width:0;margin:0;padding:12px 16px}
 
 /* One swipeable row, with room for the keyboard focus outline. */
-#award-carousel .section-heading{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px}
-#award-carousel .award-controls:not([hidden]){display:flex;gap:5px;margin-left:auto}
-#award-carousel .award-controls button{margin:0;min-width:36px;min-height:36px;padding:0 9px;font:700 24px/1 var(--ui)}
-#award-carousel #award-play{min-width:72px;font-size:14px;letter-spacing:.06em}
-#player-awards{
+.award-carousel .section-heading{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px}
+.award-carousel .award-controls:not([hidden]){display:flex;gap:5px;margin-left:auto}
+.award-carousel .award-controls button{margin:0;min-width:36px;min-height:36px;padding:0 9px;font:700 24px/1 var(--ui)}
+.award-carousel .award-controls button.award-play{min-width:72px;font-size:14px;letter-spacing:.06em}
+.award-track{
   --visible:4;display:grid;grid-template-columns:none;grid-auto-flow:column;
   grid-auto-columns:calc((100% + 12px) / var(--visible) - 12px);gap:12px;
   overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;
   scrollbar-width:thin;scrollbar-color:#977744 #12171e;padding-bottom:10px;
 }
-#player-awards .award-card{scroll-snap-align:start}
-@media(max-width:1050px){#player-awards{--visible:3}}
-@media(max-width:800px){#player-awards{--visible:2}}
-@media(max-width:560px){#player-awards{--visible:1}}
-#player-awards .award-pending .award-medal{filter:grayscale(1);opacity:.65}
+.award-track .award-card{scroll-snap-align:start}
+@media(max-width:1050px){.award-track{--visible:3}}
+@media(max-width:800px){.award-track{--visible:2}}
+@media(max-width:560px){.award-track{--visible:1}}
+.award-track .award-pending .award-medal{filter:grayscale(1);opacity:.65}
+
+.award-carousel .award-track .award-winner.many{
+  display:flex;align-items:stretch;justify-content:safe center;max-height:235px;
+  overflow-y:auto;gap:6px;padding:4px;scrollbar-width:thin
+}
+.award-carousel .award-track .many button.custom-player{
+  flex:none;flex-direction:row;gap:10px;text-align:left;font-size:18px
+}
+.many .award-medal{width:44px;flex:none;background:none;aspect-ratio:1}
+.award-carousel .award-track .many button.custom-player{padding:2px 0}
+.many .award-medal .steam-portrait{inset:0;width:100%;font-size:22px}
+.many .award-medal::after{display:none}

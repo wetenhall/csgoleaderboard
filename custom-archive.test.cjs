@@ -25,11 +25,29 @@ test('Steam awards use eligible verified players, measured averages and total K/
     game(p('a',8,6,120,0,0),p('b',10,5,80,null,1))
   ]});
   const awards=steamPlayerAwards(rows,2);
-  assert.equal(awards.length,8);
-  assert.deepEqual(awards.slice(4).map(a=>a.winners.map(w=>w.id)),[['a'],['a'],['b'],['a','b']]);
-  assert.deepEqual(awards.slice(4).map(a=>a.metric),['105.00 ADR','-1.00 Leetify rating','4.00 K/D','1 ace']);
+  assert.equal(awards.length,14);
+  assert.deepEqual(awards.slice(4,8).map(a=>a.winners.map(w=>w.id)),[['a'],['a'],['b'],['a','b']]);
+  assert.deepEqual(awards.slice(4,8).map(a=>a.metric),['105.00 ADR','-1.00 Leetify rating','4.00 K/D','1 ace']);
   const single=steamPlayerAwards(rows,1);
   assert.equal(single[6].metric,'∞ K/D');
   assert.equal(single[7].metric,'3 aces');
   assert.equal(steamPlayerAwards(rows.map(r=>({...r,aces:0})),2)[7].winners.length,0);
+});
+
+test('multi-kill awards count rounds and history only ranks a single verified game',()=>{
+  const {steamPlayerAwards}=require('./manager.js');
+  const player=(id,side,deaths,n)=>({id,side,deaths,kills:10,assists:1,multi2k:n,multi3k:3-n,multi4k:0});
+  const games=[
+    {scores:[13,7],players:[player('a',0,3,2),player('b',1,5,1),player('guest',1,0,50)]},
+    {scores:[13,8],players:[player('a',0,7,2),player('b',1,2,1)]}
+  ];
+  const players={a:'Alex',b:'Bob',c:'Carol'};
+  const awards=steamPlayerAwards(customTotals({players,games}),2);
+  assert.deepEqual(awards.slice(8).map(a=>a.winners.map(p=>p.id)),[[],['b'],['a'],['b'],['a'],['a','b']]);
+  assert.equal(awards[10].metric,'4 2K rounds');
+  const match=steamPlayerAwards(customTotals({players,games:[games[0]]}),1,{singleMatch:true});
+  assert.equal(match.length,8);
+  assert.equal(match[0].winners[0].id,'a');
+  assert.equal(match[0].winners[0].kills,10);
+  assert.equal(match[7].winners.length,0);
 });

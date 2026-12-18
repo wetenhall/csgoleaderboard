@@ -237,8 +237,8 @@ function createTournamentExtras({canClear,verifyClear,getData,isOrganiser,isBusy
       results.append(breakdown);
       card.append(results);
       card.addEventListener('toggle',()=>{
-        if(card.open && !results.querySelector('.match-mvp')){
-          void customArchive.matchMvp(results,result,map,m.ids.map(id=>teamDisplayName(state.teams.get(id))));
+        if(card.open && !results.querySelector('.award-carousel')){
+          void customArchive.matchAwards(results,result,map,m.ids.map(id=>teamDisplayName(state.teams.get(id))));
         }
       });
     }else card.append(breakdown);
