@@ -70,10 +70,25 @@ function playerHonours(players,games,id,rank=steamPlayerAwards){
   }
   return [...counts].sort((a,b)=>b[1]-a[1]);
 }
+function sameArchiveGame(game,result,map){
+  return !!result?.recordedAt && Date.parse(result.recordedAt)===Date.parse(game.date) &&
+    (map || result.importSource?.map)===game.map && game.scores.every((score,i)=>score===result.scores[i]);
+}
+function profileMatchTarget(tournament,game){
+  const targets=[];
+  const matches=m=>!m.hiddenFromTimeline && !m.skipped && sameArchiveGame(game,m.result,m.map);
+  for(const entry of tournament?.history || []){
+    for(const m of entry.tournament.matches){
+      if(matches(m))targets.push({entryId:entry.id,fixture:m.id});
+    }
+  }
+  for(const draw of tournament?.savedDraws || []){
+    if(matches(draw))targets.push({revision:draw.revision});
+  }
+  return targets.length===1?targets[0]:null;
+}
 function tournamentArchive(data,tournament){
-  const games=data.games.filter(game=>tournament?.matches?.some(({result,map})=>
-    result?.recordedAt && Date.parse(result.recordedAt)===Date.parse(game.date) &&
-    (map || result.importSource?.map)===game.map && game.scores.every((score,i)=>score===result.scores[i])));
+  const games=data.games.filter(game=>tournament?.matches?.some(({result,map})=>sameArchiveGame(game,result,map)));
   const ids=new Set(games.flatMap(game=>game.players.map(p=>p.id)));
   const players=Object.fromEntries(Object.entries(data.players).filter(([id])=>ids.has(id)));
   return {...data,games,players};
@@ -95,7 +110,7 @@ function chartData(data,map,metric){
   }).sort((a,b)=>(b.value??-1)-(a.value??-1)||b.games-a.games);
   return {maps,ranks,scale:metric==='rate'?100:Math.max(1,...ranks.map(p=>p.value||0))};
 }
-if(typeof module!=='undefined')module.exports={chartData,playerHonours,tournamentArchive,customTotals,customProfile,customAverages,formatCustomStat};
+if(typeof module!=='undefined')module.exports={profileMatchTarget,chartData,playerHonours,tournamentArchive,customTotals,customProfile,customAverages,formatCustomStat};
 const customArchive=typeof document==='undefined'?null:(()=>{
   const root=document.getElementById('panel-stats');
   const config=document.querySelector('meta[name="custom-archive"]');
@@ -129,7 +144,9 @@ const customArchive=typeof document==='undefined'?null:(()=>{
     for(const choice of filters)choice.setAttribute('aria-pressed',String(choice===button));
     renderPeriod();
   };
-  function setTournament(data){
+  let openHistoryMatch;
+  function setTournament(data,openMatch){
+    openHistoryMatch=openMatch;
     tournament=data;
     if(currentOnly)renderPeriod();
   }
@@ -254,8 +271,7 @@ const customArchive=typeof document==='undefined'?null:(()=>{
     return rosterLoad;
   }
   function historyGame(data,result,map){
-    const games=data.games.filter(g=>Date.parse(g.date)===Date.parse(result.recordedAt) &&
-      g.map===map && g.scores.every((score,i)=>score===result.scores[i]));
+    const games=data.games.filter(g=>sameArchiveGame(g,result,map));
     return games.length===1?games[0]:null;
   }
   async function matchAwards(container,result,map,teams,updateTeams){
@@ -418,6 +434,26 @@ const customArchive=typeof document==='undefined'?null:(()=>{
     inspect(last);
     return section;
   }
+  function profileMatches(games){
+    const grid=table(['Date','Map','Result','K','D','A'],games.map(({game,player,scores,outcome})=>
+      [new Date(game.date).toLocaleDateString(),game.map,outcome+' · '+scores.join('–'),player.kills,player.deaths,player.assists]));
+    grid.querySelectorAll('tbody tr').forEach((row,index)=>{
+      const {game}=games[index];
+      if(!openHistoryMatch || !profileMatchTarget(tournament,game))return;
+      const link=node('button',game.map+' →');
+      link.type='button';
+      link.setAttribute('aria-label','View player scores for '+game.map+' on '+new Date(game.date).toLocaleString('en-GB'));
+      row.className='profile-match';
+      row.cells[1].replaceChildren(link);
+      row.onclick=()=>{
+        const target=profileMatchTarget(tournament,game);
+        if(!target)return;
+        dialog.close();
+        openHistoryMatch(target);
+      };
+    });
+    return grid;
+  }
   function showProfile(id,historyData){
     const data=historyData || archive;
     const row=(historyData?customTotals(data):rows).find(r=>r.id===id);
@@ -446,8 +482,7 @@ const customArchive=typeof document==='undefined'?null:(()=>{
         playerTrend(games),honours,node('h3','Per-game averages'),averages,
         node('p','Each game counts equally. A dash means no data. Missing stats are excluded from that average.'),
         node('h3','Maps'),table(['Map','Games','Wins','K/D'],maps.map(m=>[m.name,m.games,m.wins,ratio(m.kills,m.deaths)])),
-        node('h3','Match history'),table(['Date','Map','Result','K','D','A'],games.map(({game,player,scores,outcome})=>
-          [new Date(game.date).toLocaleDateString(),game.map,outcome+' · '+scores.join('–'),player.kills,player.deaths,player.assists])));
+        node('h3','Match history'),profileMatches(games));
     }
     if(!dialog.open){dialog.showModal();dialog.scrollTop=0;}
   }

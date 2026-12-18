@@ -382,9 +382,9 @@ function createTournamentExtras({canClear,verifyClear,getData,isOrganiser,isBusy
     return box;
   }
   let historySize=null;
-  function openHistoryMatch(entryId,fixture){
+  function openHistoryMatch(target){
     historySize=null;
-    renderHistory(getData(),{entryId,fixture});
+    renderHistory(getData(),target);
   }
   function renderHistory(data,selected) {
     const root=$('cup-history'),entries=[],tournaments=[];
@@ -477,8 +477,9 @@ function createTournamentExtras({canClear,verifyClear,getData,isOrganiser,isBusy
     const more=element('button','secondary');
     more.type='button';
     root.append(more);
-    const selectedIndex=selected && selected.entryId!=null
-      ?items.findIndex(({target})=>target.entryId===selected.entryId && target.fixture===selected.fixture):-1;
+    const selectedIndex=selected?items.findIndex(({target})=>selected.revision!=null
+      ?target.revision===selected.revision
+      :selected.entryId!=null && target.entryId===selected.entryId && target.fixture===selected.fixture):-1;
     let index=0;
     function showMore(){
       const end=Math.min(Math.max(selectedIndex+1,index+(items[0].scored?25:15)),items.length);

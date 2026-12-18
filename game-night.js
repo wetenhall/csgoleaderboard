@@ -467,7 +467,7 @@ function createGameNightTools({openHistoryMatch,saveServer,getData,getDraft,isOr
         if(!match.result)continue;
         const card=element('button','recent-match');
         card.type='button';
-        card.onclick=()=>openHistoryMatch(entry.id,match.id);
+        card.onclick=()=>openHistoryMatch({entryId:entry.id,fixture:match.id});
         setMapBackdrop(card,match.map);
         card.append(element('strong','',match.map || 'Custom match'),
           element('span','',match.ids.map(id=>state.teams.get(id).name).join(' vs ')+' · '+match.result.scores.join(' – ')),

@@ -1894,3 +1894,8 @@ button.recent-match{display:block;text-align:left;font:inherit;text-transform:no
 button.recent-match:hover,button.recent-match:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .recent-match .recent-link{margin:14px 0 0;color:#ffda8f;font-weight:700}
 #cup-history>details{scroll-margin-top:100px}
+
+.profile-match{cursor:pointer}
+.profile-match:is(:hover,:focus-within)>td{background:#332c20}
+.profile-match button{background:none;border:0;padding:0;color:var(--accent);font:inherit;text-transform:none;cursor:pointer}
+.profile-match:is(:hover,:focus-within) button{text-decoration:underline}

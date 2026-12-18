@@ -725,7 +725,7 @@ if (typeof document !== 'undefined') (() => {
   };
   function renderAll() {
     queueMicrotask(syncWatchScreen);
-    if(typeof customArchive!=='undefined')customArchive?.setTournament(current);
+    if(typeof customArchive!=='undefined')customArchive?.setTournament(current,openHistoryMatch);
     renderTournament(current); renderAwards(); renderSchedule(); renderTies(); controls();
     featureUI?.render(current);gameNightUI?.render();
     const registrationOpen=current.registrationEnabled!==false;
@@ -1891,10 +1891,11 @@ if (typeof document !== 'undefined') (() => {
     await publish(next,'Confirm match teams and map');
     say(next.customSession?'Match confirmed. Leetify tracking started.':'Match confirmed. Save the score in Fixtures after playing.');
   }
-  gameNightUI=createGameNightTools({openHistoryMatch(entryId,fixture){
+  function openHistoryMatch(target){
     selectTab($('tab-history'));
-    featureUI.openHistoryMatch(entryId,fixture);
-  },randomiseMatch,toggleSingleConfirmation,saveServer:async address=>{if(locked || spinning)throw Error('Finish or reset the current draw before updating the match server.');const next=structuredClone(current);Object.assign(next,parseServerConnection(address));await publish(next,'Update published match server');},getData:()=>current,getDraft:()=>draw,isOrganiser:()=>isOrganiser(),isBusy:()=>busy || spinning,refreshDraft:configureDraw,getMaps:selectedMaps,getVoteEvent:()=>loadedDiscordEvent?.id || (rematchSource?current.discordEventId:null),startMapVote:(id,method,maps)=>requestDiscordMapVote(discordEventConfig(),id,method,maps),readMapVote:async id=>(await readPublishedDiscordEvents(discordEventConfig())).data.events.find(event=>event.id===id)?.mapVoteRequest,setMapMethod:method=>{if(!draw || busy || spinning)return;drawnMap=null;draw.mapVeto=[];if(method)draw.mapMethod=method;else delete draw.mapMethod;if(['wheel','case','player-vote'].includes(method)){$('draw-animation').value=method==='player-vote'?'case':method;$('draw-animation').onchange();}configureDraw();controls();},setMap:map=>{drawnMap=map;configureDraw();controls();},notify:say,beginRematch:()=>{
+    featureUI.openHistoryMatch(target);
+  }
+  gameNightUI=createGameNightTools({openHistoryMatch,randomiseMatch,toggleSingleConfirmation,saveServer:async address=>{if(locked || spinning)throw Error('Finish or reset the current draw before updating the match server.');const next=structuredClone(current);Object.assign(next,parseServerConnection(address));await publish(next,'Update published match server');},getData:()=>current,getDraft:()=>draw,isOrganiser:()=>isOrganiser(),isBusy:()=>busy || spinning,refreshDraft:configureDraw,getMaps:selectedMaps,getVoteEvent:()=>loadedDiscordEvent?.id || (rematchSource?current.discordEventId:null),startMapVote:(id,method,maps)=>requestDiscordMapVote(discordEventConfig(),id,method,maps),readMapVote:async id=>(await readPublishedDiscordEvents(discordEventConfig())).data.events.find(event=>event.id===id)?.mapVoteRequest,setMapMethod:method=>{if(!draw || busy || spinning)return;drawnMap=null;draw.mapVeto=[];if(method)draw.mapMethod=method;else delete draw.mapMethod;if(['wheel','case','player-vote'].includes(method)){$('draw-animation').value=method==='player-vote'?'case':method;$('draw-animation').onchange();}configureDraw();controls();},setMap:map=>{drawnMap=map;configureDraw();controls();},notify:say,beginRematch:()=>{
     if(!isOrganiser() || busy || spinning || current.format!=='single')return;
     if(current.teamSize>maxSetupSize){say('Rematches support up to 10 players per team.');return;}
     if((draw || remaining.length) && !confirm('Replace the unpublished draw with a rematch?'))return;

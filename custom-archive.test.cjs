@@ -95,3 +95,17 @@ test('charts count maps once, filter players by map and order recent form withou
   assert.equal(chartData(data,null,'rate').ranks[0].value,0);
   assert.equal(chartData(data,null,'kills').ranks[0].value,10);
 });
+
+test('profile links distinguish repeat fixtures and skip hidden or ambiguous results',()=>{
+  const {profileMatchTarget}=require('./custom-archive.js');
+  const game={date:'2026-12-18T12:00:00Z',map:'Mirage',scores:[13,7]};
+  const fixture={id:'single',map:game.map,result:{recordedAt:game.date,scores:game.scores}};
+  const entry=(id,m)=>({id,tournament:{matches:[m]}});
+  const history=[entry('earlier',{...fixture,result:{...fixture.result,recordedAt:'2026-12-17T12:00:00Z'}}),entry('played',fixture)];
+  assert.deepEqual(profileMatchTarget({history},game),{entryId:'played',fixture:'single'});
+  assert.equal(profileMatchTarget({history}, {...game,scores:[7,13]}),null);
+  assert.equal(profileMatchTarget({history:[...history,entry('duplicate',fixture)]},game),null);
+  fixture.hiddenFromTimeline=true;
+  assert.equal(profileMatchTarget({history},game),null);
+  assert.deepEqual(profileMatchTarget({history,savedDraws:[{...fixture,hiddenFromTimeline:false,revision:'abc'}]},game),{revision:'abc'});
+});
