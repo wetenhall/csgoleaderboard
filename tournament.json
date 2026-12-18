@@ -4710,6 +4710,1648 @@
           "Anubis"
         ]
       }
+    },
+    {
+      "id": "bd3ca146-c400-40bf-a9c2-08302083f967",
+      "title": "5v5 · Nuke",
+      "archivedAt": "2026-12-02T20:09:21.233Z",
+      "partial": false,
+      "tournament": {
+        "name": "5v5",
+        "teams": [
+          {
+            "id": "t1",
+            "name": "Team 01",
+            "tag": "01",
+            "players": [
+              {
+                "id": "p1",
+                "name": "Player 1",
+                "guest": true
+              },
+              {
+                "id": "p2",
+                "name": "Player 2",
+                "guest": true
+              },
+              {
+                "id": "p3",
+                "name": "Lieutenant Dan"
+              },
+              {
+                "id": "p4",
+                "name": "Player 4",
+                "guest": true
+              },
+              {
+                "id": "p5",
+                "name": "⇜Rαɱʂƚҽɳ⇝"
+              }
+            ]
+          },
+          {
+            "id": "t2",
+            "name": "Team 02",
+            "tag": "02",
+            "players": [
+              {
+                "id": "p6",
+                "name": "cantlon"
+              },
+              {
+                "id": "p7",
+                "name": "Player 7",
+                "guest": true
+              },
+              {
+                "id": "p8",
+                "name": "Player 8",
+                "guest": true
+              },
+              {
+                "id": "p9",
+                "name": "Player 9",
+                "guest": true
+              },
+              {
+                "id": "p10",
+                "name": "Player 10",
+                "guest": true
+              }
+            ]
+          }
+        ],
+        "groups": [],
+        "matches": [
+          {
+            "id": "f1",
+            "round": 0,
+            "sources": [
+              {
+                "team": "t1"
+              },
+              {
+                "team": "t2"
+              }
+            ],
+            "result": {
+              "teams": [
+                "t1",
+                "t2"
+              ],
+              "scores": [
+                13,
+                5
+              ],
+              "players": {
+                "p3": {
+                  "kills": 20,
+                  "deaths": 8,
+                  "assists": 2
+                },
+                "p5": {
+                  "kills": 15,
+                  "deaths": 11,
+                  "assists": 5
+                },
+                "p6": {
+                  "kills": 11,
+                  "deaths": 15,
+                  "assists": 2
+                }
+              },
+              "recordedAt": "2026-12-02T20:09:21.233Z",
+              "importSource": {
+                "provider": "leetify",
+                "id": "leetify:047fc020-edf0-4dfd-bc8e-1c1a129d8894",
+                "matchId": "047fc020-edf0-4dfd-bc8e-1c1a129d8894",
+                "map": "Nuke"
+              }
+            },
+            "label": "Single Game · 5v5",
+            "map": "Nuke"
+          }
+        ],
+        "headers": {
+          "brand": "Pull up gang",
+          "banner": "5v5"
+        },
+        "registrationEnabled": false,
+        "format": "single",
+        "qualifiersPerGroup": 2,
+        "teamSize": 5,
+        "mode": "squads",
+        "gameProvider": "manual",
+        "mapPool": [
+          "Nuke"
+        ]
+      }
+    },
+    {
+      "id": "398de042-90b4-477c-987b-285c30fb55e2",
+      "title": "5v5 · Dust2",
+      "archivedAt": "2026-12-02T20:50:09.578Z",
+      "partial": false,
+      "tournament": {
+        "name": "5v5",
+        "teams": [
+          {
+            "id": "t1",
+            "name": "Team 01",
+            "tag": "01",
+            "players": [
+              {
+                "id": "p1",
+                "name": "Lieutenant Dan"
+              },
+              {
+                "id": "p2",
+                "name": "Player 2",
+                "guest": true
+              },
+              {
+                "id": "p3",
+                "name": "Player 3",
+                "guest": true
+              },
+              {
+                "id": "p4",
+                "name": "Player 4",
+                "guest": true
+              },
+              {
+                "id": "p5",
+                "name": "cantlon"
+              }
+            ]
+          },
+          {
+            "id": "t2",
+            "name": "Team 02",
+            "tag": "02",
+            "players": [
+              {
+                "id": "p6",
+                "name": "Player 6",
+                "guest": true
+              },
+              {
+                "id": "p7",
+                "name": "Player 7",
+                "guest": true
+              },
+              {
+                "id": "p8",
+                "name": "Player 8",
+                "guest": true
+              },
+              {
+                "id": "p9",
+                "name": "Player 9",
+                "guest": true
+              },
+              {
+                "id": "p10",
+                "name": "⇜Rαɱʂƚҽɳ⇝"
+              }
+            ]
+          }
+        ],
+        "groups": [],
+        "matches": [
+          {
+            "id": "f1",
+            "round": 0,
+            "sources": [
+              {
+                "team": "t1"
+              },
+              {
+                "team": "t2"
+              }
+            ],
+            "result": {
+              "teams": [
+                "t1",
+                "t2"
+              ],
+              "scores": [
+                4,
+                13
+              ],
+              "players": {
+                "p1": {
+                  "kills": 15,
+                  "deaths": 16,
+                  "assists": 5
+                },
+                "p5": {
+                  "kills": 8,
+                  "deaths": 14,
+                  "assists": 7
+                },
+                "p10": {
+                  "kills": 23,
+                  "deaths": 6,
+                  "assists": 4
+                }
+              },
+              "recordedAt": "2026-12-02T20:50:09.578Z",
+              "importSource": {
+                "provider": "leetify",
+                "id": "leetify:ef4ad442-35c2-45c9-a2ee-70fdbe3168f8",
+                "matchId": "ef4ad442-35c2-45c9-a2ee-70fdbe3168f8",
+                "map": "Dust2"
+              }
+            },
+            "label": "Single Game · 5v5",
+            "map": "Dust2"
+          }
+        ],
+        "headers": {
+          "brand": "Pull up gang",
+          "banner": "5v5"
+        },
+        "registrationEnabled": false,
+        "format": "single",
+        "qualifiersPerGroup": 2,
+        "teamSize": 5,
+        "mode": "squads",
+        "gameProvider": "manual",
+        "mapPool": [
+          "Dust2"
+        ]
+      }
+    },
+    {
+      "id": "5d457d76-6561-4571-9f26-b3cee6b93a43",
+      "title": "4v4 · Mirage",
+      "archivedAt": "2026-12-05T19:03:33.056Z",
+      "partial": false,
+      "tournament": {
+        "name": "4v4",
+        "teams": [
+          {
+            "id": "t1",
+            "name": "Team 01",
+            "tag": "01",
+            "players": [
+              {
+                "id": "p1",
+                "name": "Player 1",
+                "guest": true
+              },
+              {
+                "id": "p2",
+                "name": "Player 2",
+                "guest": true
+              },
+              {
+                "id": "p3",
+                "name": "Player 3",
+                "guest": true
+              },
+              {
+                "id": "p4",
+                "name": "cantlon"
+              }
+            ]
+          },
+          {
+            "id": "t2",
+            "name": "Team 02",
+            "tag": "02",
+            "players": [
+              {
+                "id": "p5",
+                "name": "Player 5",
+                "guest": true
+              },
+              {
+                "id": "p6",
+                "name": "Aatori"
+              },
+              {
+                "id": "p7",
+                "name": "Player 7",
+                "guest": true
+              },
+              {
+                "id": "p8",
+                "name": "Player 8",
+                "guest": true
+              }
+            ]
+          }
+        ],
+        "groups": [],
+        "matches": [
+          {
+            "id": "f1",
+            "round": 0,
+            "sources": [
+              {
+                "team": "t1"
+              },
+              {
+                "team": "t2"
+              }
+            ],
+            "result": {
+              "teams": [
+                "t1",
+                "t2"
+              ],
+              "scores": [
+                10,
+                13
+              ],
+              "players": {
+                "p4": {
+                  "kills": 12,
+                  "deaths": 18,
+                  "assists": 4
+                },
+                "p6": {
+                  "kills": 11,
+                  "deaths": 14,
+                  "assists": 7
+                }
+              },
+              "recordedAt": "2026-12-05T19:03:33.056Z",
+              "importSource": {
+                "provider": "leetify",
+                "id": "leetify:0134e85a-a530-47de-87d4-a9204a4d4672",
+                "matchId": "0134e85a-a530-47de-87d4-a9204a4d4672",
+                "map": "Mirage"
+              }
+            },
+            "label": "Single Game · 4v4",
+            "map": "Mirage"
+          }
+        ],
+        "headers": {
+          "brand": "Pull up gang",
+          "banner": "4v4"
+        },
+        "registrationEnabled": false,
+        "format": "single",
+        "qualifiersPerGroup": 2,
+        "teamSize": 4,
+        "mode": "4v4",
+        "gameProvider": "manual",
+        "mapPool": [
+          "Mirage"
+        ]
+      }
+    },
+    {
+      "id": "1d103ec8-6bb9-4957-b3c4-ac63211742fa",
+      "title": "5v5 · Nuke",
+      "archivedAt": "2026-12-12T16:32:40.090Z",
+      "partial": false,
+      "tournament": {
+        "name": "5v5",
+        "teams": [
+          {
+            "id": "t1",
+            "name": "Team 01",
+            "tag": "01",
+            "players": [
+              {
+                "id": "p1",
+                "name": "Shared slot (18 + 6 rounds)",
+                "guest": true
+              },
+              {
+                "id": "p2",
+                "name": "⇜Rαɱʂƚҽɳ⇝"
+              },
+              {
+                "id": "p3",
+                "name": "Aatori"
+              },
+              {
+                "id": "p4",
+                "name": "cantlon"
+              },
+              {
+                "id": "p5",
+                "name": "Player 5",
+                "guest": true
+              }
+            ]
+          },
+          {
+            "id": "t2",
+            "name": "Team 02",
+            "tag": "02",
+            "players": [
+              {
+                "id": "p6",
+                "name": "Player 6",
+                "guest": true
+              },
+              {
+                "id": "p7",
+                "name": "Player 7",
+                "guest": true
+              },
+              {
+                "id": "p8",
+                "name": "Player 8",
+                "guest": true
+              },
+              {
+                "id": "p9",
+                "name": "Player 9",
+                "guest": true
+              },
+              {
+                "id": "p10",
+                "name": "Player 10",
+                "guest": true
+              }
+            ]
+          }
+        ],
+        "groups": [],
+        "matches": [
+          {
+            "id": "f1",
+            "round": 0,
+            "sources": [
+              {
+                "team": "t1"
+              },
+              {
+                "team": "t2"
+              }
+            ],
+            "result": {
+              "teams": [
+                "t1",
+                "t2"
+              ],
+              "scores": [
+                11,
+                13
+              ],
+              "players": {
+                "p2": {
+                  "kills": 30,
+                  "deaths": 19,
+                  "assists": 2
+                },
+                "p3": {
+                  "kills": 19,
+                  "deaths": 17,
+                  "assists": 7
+                },
+                "p4": {
+                  "kills": 9,
+                  "deaths": 18,
+                  "assists": 7
+                }
+              },
+              "recordedAt": "2026-12-12T16:32:40.090Z",
+              "importSource": {
+                "provider": "leetify",
+                "id": "leetify:a1e3422f-f1b5-4f9a-913c-aa80da3020ca",
+                "matchId": "a1e3422f-f1b5-4f9a-913c-aa80da3020ca",
+                "map": "Nuke"
+              }
+            },
+            "label": "Single Game · 5v5",
+            "map": "Nuke"
+          }
+        ],
+        "headers": {
+          "brand": "Pull up gang",
+          "banner": "5v5"
+        },
+        "registrationEnabled": false,
+        "format": "single",
+        "qualifiersPerGroup": 2,
+        "teamSize": 5,
+        "mode": "squads",
+        "gameProvider": "manual",
+        "mapPool": [
+          "Nuke"
+        ]
+      }
+    },
+    {
+      "id": "2feadc75-4d84-4d92-a74c-2811a71ea659",
+      "title": "5v5 · Mirage",
+      "archivedAt": "2026-12-12T17:55:20.522Z",
+      "partial": false,
+      "tournament": {
+        "name": "5v5",
+        "teams": [
+          {
+            "id": "t1",
+            "name": "Team 01",
+            "tag": "01",
+            "players": [
+              {
+                "id": "p1",
+                "name": "Player 1",
+                "guest": true
+              },
+              {
+                "id": "p2",
+                "name": "Player 2",
+                "guest": true
+              },
+              {
+                "id": "p3",
+                "name": "Aatori"
+              },
+              {
+                "id": "p4",
+                "name": "Player 4",
+                "guest": true
+              },
+              {
+                "id": "p5",
+                "name": "Player 5",
+                "guest": true
+              }
+            ]
+          },
+          {
+            "id": "t2",
+            "name": "Team 02",
+            "tag": "02",
+            "players": [
+              {
+                "id": "p6",
+                "name": "Player 6",
+                "guest": true
+              },
+              {
+                "id": "p7",
+                "name": "Player 7",
+                "guest": true
+              },
+              {
+                "id": "p8",
+                "name": "⇜Rαɱʂƚҽɳ⇝"
+              },
+              {
+                "id": "p9",
+                "name": "ECKS"
+              },
+              {
+                "id": "p10",
+                "name": "cantlon"
+              }
+            ]
+          }
+        ],
+        "groups": [],
+        "matches": [
+          {
+            "id": "f1",
+            "round": 0,
+            "sources": [
+              {
+                "team": "t1"
+              },
+              {
+                "team": "t2"
+              }
+            ],
+            "result": {
+              "teams": [
+                "t1",
+                "t2"
+              ],
+              "scores": [
+                14,
+                16
+              ],
+              "players": {
+                "p3": {
+                  "kills": 19,
+                  "deaths": 20,
+                  "assists": 7
+                },
+                "p8": {
+                  "kills": 22,
+                  "deaths": 23,
+                  "assists": 10
+                },
+                "p9": {
+                  "kills": 29,
+                  "deaths": 20,
+                  "assists": 10
+                },
+                "p10": {
+                  "kills": 22,
+                  "deaths": 23,
+                  "assists": 9
+                }
+              },
+              "recordedAt": "2026-12-12T17:55:20.522Z",
+              "importSource": {
+                "provider": "leetify",
+                "id": "leetify:9aac8481-f8df-4fad-9c78-9d3c1f0419c6",
+                "matchId": "9aac8481-f8df-4fad-9c78-9d3c1f0419c6",
+                "map": "Mirage"
+              }
+            },
+            "label": "Single Game · 5v5",
+            "map": "Mirage"
+          }
+        ],
+        "headers": {
+          "brand": "Pull up gang",
+          "banner": "5v5"
+        },
+        "registrationEnabled": false,
+        "format": "single",
+        "qualifiersPerGroup": 2,
+        "teamSize": 5,
+        "mode": "squads",
+        "gameProvider": "manual",
+        "mapPool": [
+          "Mirage"
+        ]
+      }
+    },
+    {
+      "id": "04f1d168-77e6-4786-aca5-c7943e0cb687",
+      "title": "5v5 · Dust2",
+      "archivedAt": "2026-12-12T18:56:35.668Z",
+      "partial": false,
+      "tournament": {
+        "name": "5v5",
+        "teams": [
+          {
+            "id": "t1",
+            "name": "Team 01",
+            "tag": "01",
+            "players": [
+              {
+                "id": "p1",
+                "name": "Player 1",
+                "guest": true
+              },
+              {
+                "id": "p2",
+                "name": "Aatori"
+              },
+              {
+                "id": "p3",
+                "name": "Player 3",
+                "guest": true
+              },
+              {
+                "id": "p4",
+                "name": "cantlon"
+              },
+              {
+                "id": "p5",
+                "name": "Player 5",
+                "guest": true
+              }
+            ]
+          },
+          {
+            "id": "t2",
+            "name": "Team 02",
+            "tag": "02",
+            "players": [
+              {
+                "id": "p6",
+                "name": "Player 6",
+                "guest": true
+              },
+              {
+                "id": "p7",
+                "name": "Lieutenant Dan"
+              },
+              {
+                "id": "p8",
+                "name": "ECKS"
+              },
+              {
+                "id": "p9",
+                "name": "Player 9",
+                "guest": true
+              },
+              {
+                "id": "p10",
+                "name": "Player 10",
+                "guest": true
+              }
+            ]
+          }
+        ],
+        "groups": [],
+        "matches": [
+          {
+            "id": "f1",
+            "round": 0,
+            "sources": [
+              {
+                "team": "t1"
+              },
+              {
+                "team": "t2"
+              }
+            ],
+            "result": {
+              "teams": [
+                "t1",
+                "t2"
+              ],
+              "scores": [
+                11,
+                13
+              ],
+              "players": {
+                "p2": {
+                  "kills": 17,
+                  "deaths": 17,
+                  "assists": 7
+                },
+                "p4": {
+                  "kills": 11,
+                  "deaths": 22,
+                  "assists": 9
+                },
+                "p7": {
+                  "kills": 22,
+                  "deaths": 17,
+                  "assists": 16
+                },
+                "p8": {
+                  "kills": 30,
+                  "deaths": 13,
+                  "assists": 2
+                }
+              },
+              "recordedAt": "2026-12-12T18:56:35.668Z",
+              "importSource": {
+                "provider": "leetify",
+                "id": "leetify:6f6ff300-5df7-478b-bc8a-dc40ee384e0f",
+                "matchId": "6f6ff300-5df7-478b-bc8a-dc40ee384e0f",
+                "map": "Dust2"
+              }
+            },
+            "label": "Single Game · 5v5",
+            "map": "Dust2"
+          }
+        ],
+        "headers": {
+          "brand": "Pull up gang",
+          "banner": "5v5"
+        },
+        "registrationEnabled": false,
+        "format": "single",
+        "qualifiersPerGroup": 2,
+        "teamSize": 5,
+        "mode": "squads",
+        "gameProvider": "manual",
+        "mapPool": [
+          "Dust2"
+        ]
+      }
+    },
+    {
+      "id": "9b3c4b34-413f-4f4a-bcf6-9840fae23517",
+      "title": "5v5 · Anubis",
+      "archivedAt": "2026-12-12T20:18:55.608Z",
+      "partial": false,
+      "tournament": {
+        "name": "5v5",
+        "teams": [
+          {
+            "id": "t1",
+            "name": "Team 01",
+            "tag": "01",
+            "players": [
+              {
+                "id": "p1",
+                "name": "Aatori"
+              },
+              {
+                "id": "p2",
+                "name": "Lieutenant Dan"
+              },
+              {
+                "id": "p3",
+                "name": "Neil"
+              },
+              {
+                "id": "p4",
+                "name": "⇜Rαɱʂƚҽɳ⇝"
+              },
+              {
+                "id": "p5",
+                "name": "Player 5",
+                "guest": true
+              }
+            ]
+          },
+          {
+            "id": "t2",
+            "name": "Team 02",
+            "tag": "02",
+            "players": [
+              {
+                "id": "p6",
+                "name": "Player 6",
+                "guest": true
+              },
+              {
+                "id": "p7",
+                "name": "Player 7",
+                "guest": true
+              },
+              {
+                "id": "p8",
+                "name": "cantlon"
+              },
+              {
+                "id": "p9",
+                "name": "Player 9",
+                "guest": true
+              },
+              {
+                "id": "p10",
+                "name": "Player 10",
+                "guest": true
+              }
+            ]
+          }
+        ],
+        "groups": [],
+        "matches": [
+          {
+            "id": "f1",
+            "round": 0,
+            "sources": [
+              {
+                "team": "t1"
+              },
+              {
+                "team": "t2"
+              }
+            ],
+            "result": {
+              "teams": [
+                "t1",
+                "t2"
+              ],
+              "scores": [
+                13,
+                6
+              ],
+              "players": {
+                "p1": {
+                  "kills": 11,
+                  "deaths": 9,
+                  "assists": 3
+                },
+                "p2": {
+                  "kills": 24,
+                  "deaths": 10,
+                  "assists": 2
+                },
+                "p3": {
+                  "kills": 13,
+                  "deaths": 12,
+                  "assists": 7
+                },
+                "p4": {
+                  "kills": 14,
+                  "deaths": 12,
+                  "assists": 7
+                },
+                "p8": {
+                  "kills": 3,
+                  "deaths": 19,
+                  "assists": 10
+                }
+              },
+              "recordedAt": "2026-12-12T20:18:55.608Z",
+              "importSource": {
+                "provider": "leetify",
+                "id": "leetify:11f3b428-0b85-4674-beff-18dc73ee595f",
+                "matchId": "11f3b428-0b85-4674-beff-18dc73ee595f",
+                "map": "Anubis"
+              }
+            },
+            "label": "Single Game · 5v5",
+            "map": "Anubis"
+          }
+        ],
+        "headers": {
+          "brand": "Pull up gang",
+          "banner": "5v5"
+        },
+        "registrationEnabled": false,
+        "format": "single",
+        "qualifiersPerGroup": 2,
+        "teamSize": 5,
+        "mode": "squads",
+        "gameProvider": "manual",
+        "mapPool": [
+          "Anubis"
+        ]
+      }
+    },
+    {
+      "id": "dcbf78c5-6bb4-43a1-8af7-1a9de492011b",
+      "title": "5v5 · Ancient",
+      "archivedAt": "2026-12-12T20:49:37.433Z",
+      "partial": false,
+      "tournament": {
+        "name": "5v5",
+        "teams": [
+          {
+            "id": "t1",
+            "name": "Team 01",
+            "tag": "01",
+            "players": [
+              {
+                "id": "p1",
+                "name": "Player 1",
+                "guest": true
+              },
+              {
+                "id": "p2",
+                "name": "Neil"
+              },
+              {
+                "id": "p3",
+                "name": "Player 3",
+                "guest": true
+              },
+              {
+                "id": "p4",
+                "name": "Aatori"
+              },
+              {
+                "id": "p5",
+                "name": "⇜Rαɱʂƚҽɳ⇝"
+              }
+            ]
+          },
+          {
+            "id": "t2",
+            "name": "Team 02",
+            "tag": "02",
+            "players": [
+              {
+                "id": "p6",
+                "name": "cantlon"
+              },
+              {
+                "id": "p7",
+                "name": "Player 7",
+                "guest": true
+              },
+              {
+                "id": "p8",
+                "name": "Player 8",
+                "guest": true
+              },
+              {
+                "id": "p9",
+                "name": "Player 9",
+                "guest": true
+              },
+              {
+                "id": "p10",
+                "name": "Lieutenant Dan"
+              }
+            ]
+          }
+        ],
+        "groups": [],
+        "matches": [
+          {
+            "id": "f1",
+            "round": 0,
+            "sources": [
+              {
+                "team": "t1"
+              },
+              {
+                "team": "t2"
+              }
+            ],
+            "result": {
+              "teams": [
+                "t1",
+                "t2"
+              ],
+              "scores": [
+                1,
+                13
+              ],
+              "players": {
+                "p2": {
+                  "kills": 8,
+                  "deaths": 14,
+                  "assists": 5
+                },
+                "p4": {
+                  "kills": 8,
+                  "deaths": 14,
+                  "assists": 1
+                },
+                "p5": {
+                  "kills": 6,
+                  "deaths": 13,
+                  "assists": 5
+                },
+                "p6": {
+                  "kills": 10,
+                  "deaths": 11,
+                  "assists": 3
+                },
+                "p10": {
+                  "kills": 15,
+                  "deaths": 5,
+                  "assists": 5
+                }
+              },
+              "recordedAt": "2026-12-12T20:49:37.433Z",
+              "importSource": {
+                "provider": "leetify",
+                "id": "leetify:cf9632ff-efd3-4fbf-9cb8-17be35a50620",
+                "matchId": "cf9632ff-efd3-4fbf-9cb8-17be35a50620",
+                "map": "Ancient"
+              }
+            },
+            "label": "Single Game · 5v5",
+            "map": "Ancient"
+          }
+        ],
+        "headers": {
+          "brand": "Pull up gang",
+          "banner": "5v5"
+        },
+        "registrationEnabled": false,
+        "format": "single",
+        "qualifiersPerGroup": 2,
+        "teamSize": 5,
+        "mode": "squads",
+        "gameProvider": "manual",
+        "mapPool": [
+          "Ancient"
+        ]
+      }
+    },
+    {
+      "id": "7dfe7469-a30b-478f-bb83-2ad1624abed9",
+      "title": "5v5 · Anubis",
+      "archivedAt": "2026-12-15T19:44:35.582Z",
+      "partial": false,
+      "tournament": {
+        "name": "5v5",
+        "teams": [
+          {
+            "id": "t1",
+            "name": "Team 01",
+            "tag": "01",
+            "players": [
+              {
+                "id": "p1",
+                "name": "Player 1",
+                "guest": true
+              },
+              {
+                "id": "p2",
+                "name": "Aatori"
+              },
+              {
+                "id": "p3",
+                "name": "Player 3",
+                "guest": true
+              },
+              {
+                "id": "p4",
+                "name": "Player 4",
+                "guest": true
+              },
+              {
+                "id": "p5",
+                "name": "cantlon"
+              }
+            ]
+          },
+          {
+            "id": "t2",
+            "name": "Team 02",
+            "tag": "02",
+            "players": [
+              {
+                "id": "p6",
+                "name": "Player 6",
+                "guest": true
+              },
+              {
+                "id": "p7",
+                "name": "Player 7",
+                "guest": true
+              },
+              {
+                "id": "p8",
+                "name": "Player 8",
+                "guest": true
+              },
+              {
+                "id": "p9",
+                "name": "Player 9",
+                "guest": true
+              },
+              {
+                "id": "p10",
+                "name": "Player 10",
+                "guest": true
+              }
+            ]
+          }
+        ],
+        "groups": [],
+        "matches": [
+          {
+            "id": "f1",
+            "round": 0,
+            "sources": [
+              {
+                "team": "t1"
+              },
+              {
+                "team": "t2"
+              }
+            ],
+            "result": {
+              "teams": [
+                "t1",
+                "t2"
+              ],
+              "scores": [
+                13,
+                1
+              ],
+              "players": {
+                "p2": {
+                  "kills": 15,
+                  "deaths": 7,
+                  "assists": 4
+                },
+                "p5": {
+                  "kills": 13,
+                  "deaths": 5,
+                  "assists": 4
+                }
+              },
+              "recordedAt": "2026-12-15T19:44:35.582Z",
+              "importSource": {
+                "provider": "leetify",
+                "id": "leetify:0bbc3c16-2659-4711-b342-5054d9bdfbae",
+                "matchId": "0bbc3c16-2659-4711-b342-5054d9bdfbae",
+                "map": "Anubis"
+              }
+            },
+            "label": "Single Game · 5v5",
+            "map": "Anubis"
+          }
+        ],
+        "headers": {
+          "brand": "Pull up gang",
+          "banner": "5v5"
+        },
+        "registrationEnabled": false,
+        "format": "single",
+        "qualifiersPerGroup": 2,
+        "teamSize": 5,
+        "mode": "squads",
+        "gameProvider": "manual",
+        "mapPool": [
+          "Anubis"
+        ]
+      }
+    },
+    {
+      "id": "b5c363c1-9587-4321-bc6c-97726e5630c2",
+      "title": "5v5 · Nuke",
+      "archivedAt": "2026-12-15T20:50:17.615Z",
+      "partial": false,
+      "tournament": {
+        "name": "5v5",
+        "teams": [
+          {
+            "id": "t1",
+            "name": "Team 01",
+            "tag": "01",
+            "players": [
+              {
+                "id": "p1",
+                "name": "Player 1",
+                "guest": true
+              },
+              {
+                "id": "p2",
+                "name": "Player 2",
+                "guest": true
+              },
+              {
+                "id": "p3",
+                "name": "Aatori"
+              },
+              {
+                "id": "p4",
+                "name": "Player 4",
+                "guest": true
+              },
+              {
+                "id": "p5",
+                "name": "cantlon"
+              }
+            ]
+          },
+          {
+            "id": "t2",
+            "name": "Team 02",
+            "tag": "02",
+            "players": [
+              {
+                "id": "p6",
+                "name": "Player 6",
+                "guest": true
+              },
+              {
+                "id": "p7",
+                "name": "Player 7",
+                "guest": true
+              },
+              {
+                "id": "p8",
+                "name": "Player 8",
+                "guest": true
+              },
+              {
+                "id": "p9",
+                "name": "Player 9",
+                "guest": true
+              },
+              {
+                "id": "p10",
+                "name": "Player 10",
+                "guest": true
+              }
+            ]
+          }
+        ],
+        "groups": [],
+        "matches": [
+          {
+            "id": "f1",
+            "round": 0,
+            "sources": [
+              {
+                "team": "t1"
+              },
+              {
+                "team": "t2"
+              }
+            ],
+            "result": {
+              "teams": [
+                "t1",
+                "t2"
+              ],
+              "scores": [
+                13,
+                5
+              ],
+              "players": {
+                "p3": {
+                  "kills": 13,
+                  "deaths": 10,
+                  "assists": 5
+                },
+                "p5": {
+                  "kills": 12,
+                  "deaths": 14,
+                  "assists": 2
+                }
+              },
+              "recordedAt": "2026-12-15T20:50:17.615Z",
+              "importSource": {
+                "provider": "leetify",
+                "id": "leetify:3bcf4379-5cdd-48ed-bd64-f001f2ec1820",
+                "matchId": "3bcf4379-5cdd-48ed-bd64-f001f2ec1820",
+                "map": "Nuke"
+              }
+            },
+            "label": "Single Game · 5v5",
+            "map": "Nuke"
+          }
+        ],
+        "headers": {
+          "brand": "Pull up gang",
+          "banner": "5v5"
+        },
+        "registrationEnabled": false,
+        "format": "single",
+        "qualifiersPerGroup": 2,
+        "teamSize": 5,
+        "mode": "squads",
+        "gameProvider": "manual",
+        "mapPool": [
+          "Nuke"
+        ]
+      }
+    },
+    {
+      "id": "390c888a-d098-4939-92c9-5de3bbc610ba",
+      "title": "5v5 · Mirage",
+      "archivedAt": "2026-12-15T21:22:04.177Z",
+      "partial": false,
+      "tournament": {
+        "name": "5v5",
+        "teams": [
+          {
+            "id": "t1",
+            "name": "Team 01",
+            "tag": "01",
+            "players": [
+              {
+                "id": "p1",
+                "name": "cantlon"
+              },
+              {
+                "id": "p2",
+                "name": "Player 2",
+                "guest": true
+              },
+              {
+                "id": "p3",
+                "name": "ECKS"
+              },
+              {
+                "id": "p4",
+                "name": "Player 4",
+                "guest": true
+              },
+              {
+                "id": "p5",
+                "name": "Player 5",
+                "guest": true
+              }
+            ]
+          },
+          {
+            "id": "t2",
+            "name": "Team 02",
+            "tag": "02",
+            "players": [
+              {
+                "id": "p6",
+                "name": "⇜Rαɱʂƚҽɳ⇝"
+              },
+              {
+                "id": "p7",
+                "name": "Aatori"
+              },
+              {
+                "id": "p8",
+                "name": "Player 8",
+                "guest": true
+              },
+              {
+                "id": "p9",
+                "name": "Player 9",
+                "guest": true
+              },
+              {
+                "id": "p10",
+                "name": "Player 10",
+                "guest": true
+              }
+            ]
+          }
+        ],
+        "groups": [],
+        "matches": [
+          {
+            "id": "f1",
+            "round": 0,
+            "sources": [
+              {
+                "team": "t1"
+              },
+              {
+                "team": "t2"
+              }
+            ],
+            "result": {
+              "teams": [
+                "t1",
+                "t2"
+              ],
+              "scores": [
+                3,
+                13
+              ],
+              "players": {
+                "p1": {
+                  "kills": 11,
+                  "deaths": 13,
+                  "assists": 3
+                },
+                "p3": {
+                  "kills": 10,
+                  "deaths": 16,
+                  "assists": 3
+                },
+                "p6": {
+                  "kills": 15,
+                  "deaths": 10,
+                  "assists": 5
+                },
+                "p7": {
+                  "kills": 9,
+                  "deaths": 6,
+                  "assists": 3
+                }
+              },
+              "recordedAt": "2026-12-15T21:22:04.177Z",
+              "importSource": {
+                "provider": "leetify",
+                "id": "leetify:9f52b581-5588-4615-94ff-9c0ba6c6fcb8",
+                "matchId": "9f52b581-5588-4615-94ff-9c0ba6c6fcb8",
+                "map": "Mirage"
+              }
+            },
+            "label": "Single Game · 5v5",
+            "map": "Mirage"
+          }
+        ],
+        "headers": {
+          "brand": "Pull up gang",
+          "banner": "5v5"
+        },
+        "registrationEnabled": false,
+        "format": "single",
+        "qualifiersPerGroup": 2,
+        "teamSize": 5,
+        "mode": "squads",
+        "gameProvider": "manual",
+        "mapPool": [
+          "Mirage"
+        ]
+      }
+    },
+    {
+      "id": "9a49e607-fbd5-4513-b1ea-53da3e1a6afb",
+      "title": "5v5 · Cache",
+      "archivedAt": "2026-12-15T22:13:44.883Z",
+      "partial": false,
+      "tournament": {
+        "name": "5v5",
+        "teams": [
+          {
+            "id": "t1",
+            "name": "Team 01",
+            "tag": "01",
+            "players": [
+              {
+                "id": "p1",
+                "name": "Player 1",
+                "guest": true
+              },
+              {
+                "id": "p2",
+                "name": "Player 2",
+                "guest": true
+              },
+              {
+                "id": "p3",
+                "name": "Aatori"
+              },
+              {
+                "id": "p4",
+                "name": "Player 4",
+                "guest": true
+              },
+              {
+                "id": "p5",
+                "name": "Player 5",
+                "guest": true
+              }
+            ]
+          },
+          {
+            "id": "t2",
+            "name": "Team 02",
+            "tag": "02",
+            "players": [
+              {
+                "id": "p6",
+                "name": "⇜Rαɱʂƚҽɳ⇝"
+              },
+              {
+                "id": "p7",
+                "name": "cantlon"
+              },
+              {
+                "id": "p8",
+                "name": "ECKS"
+              },
+              {
+                "id": "p9",
+                "name": "Player 9",
+                "guest": true
+              },
+              {
+                "id": "p10",
+                "name": "Player 10",
+                "guest": true
+              }
+            ]
+          }
+        ],
+        "groups": [],
+        "matches": [
+          {
+            "id": "f1",
+            "round": 0,
+            "sources": [
+              {
+                "team": "t1"
+              },
+              {
+                "team": "t2"
+              }
+            ],
+            "result": {
+              "teams": [
+                "t1",
+                "t2"
+              ],
+              "scores": [
+                10,
+                13
+              ],
+              "players": {
+                "p3": {
+                  "kills": 14,
+                  "deaths": 16,
+                  "assists": 7
+                },
+                "p6": {
+                  "kills": 19,
+                  "deaths": 13,
+                  "assists": 6
+                },
+                "p7": {
+                  "kills": 10,
+                  "deaths": 16,
+                  "assists": 9
+                },
+                "p8": {
+                  "kills": 29,
+                  "deaths": 17,
+                  "assists": 4
+                }
+              },
+              "recordedAt": "2026-12-15T22:13:44.883Z",
+              "importSource": {
+                "provider": "leetify",
+                "id": "leetify:ec1595da-7461-4e30-b42c-8d07a5fd8980",
+                "matchId": "ec1595da-7461-4e30-b42c-8d07a5fd8980",
+                "map": "Cache"
+              }
+            },
+            "label": "Single Game · 5v5",
+            "map": "Cache"
+          }
+        ],
+        "headers": {
+          "brand": "Pull up gang",
+          "banner": "5v5"
+        },
+        "registrationEnabled": false,
+        "format": "single",
+        "qualifiersPerGroup": 2,
+        "teamSize": 5,
+        "mode": "squads",
+        "gameProvider": "manual",
+        "mapPool": [
+          "Cache"
+        ]
+      }
     }
   ],
   "headers": {
