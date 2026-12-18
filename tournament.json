@@ -98,7 +98,8 @@
       ],
       "result": null,
       "label": "Single Game · 6v6",
-      "map": "Italy"
+      "map": "Italy",
+      "hiddenFromTimeline": true
     }
   ],
   "history": [
@@ -2254,7 +2255,8 @@
             "Dan"
           ]
         }
-      ]
+      ],
+      "hiddenFromTimeline": true
     },
     {
       "revision": "162048d947",
@@ -2281,7 +2283,8 @@
             "Dan"
           ]
         }
-      ]
+      ],
+      "hiddenFromTimeline": true
     },
     {
       "revision": "2793880c2d",
