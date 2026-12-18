@@ -202,7 +202,7 @@ function renderRosterReveal(root,mode,players,commit){
   setup();
 }
 
-function createGameNightTools({saveServer,getData,getDraft,isOrganiser,isBusy,setMap,getMaps,setMapMethod,beginRematch,randomiseMatch,notify,getVoteEvent,startMapVote,readMapVote}) {
+function createGameNightTools({saveServer,getData,getDraft,isOrganiser,isBusy,setMap,getMaps,setMapMethod,beginRematch,randomiseMatch,toggleSingleConfirmation,notify,getVoteEvent,startMapVote,readMapVote}) {
   const $=id=>document.getElementById(id);
   const draftRoot=element('section','map-draw-options'),methodRoot=element('div','map-method-control'),publicRoot=element('section','match-tools');
   let pendingMethod='',serverEditorOpen=false;
@@ -226,7 +226,7 @@ function createGameNightTools({saveServer,getData,getDraft,isOrganiser,isBusy,se
     return button;
   }
   async function copy(text){try{await navigator.clipboard.writeText(text);return true;}catch{const dialog=element('dialog','options-dialog'),field=element('textarea');field.value=text;field.rows=12;field.readOnly=true;dialog.append(element('h2','','Copy match details'),field,makeButton('Close',()=>{dialog.close();dialog.remove();}));document.body.append(dialog);dialog.showModal();field.select();}}
-  function controls(){$('panel-leaderboard').querySelectorAll('[data-server-toggle]').forEach(button=>{button.hidden=!isOrganiser();button.disabled=isBusy();button.setAttribute('aria-expanded',String(serverEditorOpen && isOrganiser()));});publicRoot.querySelectorAll('[data-server-editor]').forEach(form=>{form.hidden=!isOrganiser() || !serverEditorOpen;form.querySelectorAll('input,button').forEach(el=>el.disabled=isBusy());});publicRoot.hidden=![...publicRoot.children].some(child=>!child.hidden);[draftRoot,methodRoot].forEach(root=>root.querySelectorAll('input,select,button').forEach(el=>el.disabled=isBusy() || !isOrganiser() || (el.hasAttribute('data-map-vote-action') && fetchingVote)));const confirm=$('confirm-map-method');if(confirm)confirm.disabled=isBusy() || !isOrganiser() || !$('map-selection-method').value || !!getDraft()?.mapMethod;$('panel-leaderboard').querySelectorAll('[data-rematch],[data-randomise-match]').forEach(el=>{el.hidden=!isOrganiser();el.disabled=isBusy();});}
+  function controls(){$('panel-leaderboard').querySelectorAll('[data-server-toggle]').forEach(button=>{button.hidden=!isOrganiser();button.disabled=isBusy();button.setAttribute('aria-expanded',String(serverEditorOpen && isOrganiser()));});publicRoot.querySelectorAll('[data-server-editor]').forEach(form=>{form.hidden=!isOrganiser() || !serverEditorOpen;form.querySelectorAll('input,button').forEach(el=>el.disabled=isBusy());});publicRoot.hidden=![...publicRoot.children].some(child=>!child.hidden);[draftRoot,methodRoot].forEach(root=>root.querySelectorAll('input,select,button').forEach(el=>el.disabled=isBusy() || !isOrganiser() || (el.hasAttribute('data-map-vote-action') && fetchingVote)));const confirm=$('confirm-map-method');if(confirm)confirm.disabled=isBusy() || !isOrganiser() || !$('map-selection-method').value || !!getDraft()?.mapMethod;$('panel-leaderboard').querySelectorAll('[data-rematch],[data-randomise-match],[data-confirm-match]').forEach(el=>{el.hidden=!isOrganiser();el.disabled=isBusy();});}
   function voteKey(){
     const method=getDraft()?.mapMethod,eventId=getVoteEvent?.();
     return eventId && ['duel','player-vote'].includes(method)?eventId+':'+method:'';
@@ -419,6 +419,13 @@ function createGameNightTools({saveServer,getData,getDraft,isOrganiser,isBusy,se
       connect.href='steam://connect/'+connection.serverAddress+(connection.serverPassword?'/'+encodeURIComponent(connection.serverPassword):'');
       actions.append(copyButton('Copy server connection',()=>serverConnectionCommand(getData())));
     }
+    if(data.format==='single' && data.matches.length===1 && data.matches[0].map && !data.matches[0].result){
+      const confirm=makeButton(data.activeMatchId?'Undo confirmation':'Confirm match',()=>toggleSingleConfirmation(data));
+      confirm.dataset.confirmMatch='';
+      confirm.title=data.activeMatchId?'Return to Upcoming and stop tracking':'Lock in these teams and map before playing';
+      if(!data.activeMatchId)confirm.classList.remove('secondary');
+      actions.append(confirm);
+    }
     if(data.format==='single' && data.teamSize>=2){const rematch=makeButton('Rematch · Same teams, new map',beginRematch);rematch.dataset.rematch='';actions.append(rematch);}
     if(data.format==='single' && data.teamSize>=2 && data.teams.length===2 && !data.activeMatchId && !data.matches[0]?.result){
       const button=makeButton('Randomise teams & map',randomiseMatch);
@@ -450,9 +457,9 @@ function createGameNightTools({saveServer,getData,getDraft,isOrganiser,isBusy,se
       };
       publicRoot.append(form);
     }
-    const past=(data.history || []).filter(entry=>entry.tournament.format==='single').slice(-8).reverse();
+    const past=(data.history || []).filter(entry=>entry.tournament.format==='single' && entry.id!==data.autoHistoryId && !entry.tournament.matches[0]?.hiddenFromTimeline).slice(-8).reverse();
     publicRoot.hidden=!data.teams.length && !data.serverAddress && !past.length;
-    const completed=data.format==='single' && data.matches[0]?.result;
+    const completed=data.format==='single' && !data.matches[0]?.hiddenFromTimeline && data.matches[0]?.result;
     if(past.length || completed){publicRoot.append(element('h3','','Recent custom matches'));const list=element('div','recent-matches');
       for(const entry of [...(completed?[{title:'Current match',tournament:data}]:[]),...past]){const state=resolveTournament(entry.tournament),match=state.matches[0],card=element('article','recent-match');card.append(element('strong','',match.map || 'Custom match'),element('p','',match.ids.map(id=>state.teams.get(id).name).join(' vs ')+' · '+match.result.scores.join(' – ')),element('p','rules','Winner: '+(state.teams.get(match.winner)?.name || 'Draw')),element('small','',entry.title));list.append(card);}publicRoot.append(list);
     }publicRoot.hidden=!publicRoot.children.length;controls();
