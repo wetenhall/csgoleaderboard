@@ -1817,3 +1817,5 @@ button.history-player:is(:hover,:focus-visible)>span{color:var(--accent);text-de
 .history-import input{min-width:0;flex:1 1 280px;padding:10px}
 #cup-history .history-import button,#cup-history .history-import p{margin:0}
 .history-import p{flex-basis:100%}
+
+#history-filters > [role="group"]{display:flex;flex-wrap:wrap;gap:8px;flex-basis:100%}

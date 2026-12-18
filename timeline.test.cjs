@@ -24,3 +24,12 @@ test('saved draws and pending matches have independent timeline visibility',()=>
   assert.deepEqual(pending.customSession,data.customSession);
   assert.throws(()=>setTimelineHidden(data,{sessionId:'old',fixture:'a'},true));
 });
+
+test('team size separates completed results from drafts before pagination',()=>{
+  const {historyBySize}=require('./extras.js');
+  const drafts=Array.from({length:128},()=>({size:5,scored:false}));
+  const scores=Array.from({length:19},()=>({size:5,scored:true}));
+  const entries=[...drafts,...scores,{size:6,scored:true}];
+  assert.deepEqual(historyBySize(entries,5),[scores,drafts]);
+  assert.equal(entries.length,148);
+});

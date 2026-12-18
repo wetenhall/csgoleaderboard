@@ -90,7 +90,11 @@ function matchNight(data, resolve, ordered) {
   const active=ready.find(m=>m.id===data.activeMatchId) || null;
   return {state,active,next:ready.filter(m=>m!==active).slice(0,2),pending:pending.length};
 }
-if(typeof module!=='undefined')module.exports={setTimelineHidden,cupMode,cupFinal,completedCup,archiveCup,careerRecords,matchNight,savedPlayers,updateSavedPlayers,mergePlayerNames,removeCupHistory};
+function historyBySize(entries,size){
+  const matches=entries.filter(entry=>entry.size===size);
+  return [matches.filter(entry=>entry.scored),matches.filter(entry=>!entry.scored)];
+}
+if(typeof module!=='undefined')module.exports={historyBySize,setTimelineHidden,cupMode,cupFinal,completedCup,archiveCup,careerRecords,matchNight,savedPlayers,updateSavedPlayers,mergePlayerNames,removeCupHistory};
 
 function createTournamentExtras({canClear,verifyClear,getData,isOrganiser,isBusy,isPoolLocked,addNames,save,resetDraw,notify,goToFixtures}) {
   const $=id=>document.getElementById(id);
@@ -359,14 +363,14 @@ function createTournamentExtras({canClear,verifyClear,getData,isOrganiser,isBusy
     box.append(note);
     return box;
   }
-  let historySize=null;
+  let historySize=null,showUnscored=false;
   function renderHistory(data) {
     const root=$('cup-history'),entries=[],tournaments=[];
     root.replaceChildren();
     const removed=[];
     function addMatch(item,target,entry){
       const hidden=item.hiddenFromTimeline===true;
-      (hidden?removed:entries).push({...entry,render(){
+      (hidden?removed:entries).push({...entry,scored:!!item.result,render(){
         const card=entry.render();
         if(!hidden && !item.result && (target.revision || (target.sessionId && data.gameProvider!=='faceit'))){
           card.append(historyImport(data,target,target.revision?item:data.customSession));
@@ -436,14 +440,34 @@ function createTournamentExtras({canClear,verifyClear,getData,isOrganiser,isBusy
       if(size==='removed')choice.dataset.historyAdmin='';
       choice.setAttribute('aria-pressed',String(size===historySize));
       choice.onclick=()=>{
-        historySize=size;
+        historySize=size;showUnscored=false;
         renderHistory(getData());
         controls();
         filters.querySelector('[aria-pressed=true]').focus({preventScroll:true});
       };
       filters.append(choice);
     }
-    const items=historySize==='removed'?removed:historySize==='tournaments'?tournaments:entries.filter(item=>historySize===null || item.size===historySize);
+    let items=historySize==='removed'?removed:historySize==='tournaments'?tournaments:entries;
+    if(typeof historySize==='number'){
+      const [scored,unscored]=historyBySize(entries,historySize);
+      items=scored.length && (!showUnscored || !unscored.length)?scored:unscored;
+      const group=element('div','');
+      group.setAttribute('role','group');
+      group.setAttribute('aria-label','Filter by result');
+      for(const list of [scored,unscored]){
+        if(!list.length)continue;
+        const choice=element('button','secondary',(list===scored?'Scored':'Unscored')+' ('+list.length+')');
+        choice.type='button';
+        choice.setAttribute('aria-pressed',String(items===list));
+        choice.onclick=()=>{
+          showUnscored=list===unscored;
+          renderHistory(getData());
+          filters.querySelector('div [aria-pressed=true]').focus({preventScroll:true});
+        };
+        group.append(choice);
+      }
+      filters.append(group);
+    }
     items.sort((a,b)=>Date.parse(b.date)-Date.parse(a.date));
     if(!items.length){root.append(element('p','rules','No matches saved yet.'));return;}
     const more=element('button','secondary');
@@ -451,7 +475,7 @@ function createTournamentExtras({canClear,verifyClear,getData,isOrganiser,isBusy
     root.append(more);
     let index=0;
     function showMore(){
-      const end=Math.min(index+15,items.length);
+      const end=Math.min(index+(items[0].scored?25:15),items.length);
       while(index<end)root.insertBefore(items[index++].render(),more);
       more.hidden=index===items.length;
       more.textContent='Show more ('+index+' of '+items.length+')';
