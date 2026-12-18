@@ -602,7 +602,7 @@ function renderTournament(data) {
   }
   const singleSquads=data.format==='single' && data.teamSize>=2;
   const leaderboardTab=document.getElementById('tab-leaderboard');
-  leaderboardTab.textContent=singleSquads?'Match':'Tournament';
+  leaderboardTab.textContent='Match';
   leaderboardTab.setAttribute('aria-label',leaderboardTab.textContent);
   document.getElementById('teams').closest('section').hidden=singleSquads;
   document.getElementById('team-awards-heading').closest('section').hidden=singleSquads;

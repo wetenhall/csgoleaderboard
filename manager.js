@@ -270,7 +270,32 @@ function updateHeaders(data, brand, banner) {
   if(typeof brand!=='string' || !brand.trim() || brand.trim().length>80 || typeof banner!=='string' || !banner.trim() || banner.trim().length>120) throw Error('Enter both headings: top header up to 80 characters and banner up to 120.');
   return {...data,headers:{...data.headers,brand:brand.trim(),banner:banner.trim()}};
 }
+// Keep cloud work separate from the legacy Mac polling loop on disk.
+function openTracking(data){
+  if(data.cloudSession){
+    data.customSession=data.cloudSession;
+    delete data.cloudSession;
+  }
+  for(const draw of data.savedDraws||[])if(draw.cloudMatchId){
+    draw.leetifyMatchId=draw.cloudMatchId;
+    delete draw.cloudMatchId;
+  }
+  return data;
+}
+function storeTracking(data){
+  const next=structuredClone(data);
+  if(next.customSession){
+    next.cloudSession=next.customSession;
+    delete next.customSession;
+  }
+  for(const draw of next.savedDraws||[])if(draw.leetifyMatchId){
+    draw.cloudMatchId=draw.leetifyMatchId;
+    delete draw.leetifyMatchId;
+  }
+  return next;
+}
 function validateData(data, resolve) {
+  if(data?.cloudSession || Array.isArray(data?.savedDraws))openTracking(data);
   if(data?.headers?.registrationTitle!==undefined && (typeof data.headers.registrationTitle!=='string' || data.headers.registrationTitle.length>80))throw Error('Registration heading must be up to 80 characters.');
   if(data?.headers?.registrationDescription!==undefined && (typeof data.headers.registrationDescription!=='string' || data.headers.registrationDescription.length>500))throw Error('Registration description must be up to 500 characters.');
   if(data?.discordEventId!==undefined && (typeof data.discordEventId!=='string' || !/^[a-zA-Z0-9_-]{1,80}$/.test(data.discordEventId)))throw Error('Invalid Discord event link.');
@@ -421,7 +446,7 @@ function drawPublishReason(draw,state) {
   if(draw.format==='single' && !state.drawnMap)return 'Choose a map selection method, confirm it, then select the match map before publishing.';
   return '';
 }
-if (typeof module !== 'undefined') module.exports = { prepareUpcomingSingle, confirmSingle, steamPlayerAwards, trackPublishedSingle, bestOfThreeFinal, undoResultChange, drawPublishReason, makeTournament, orderedMatches, playerTotals, validateData, applyResult, MAP_POOLS, assignMaps, emptyTournament, tournamentAwards, updateHeaders, repositorySettings, soloDrawGroups, drawTeamMembers };
+if (typeof module !== 'undefined') module.exports = { openTracking, storeTracking, prepareUpcomingSingle, confirmSingle, steamPlayerAwards, trackPublishedSingle, bestOfThreeFinal, undoResultChange, drawPublishReason, makeTournament, orderedMatches, playerTotals, validateData, applyResult, MAP_POOLS, assignMaps, emptyTournament, tournamentAwards, updateHeaders, repositorySettings, soloDrawGroups, drawTeamMembers };
 if (typeof document !== 'undefined') (() => {
   const $ = id => document.getElementById(id);
   const repository=repositorySettings(document.querySelector('meta[name=dashboard-repository]')?.content,document.querySelector('meta[name=dashboard-branch]')?.content,location.hostname,location.pathname);
@@ -429,10 +454,10 @@ if (typeof document !== 'undefined') (() => {
   const previewKey='friends-cup.local-tournament';
   const isOrganiser=()=>localPreview || Boolean(token);
   const api=repository?.api;
-  let current = structuredClone(TOURNAMENT), token = '', fileSha = '', busy = false;
+  let current = openTracking(structuredClone(TOURNAMENT)), token = '', fileSha = '', busy = false;
   function loadPreview(){
     const saved=localStorage.getItem(previewKey);
-    return saved?validateData(JSON.parse(saved),resolveTournament):structuredClone(TOURNAMENT);
+    return saved?validateData(JSON.parse(saved),resolveTournament):openTracking(structuredClone(TOURNAMENT));
   }
   if(localPreview){
     try { current=loadPreview(); } catch { /* Start with the bundled tournament. */ }
@@ -584,7 +609,7 @@ if (typeof document !== 'undefined') (() => {
     return response.json();
   }
   const decode = content => new TextDecoder().decode(Uint8Array.from(atob(content.replace(/\s/g,'')),c=>c.charCodeAt(0)));
-  const encode = data => btoa(Array.from(new TextEncoder().encode(JSON.stringify(data,null,2)+'\n'),b=>String.fromCharCode(b)).join(''));
+  const encode = data => btoa(Array.from(new TextEncoder().encode(JSON.stringify(storeTracking(data),null,2)+'\n'),b=>String.fromCharCode(b)).join(''));
   async function publish(next, message, newDraw=false) {
     if (!isOrganiser() || busy) throw Error('Connect as organiser before publishing.');
     if(next.discordEventId && next.verifiedRoster){
