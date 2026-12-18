@@ -2255,7 +2255,8 @@
             "Dan"
           ]
         }
-      ]
+      ],
+      "hiddenFromTimeline": true
     },
     {
       "revision": "162048d947",
