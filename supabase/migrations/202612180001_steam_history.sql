@@ -17,6 +17,8 @@ create table cs_recovery.throttle (
   singleton boolean primary key default true check(singleton),
   resume_at timestamptz not null default now()
 );
+alter table cs_recovery.pending enable row level security;
+alter table cs_recovery.throttle enable row level security;
 insert into cs_recovery.throttle default values;
 
 create function cs_recovery.enqueue() returns trigger
