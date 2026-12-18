@@ -103,21 +103,37 @@ const customArchive=typeof document==='undefined'?null:(()=>{
     for(const award of playerAwards(rows.filter(row=>row.games>=minimum))){
       const card=node('article');
       card.className='award-card'+(award.winners.length?'':' award-pending');
-      for(const [tag,style,text] of [['h3','title',award.icon+' '+award.title],
-        ['p','winner',award.winners.length?'':'Still up for grabs'],
-        ['p','metric',award.metric],['p','rule',award.rule]]){
-        const line=node(tag,text);line.className='award-'+style;
-        if(style==='winner')for(const winner of award.winners)line.append(nameButton(winner.id));
-        card.append(line);
+      const stars=node('div');
+      stars.className='award-stars';
+      stars.setAttribute('aria-hidden','true');
+      stars.append('★',node('span','★'),'★');
+      const title=node('h3',award.title);
+      title.className='award-title';
+      const winners=node('div');
+      winners.className='award-winner';
+      if(award.winners.length>1)winners.classList.add('shared');
+      for(const winner of award.winners)winners.append(nameButton(winner.id,true));
+      if(award.winners.length>1)winners.append(node('span','Joint winners'));
+      if(!award.winners.length)winners.textContent='Still up for grabs';
+      const metric=node('p');
+      metric.className='award-metric';
+      if(award.winners.length){
+        const [value,...unit]=award.metric.split(' ');
+        metric.append(node('strong',value),node('span',unit.join(' ').replace('/game',' per game')));
+      }else{
+        metric.textContent=award.metric;
       }
+      const rule=node('p',award.rule);
+      rule.className='award-rule';
+      card.append(stars,title,winners,metric,rule);
       grid.append(card);
     }
   }
-  function steamImage(hash){
+  function steamImage(hash,large=false){
     if(typeof hash!=='string' || !/^[a-f0-9]{40}$/.test(hash))return null;
     const img=node('img');
     img.alt='';img.referrerPolicy='no-referrer';
-    img.src='https://avatars.fastly.steamstatic.com/'+hash+'_medium.jpg';
+    img.src='https://avatars.fastly.steamstatic.com/'+hash+(large?'_full.jpg':'_medium.jpg');
     return img;
   }
   let rosterLoad,expires=0;
@@ -157,12 +173,12 @@ const customArchive=typeof document==='undefined'?null:(()=>{
       // Keep the local portrait if either the directory or Steam is unavailable.
     }
   }
-  function portrait(id,data=archive){
+  function portrait(id,data=archive,large=false){
     const hash=data.avatars?.[id];
     const face=node('span',Array.from(data.players[id]||'?')[0].toUpperCase());
     face.className='steam-portrait';
     face.setAttribute('aria-hidden','true');
-    const img=steamImage(hash);
+    const img=steamImage(hash,large);
     if(img){
       img.loading='lazy';
       img.onerror=()=>img.remove();
@@ -170,9 +186,16 @@ const customArchive=typeof document==='undefined'?null:(()=>{
     }
     return face;
   }
-  function nameButton(id){
-    const button=node('button',archive.players[id]||'Unknown');
-    button.prepend(portrait(id));
+  function nameButton(id,award=false){
+    const button=node('button');
+    const face=portrait(id,archive,award);
+    if(award){
+      const medal=node('span');
+      medal.className='award-medal';
+      medal.append(face);
+      button.append(medal);
+    }else button.append(face);
+    button.append(node('span',archive.players[id]||'Unknown'));
     button.type='button';button.className='custom-player';
     button.setAttribute('aria-haspopup','dialog');
     button.onclick=()=>showProfile(id);
