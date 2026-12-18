@@ -266,14 +266,6 @@ function createCloud(env=process.env,request=fetch){
     if(!stored)await db('cs_games','POST',game);
     await write({'tournament.json':{sha:file.sha,data:next}},'Record verified custom game');
   }
-  function startBackfill(){
-    const path=require('node:path');
-    const file=path.join(path.dirname(path.resolve(env.DATA_FILE||'./data/events.json')),'steam-history.json');
-    const run=require('./backfill.cjs').worker({db,leetify,source:env.LEETIFY_CUSTOM_SOURCE,stats:archiveStats,file});
-    const tick=()=>run().catch(()=>console.error('Steam history sync failed. Will retry.'));
-    tick();
-    return setInterval(tick,60000);
-  }
-  return {profile,login,sync,refreshNames,startBackfill};
+  return {profile,login,sync,refreshNames};
 }
 module.exports={createCloud,candidate,archiveStats};
