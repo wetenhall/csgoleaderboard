@@ -98,7 +98,8 @@
       ],
       "result": null,
       "label": "Single Game · 6v6",
-      "map": "Italy"
+      "map": "Italy",
+      "hiddenFromTimeline": true
     }
   ],
   "history": [
