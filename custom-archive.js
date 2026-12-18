@@ -78,7 +78,24 @@ function tournamentArchive(data,tournament){
   const players=Object.fromEntries(Object.entries(data.players).filter(([id])=>ids.has(id)));
   return {...data,games,players};
 }
-if(typeof module!=='undefined')module.exports={playerHonours,tournamentArchive,customTotals,customProfile,customAverages,formatCustomStat};
+function chartData(data,map,metric){
+  const counts=new Map(),form=new Map();
+  for(const g of data.games)counts.set(g.map,(counts.get(g.map)||0)+1);
+  const maps=[...counts].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+  const games=data.games.filter(g=>!map||g.map===map).sort((a,b)=>Date.parse(a.date)-Date.parse(b.date));
+  for(const g of games)for(const p of g.players){
+    if(!Object.hasOwn(data.players,p.id))continue;
+    if(!form.has(p.id))form.set(p.id,[]);
+    const diff=g.scores[p.side]-g.scores[1-p.side];
+    form.get(p.id).push({game:g,side:p.side,outcome:diff>0?'W':diff<0?'L':'D'});
+  }
+  const ranks=customTotals({players:data.players,games}).filter(p=>p.games).map(p=>{
+    const value={wins:p.wins,rate:100*p.wins/p.games,kd:p.kills/p.deaths,kills:p.kills/p.games,adr:p.adrSum/p.adrCount}[metric];
+    return {...p,value:Number.isFinite(value)?value:null,form:form.get(p.id).slice(-10)};
+  }).sort((a,b)=>(b.value??-1)-(a.value??-1)||b.games-a.games);
+  return {maps,ranks,scale:metric==='rate'?100:Math.max(1,...ranks.map(p=>p.value||0))};
+}
+if(typeof module!=='undefined')module.exports={chartData,playerHonours,tournamentArchive,customTotals,customProfile,customAverages,formatCustomStat};
 const customArchive=typeof document==='undefined'?null:(()=>{
   const root=document.getElementById('panel-stats');
   const config=document.querySelector('meta[name="custom-archive"]');
@@ -354,6 +371,53 @@ const customArchive=typeof document==='undefined'?null:(()=>{
     section.append(list,node('small','Shared awards count once for each winner.'));
     return section;
   }
+  function playerTrend(games){
+    const section=node('div');
+    if(games.length<2)return section;
+    const recent=[...games].sort((a,b)=>Date.parse(a.game.date)-Date.parse(b.game.date)).slice(-20);
+    const last=recent.length-1;
+    const top=Math.max(10,Math.ceil(Math.max(...recent.flatMap(r=>[r.player.kills,r.player.deaths]))/10)*10);
+    const x=i=>36+544*i/last,y=n=>152-134*n/top;
+    function svg(tag,attrs){
+      const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
+      for(const [key,val] of Object.entries(attrs))el.setAttribute(key,val);
+      return el;
+    }
+    const plot=svg('svg',{viewBox:'0 0 600 166','aria-hidden':true});
+    for(const v of [0,top/2,top]){
+      const label=svg('text',{x:26,y:y(v)+5,'text-anchor':'end',fill:'var(--muted)','font-size':16});
+      label.textContent=v;
+      plot.append(label,svg('line',{x1:36,x2:580,y1:y(v),y2:y(v),stroke:'var(--border)'}));
+    }
+    const marker=svg('line',{y1:10,y2:154,stroke:'var(--muted)','stroke-dasharray':'4 4'});
+    plot.append(marker);
+    for(const [metric,color] of [['deaths','var(--blue)'],['kills','var(--accent)']]){
+      const points=recent.map((r,i)=>[x(i),y(r.player[metric])]);
+      plot.append(svg('polyline',{points:points.join(' '),stroke:color,'stroke-width':3,fill:'none','stroke-linejoin':'round'}));
+      for(const [cx,cy] of points)plot.append(svg('circle',{cx,cy,r:4,fill:color,stroke:'var(--bg)'}));
+    }
+    const readout=node('div'),slider=node('input');
+    slider.type='range';slider.min=0;slider.max=last;slider.value=last;
+    slider.setAttribute('aria-label','Inspect a recent match');
+    function inspect(i){
+      const {game,player,scores,outcome}=recent[i];
+      marker.setAttribute('x1',x(i));marker.setAttribute('x2',x(i));
+      slider.value=i;
+      const date=new Date(game.date).toLocaleDateString('en-GB',{timeZone:'Europe/London',day:'numeric',month:'short'});
+      const details=date+' · '+game.map+' · '+outcome+' '+scores.join('–');
+      readout.replaceChildren(node('span',details),node('strong',player.kills+' kills'),node('strong',player.deaths+' deaths'));
+      slider.setAttribute('aria-valuetext',details+', '+player.kills+' kills, '+player.deaths+' deaths');
+    }
+    slider.oninput=()=>inspect(slider.valueAsNumber);
+    plot.onpointermove=plot.onclick=e=>{
+      const pos=(e.clientX-plot.getBoundingClientRect().left)/plot.getBoundingClientRect().width;
+      inspect(Math.max(0,Math.min(last,Math.round((600*pos-36)*last/544))));
+    };
+    section.className='player-trend';
+    section.append(node('h3','Kills vs deaths · Last '+recent.length+' games'),readout,plot,slider);
+    inspect(last);
+    return section;
+  }
   function showProfile(id,historyData){
     const data=historyData || archive;
     const row=(historyData?customTotals(data):rows).find(r=>r.id===id);
@@ -379,7 +443,7 @@ const customArchive=typeof document==='undefined'?null:(()=>{
         averages.append(metric);
       }
       content.append(stats,node('p',row.wins+' wins · '+(row.games-row.wins-row.draws)+' losses · '+row.draws+' draws'),
-        honours,node('h3','Per-game averages'),averages,
+        playerTrend(games),honours,node('h3','Per-game averages'),averages,
         node('p','Each game counts equally. A dash means no data. Missing stats are excluded from that average.'),
         node('h3','Maps'),table(['Map','Games','Wins','K/D'],maps.map(m=>[m.name,m.games,m.wins,ratio(m.kills,m.deaths)])),
         node('h3','Match history'),table(['Date','Map','Result','K','D','A'],games.map(({game,player,scores,outcome})=>
@@ -411,10 +475,73 @@ const customArchive=typeof document==='undefined'?null:(()=>{
   function updateStatus(){
     status.textContent=rows.length+' Steam player'+(rows.length===1?'':'s');
   }
+  let chartMap=null,chartMetric='wins';
+  function renderCharts(){
+    const host=document.getElementById('stats-charts');
+    host.hidden=!archive.games.length;
+    if(host.hidden)return;
+    if(!archive.games.some(g=>g.map===chartMap))chartMap=null;
+    const {maps,ranks,scale}=chartData(archive,chartMap,chartMetric);
+    function part(tag,cls,text){
+      const el=node(tag,text);el.className=cls;return el;
+    }
+    function control(text,on,action,onGroup='.chart-metrics'){
+      const b=part('button','secondary',text);
+      b.type='button';b.setAttribute('aria-pressed',String(on));
+      b.onclick=()=>{
+        action();renderCharts();
+        host.querySelector(onGroup+' [aria-pressed=true]')?.focus({preventScroll:true});
+      };
+      return b;
+    }
+    const left=part('div','chart-panel'),right=part('div','chart-panel');
+    const title=part('div','section-heading');
+    title.append(node('h2','Maps played'),node('span',archive.games.length+' games'));
+    const options=part('div','chart-maps');
+    const pick=map=>()=>{chartMap=map;};
+    options.append(control('All maps',!chartMap,pick(null),'.chart-maps'));
+    for(const [map,count] of maps){
+      const b=control('',map===chartMap,pick(map),'.chart-maps');
+      b.classList.add('map-bar');
+      setMapBackdrop(b,map);
+      b.style.setProperty('--share',100*count/maps[0][1]+'%');
+      b.append(node('span',map),node('strong',count));
+      b.setAttribute('aria-label',map+', '+count+(count===1?' game':' games'));
+      options.append(b);
+    }
+    left.append(title,options);
+    const heading=part('div','section-heading');
+    heading.append(node('h2','Player comparison'),node('span',chartMap||'All maps'));
+    const metrics=part('div','chart-metrics');
+    const labels={wins:'Wins',rate:'Win %',kd:'K/D',kills:'Kills / game',adr:'ADR'};
+    for(const [key,text] of Object.entries(labels))metrics.append(control(text,key===chartMetric,()=>{chartMetric=key;}));
+    right.append(heading,metrics);
+    const legend=part('div','chart-key');
+    legend.append(node('span','Player · Games'),node('span',labels[chartMetric]),node('span','Last 10 →'));
+    right.append(legend);
+    for(const p of ranks){
+      const line=part('div','chart-player'),identity=part('div','chart-id');
+      identity.append(nameButton(p.id),node('small',p.games));
+      const track=part('div','chart-track'),fill=part('i','chart-fill');
+      fill.style.width=(p.value||0)*100/scale+'%';
+      fill.hidden=!p.value;
+      const value=p.value===null?'—':p.value.toFixed(chartMetric==='wins'?0:chartMetric==='kd'?2:1)+(chartMetric==='rate'?'%':'');
+      track.append(fill,node('strong',value));
+      const strip=part('div','chart-form');
+      for(const {game,side,outcome} of p.form){
+        const mark=part('span','form-'+outcome,outcome);
+        mark.title=game.map+' · '+new Date(game.date).toLocaleDateString('en-GB',{timeZone:'Europe/London'})+' · '+game.scores[side]+'–'+game.scores[1-side];
+        strip.append(mark);
+      }
+      line.append(identity,track,strip);right.append(line);
+    }
+    right.append(part('p','rules','Last 10 results, newest on the right. W = win, L = loss, D = draw. Hover for map and score.'));
+    host.replaceChildren(left,right);
+  }
   function renderPeriod(){
       if(!source)return;
       const data=currentOnly?tournamentArchive(source,tournament):source;
-      archive=data;rows=customTotals(data);updateStatus();renderPlayerAwards();renderPlayers();
+      archive=data;rows=customTotals(data);updateStatus();renderPlayerAwards();renderPlayers();renderCharts();
       if(dialog.open && selected){
         if(rows.some(row=>row.id===selected))showProfile(selected);
         else dialog.close();

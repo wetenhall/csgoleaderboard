@@ -75,3 +75,23 @@ test('profile counts each shared award once per verified match and respects the 
   assert.equal(counts('b').Veteran,undefined);
   assert.deepEqual(counts('c'),{});
 });
+
+test('charts count maps once, filter players by map and order recent form without changing history',()=>{
+  const {chartData}=require('./custom-archive.js');
+  const games=Array.from({length:12},(_,i)=>({
+    date:new Date(2026,11,12-i).toISOString(),map:i===11?'Nuke':'Mirage',scores:i===0?[12,12]:[13,5],
+    players:[{id:'a',side:1,kills:10,deaths:5,assists:2,adr:i===0?75:null},{id:'guest',side:0}]
+  }));
+  const data={players:{a:'Alex',b:'Ben'},games};
+  const {ranks,maps}=chartData(data,'Mirage','adr');
+  assert.deepEqual(maps,[['Mirage',11],['Nuke',1]]);
+  assert.equal(ranks.length,1);
+  assert.equal(ranks[0].value,75);
+  assert.equal(ranks[0].form.length,10);
+  assert.equal(ranks[0].form.at(-1).outcome,'D');
+  assert.equal(games[0].scores[0],12);
+  assert.equal(chartData(data,null,'kd').ranks[0].value,2);
+  assert.equal(chartData(data,'Nuke','adr').ranks[0].value,null);
+  assert.equal(chartData(data,null,'rate').ranks[0].value,0);
+  assert.equal(chartData(data,null,'kills').ranks[0].value,10);
+});

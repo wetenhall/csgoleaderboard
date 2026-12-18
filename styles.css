@@ -1817,3 +1817,54 @@ button.history-player:is(:hover,:focus-visible)>span{color:var(--accent);text-de
 .history-import input{min-width:0;flex:1 1 280px;padding:10px}
 #cup-history .history-import button,#cup-history .history-import p{margin:0}
 .history-import p{flex-basis:100%}
+
+#stats-charts:not([hidden]){display:grid;grid-template-columns:minmax(230px,1fr) minmax(0,2.8fr);gap:18px;align-items:start}
+.chart-panel{min-width:0;background:var(--panel);border:1px solid var(--border);border-top:3px solid var(--accent);padding:20px}
+.chart-panel .section-heading{margin:0 0 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.chart-panel .section-heading span{color:var(--muted);font-size:14px}
+.chart-maps{display:grid;gap:8px}
+.chart-metrics{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.chart-panel button.secondary{min-height:34px;padding:6px 12px;font-size:14px}
+.chart-panel button.secondary[aria-pressed=true]{background-color:var(--accent);color:var(--bg);border-color:var(--accent)}
+.chart-maps button.secondary.map-bar{position:relative;display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:40px;color:white;text-shadow:0 1px 3px #000;background:linear-gradient(90deg,#0c1016e8,#0c101686 65%,#0c1016dc),var(--map-image,none) center 48% / cover;font-size:16px}
+.chart-maps .map-bar:after{content:'';position:absolute;left:0;bottom:0;width:var(--share);height:3px;background:var(--blue)}
+.chart-maps .map-bar:is(:hover,[aria-pressed=true]):after{background:var(--accent)}
+.chart-maps .map-bar[aria-pressed=true]{outline:1px solid var(--accent)}
+.chart-maps .map-bar strong{font-size:19px}
+.chart-key,.chart-player{display:grid;grid-template-columns:minmax(140px,1.2fr) minmax(90px,2fr) minmax(155px,1fr);align-items:center;gap:18px;border-bottom:1px solid var(--border);padding:7px 0}
+.chart-key{color:var(--muted);font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.07em}
+.chart-key span:last-child{text-align:right}
+.chart-id{display:flex;align-items:center;gap:6px;justify-content:space-between;min-width:0}
+.chart-id .custom-player{display:flex;min-width:0;gap:8px;align-items:center;color:var(--text);font-size:16px}
+.chart-id .custom-player:hover{color:var(--accent)}
+.chart-id .custom-player span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chart-id .steam-portrait{flex:none;width:30px;height:30px}
+.chart-id small{color:var(--muted);font-size:15px}
+.chart-track{display:grid;align-items:center;grid-template-columns:1fr 54px;gap:6px;position:relative;text-align:right}
+.chart-track:before,.chart-fill{content:'';grid-area:1/1;height:13px;background:#0d1118;border-radius:2px}
+.chart-fill{position:relative;background:linear-gradient(90deg,#996120,var(--accent));border-right:2px solid #ffda87;box-sizing:border-box}
+.chart-fill[hidden]{display:none}
+.chart-track strong{grid-area:1/2;font-size:17px}
+.chart-form{display:flex;gap:2px;justify-content:flex-end}
+.chart-form span{width:10%;max-width:21px;text-align:center;font:700 12px/23px var(--ui);border-radius:2px}
+.form-W{background:#21483e;color:#93f1c6}
+.form-L{background:#492831;color:#ffabb0}
+.form-D{background:#384551;color:#cce4fc}
+.chart-panel .rules{margin:14px 0 0}
+@media(max-width:1050px){#stats-charts:not([hidden]){grid-template-columns:1fr}.chart-maps{grid-template-columns:repeat(auto-fit,minmax(132px,1fr))}}
+@media(max-width:640px){
+  .chart-panel{padding:12px}
+  .chart-key,.chart-player{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:4px 12px}
+  .chart-form{grid-column:1/-1;justify-content:flex-start;padding-bottom:4px}
+  .chart-form span{line-height:17px}
+  .chart-key span:last-child{display:none}
+  .chart-track{grid-template-columns:1fr 46px}
+  .chart-track strong{font-size:15px}
+  .chart-panel button.secondary{padding:5px 8px}
+}
+.player-trend>div{display:flex;gap:5px 14px;align-items:center;flex-wrap:wrap;margin:10px 0;font-size:16px}
+.player-trend>div span{margin-right:auto}
+.player-trend strong{color:var(--accent)}
+.player-trend strong:last-child{color:var(--blue)}
+.player-trend svg{display:block;width:100%;background:var(--bg);cursor:crosshair}
+.player-trend input[type=range]{width:100%;accent-color:var(--accent);padding:0;margin:6px 0;cursor:pointer}
