@@ -13,34 +13,33 @@
     "Part",
     "Sam"
   ],
-  "name": "priv v3",
+  "name": "5v5 v4",
   "teams": [
     {
       "id": "t1",
       "name": "Team 01",
       "tag": "01",
-      "captainId": "p9",
+      "captainId": "p1",
       "players": [
         {
-          "id": "p9",
-          "name": "nokje"
-        },
-        {
           "id": "p1",
-          "name": "cantlon"
+          "name": "ECKS"
         },
         {
-          "id": "p3",
-          "name": "goro",
-          "guest": true
+          "id": "p2",
+          "name": "Froppo"
         },
         {
           "id": "p8",
           "name": "GR4YZEE"
         },
         {
-          "id": "p5",
-          "name": "Froppo"
+          "id": "p3",
+          "name": "nokje"
+        },
+        {
+          "id": "p9",
+          "name": "Aatori"
         }
       ]
     },
@@ -52,26 +51,25 @@
       "players": [
         {
           "id": "p4",
+          "name": "Lieutenant Dan"
+        },
+        {
+          "id": "p6",
+          "name": "cantlon"
+        },
+        {
+          "id": "p5",
           "name": "Moothammed",
           "guest": true
         },
         {
-          "id": "p7",
-          "name": "malice_g",
-          "guest": true
-        },
-        {
           "id": "p10",
-          "name": "zZz",
+          "name": "Alex W",
           "guest": true
         },
         {
-          "id": "p6",
+          "id": "p7",
           "name": "⇜Rαɱʂƚҽɳ⇝"
-        },
-        {
-          "id": "p2",
-          "name": "Lieutenant Dan"
         }
       ]
     }
@@ -91,7 +89,7 @@
       ],
       "result": null,
       "label": "Single Game · 5v5",
-      "map": "Dust2"
+      "map": "Nuke"
     }
   ],
   "history": [
@@ -5907,7 +5905,7 @@
   ],
   "headers": {
     "brand": "Pull up gang",
-    "banner": "priv v3",
+    "banner": "5v5 v4",
     "registrationTitle": "Register to play",
     "registrationDescription": "Enter your player name to register for the next 1v1 tournament.\n\nDate: Thursday 29th October \nTime: 7pm GMT"
   },
@@ -5916,7 +5914,7 @@
   "qualifiersPerGroup": 2,
   "teamSize": 5,
   "mode": "squads",
-  "serverAddress": "152.233.60.4:25397",
+  "serverAddress": "",
   "gameProvider": "manual",
   "leetifyProfiles": {},
   "importAliases": {
@@ -9582,26 +9580,24 @@
     }
   ],
   "mapPool": [
-    "Dust2",
     "Nuke",
     "Ancient",
     "Anubis"
   ],
-  "serverSetupAt": "2026-12-21T22:13:08.368Z",
+  "serverSetupAt": "2026-12-21T23:04:04.643Z",
   "mapMethod": "wheel",
   "mapVeto": [],
-  "discordEventId": "058b5468-7a5a-4e2a-bef2-b547986aec11",
+  "discordEventId": "c528fbed-1654-43f6-b559-d5e8bdd67ede",
   "verifiedRoster": {
-    "cantlon": "0709a62e-796d-42a3-adaa-db63651f3377",
-    "Lieutenant Dan": "98179c83-413b-4ffb-a4a2-9db5f151eda8",
-    "goro": null,
-    "Moothammed": null,
+    "ECKS": "850289ef-7aef-413c-9899-0c5c499526c0",
     "Froppo": "407c7853-46a6-45ce-8a40-31dcd48fd111",
-    "⇜Rαɱʂƚҽɳ⇝": "79eae635-cdcc-4fb6-a809-55acfb583e78",
-    "malice_g": null,
-    "GR4YZEE": "275653d5-bc6d-49d5-9560-9cd4429ac724",
     "nokje": "d0d980fd-2390-4fe4-86a5-660f17e2ce42",
-    "zZz": null
-  },
-  "serverRequiresPassword": true
+    "Lieutenant Dan": "98179c83-413b-4ffb-a4a2-9db5f151eda8",
+    "Moothammed": null,
+    "cantlon": "0709a62e-796d-42a3-adaa-db63651f3377",
+    "⇜Rαɱʂƚҽɳ⇝": "79eae635-cdcc-4fb6-a809-55acfb583e78",
+    "GR4YZEE": "275653d5-bc6d-49d5-9560-9cd4429ac724",
+    "Aatori": "5f6d80b9-0478-4325-b104-9e1a6b9fc4f7",
+    "Alex W": null
+  }
 }
