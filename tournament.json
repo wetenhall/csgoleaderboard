@@ -9617,5 +9617,44 @@
   },
   "serverSetupAt": "2026-12-21T21:01:28.859Z",
   "serverRequiresPassword": true,
-  "serverSyncDisabled": true
+  "serverSyncDisabled": true,
+  "activeMatchId": "f1",
+  "cloudSession": {
+    "id": "916f565a-2ff9-4eee-a536-c029709563b5",
+    "at": "2026-12-21T21:01:49.064Z",
+    "fixture": "f1",
+    "map": "Mirage",
+    "ids": [
+      [
+        "98179c83-413b-4ffb-a4a2-9db5f151eda8",
+        "d0d980fd-2390-4fe4-86a5-660f17e2ce42",
+        "407c7853-46a6-45ce-8a40-31dcd48fd111",
+        null,
+        "0709a62e-796d-42a3-adaa-db63651f3377"
+      ],
+      [
+        "79eae635-cdcc-4fb6-a809-55acfb583e78",
+        null,
+        null,
+        "275653d5-bc6d-49d5-9560-9cd4429ac724",
+        "d31bc936-471d-4dfb-b678-0470edac7fa2"
+      ]
+    ],
+    "slots": [
+      [
+        "p3",
+        "p2",
+        "p8",
+        "p7",
+        "p1"
+      ],
+      [
+        "p4",
+        "p9",
+        "p10",
+        "p6",
+        "p5"
+      ]
+    ]
+  }
 }
