@@ -87,6 +87,35 @@
         "nokje": "d0d980fd-2390-4fe4-86a5-660f17e2ce42",
         "zZz": null
       }
+    },
+    {
+      "id": "c528fbed-1654-43f6-b559-d5e8bdd67ede",
+      "title": "5v5 v4",
+      "players": [
+        "ECKS",
+        "Froppo",
+        "nokje",
+        "Lieutenant Dan",
+        "Moothammed",
+        "cantlon",
+        "⇜Rαɱʂƚҽɳ⇝",
+        "GR4YZEE",
+        "Aatori",
+        "Alex W"
+      ],
+      "publishedAt": "2026-12-21T22:54:00.488Z",
+      "playerIds": {
+        "ECKS": "850289ef-7aef-413c-9899-0c5c499526c0",
+        "Froppo": "407c7853-46a6-45ce-8a40-31dcd48fd111",
+        "nokje": "d0d980fd-2390-4fe4-86a5-660f17e2ce42",
+        "Lieutenant Dan": "98179c83-413b-4ffb-a4a2-9db5f151eda8",
+        "Moothammed": null,
+        "cantlon": "0709a62e-796d-42a3-adaa-db63651f3377",
+        "⇜Rαɱʂƚҽɳ⇝": "79eae635-cdcc-4fb6-a809-55acfb583e78",
+        "GR4YZEE": "275653d5-bc6d-49d5-9560-9cd4429ac724",
+        "Aatori": "5f6d80b9-0478-4325-b104-9e1a6b9fc4f7",
+        "Alex W": null
+      }
     }
   ],
   "faceitRefreshRequest": {
