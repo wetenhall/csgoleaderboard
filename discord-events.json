@@ -1,1 +1,73 @@
-{"version":1,"events":[],"faceitRefreshRequest":{"id":"db32839b-ad94-40dd-961c-0d076bf8cb02","requestedAt":"2026-12-18T12:51:52.667Z"},"faceitRefreshResult":{"id":"db32839b-ad94-40dd-961c-0d076bf8cb02","completedAt":"2026-12-18T12:51:54.126Z"},"deletedEventIds":["e3c5ba92-b515-4371-85e4-3a095f63c52c","7dcc8ee3-dbda-4aed-ba9d-a980e551cb5e","28c32de8-c79e-4fb2-90fe-6f8e843978d8","acaea97d-4280-461b-8f87-2ec6a4b47c79","398c35e8-b097-4aa1-9cff-085608a064c3","f298b368-29c0-4ce7-9fe0-4e0082af0e76","b18a36de-568b-46f5-960a-99a7abf737a0","f8470331-fde5-45b9-9a9a-d02fe09f6d51","47f69b49-874f-4c84-b3eb-a2f4b3d5a216","185855e6-2a1a-42d9-8d5d-5b2c1375d4d8","aa335c84-c77b-446d-8ae3-aba430ba6e54","956bbc10-26b9-40f1-8f7a-0f5161ea47eb","456a7252-a1e4-4e56-bc47-9e4b46fe8b52","d48db678-9002-41c3-aa46-20ed5fa9b475","31d31e31-d451-40f3-aaab-c49d905015a2","ee9d26b4-b2dd-4d2d-8dd8-a4b0991262a5","45e33a0a-f691-44d9-a302-407dd232e197","b7d5c1a7-0f4b-4742-afa7-364b6b24f153","85d162de-03a0-4943-86b6-636b0f5499ce","5d9237a8-28d5-4cda-86f0-4748a7ef6efa","c4e07bef-d102-4649-a8dc-6c0b2f67dd32","a282b251-e4d3-4e27-a3a3-fc4627933a23","1fde3848-8dee-4aea-a31c-10443a17c587","02780550-1032-4028-a6ec-302154d9d67c","df214f39-fad4-4cd8-bdb9-acc146b70afb","9fcbae64-a4cb-43fc-999a-1a2f79411173","d4ea6ee7-6c2a-4b74-a790-5574a140c15f","66b4ba2a-766c-4b41-911e-c3c7c56d1391","13ee89c8-5dfa-4acc-8f80-837ea388acac"]}
+{
+  "version": 1,
+  "events": [
+    {
+      "id": "e796a31a-c2b3-499a-9042-5858293e490a",
+      "title": "private",
+      "players": [
+        "⇜Rαɱʂƚҽɳ⇝",
+        "Aatori",
+        "Lieutenant Dan",
+        "GR4YZEE",
+        "cantlon",
+        "Moothammed",
+        "Phallustein",
+        "nokje",
+        "zZz",
+        "goro"
+      ],
+      "publishedAt": "2026-12-21T19:49:22.712Z",
+      "playerIds": {
+        "⇜Rαɱʂƚҽɳ⇝": "79eae635-cdcc-4fb6-a809-55acfb583e78",
+        "Aatori": "5f6d80b9-0478-4325-b104-9e1a6b9fc4f7",
+        "Lieutenant Dan": "98179c83-413b-4ffb-a4a2-9db5f151eda8",
+        "GR4YZEE": "275653d5-bc6d-49d5-9560-9cd4429ac724",
+        "cantlon": "0709a62e-796d-42a3-adaa-db63651f3377",
+        "Moothammed": null,
+        "Phallustein": "393d0f2b-0e95-4822-ad48-4c0ca70f44a1",
+        "nokje": "d0d980fd-2390-4fe4-86a5-660f17e2ce42",
+        "zZz": null,
+        "goro": null
+      }
+    }
+  ],
+  "faceitRefreshRequest": {
+    "id": "db32839b-ad94-40dd-961c-0d076bf8cb02",
+    "requestedAt": "2026-12-18T12:51:52.667Z"
+  },
+  "faceitRefreshResult": {
+    "id": "db32839b-ad94-40dd-961c-0d076bf8cb02",
+    "completedAt": "2026-12-18T12:51:54.126Z"
+  },
+  "deletedEventIds": [
+    "e3c5ba92-b515-4371-85e4-3a095f63c52c",
+    "7dcc8ee3-dbda-4aed-ba9d-a980e551cb5e",
+    "28c32de8-c79e-4fb2-90fe-6f8e843978d8",
+    "acaea97d-4280-461b-8f87-2ec6a4b47c79",
+    "398c35e8-b097-4aa1-9cff-085608a064c3",
+    "f298b368-29c0-4ce7-9fe0-4e0082af0e76",
+    "b18a36de-568b-46f5-960a-99a7abf737a0",
+    "f8470331-fde5-45b9-9a9a-d02fe09f6d51",
+    "47f69b49-874f-4c84-b3eb-a2f4b3d5a216",
+    "185855e6-2a1a-42d9-8d5d-5b2c1375d4d8",
+    "aa335c84-c77b-446d-8ae3-aba430ba6e54",
+    "956bbc10-26b9-40f1-8f7a-0f5161ea47eb",
+    "456a7252-a1e4-4e56-bc47-9e4b46fe8b52",
+    "d48db678-9002-41c3-aa46-20ed5fa9b475",
+    "31d31e31-d451-40f3-aaab-c49d905015a2",
+    "ee9d26b4-b2dd-4d2d-8dd8-a4b0991262a5",
+    "45e33a0a-f691-44d9-a302-407dd232e197",
+    "b7d5c1a7-0f4b-4742-afa7-364b6b24f153",
+    "85d162de-03a0-4943-86b6-636b0f5499ce",
+    "5d9237a8-28d5-4cda-86f0-4748a7ef6efa",
+    "c4e07bef-d102-4649-a8dc-6c0b2f67dd32",
+    "a282b251-e4d3-4e27-a3a3-fc4627933a23",
+    "1fde3848-8dee-4aea-a31c-10443a17c587",
+    "02780550-1032-4028-a6ec-302154d9d67c",
+    "df214f39-fad4-4cd8-bdb9-acc146b70afb",
+    "9fcbae64-a4cb-43fc-999a-1a2f79411173",
+    "d4ea6ee7-6c2a-4b74-a790-5574a140c15f",
+    "66b4ba2a-766c-4b41-911e-c3c7c56d1391",
+    "13ee89c8-5dfa-4acc-8f80-837ea388acac"
+  ]
+}
