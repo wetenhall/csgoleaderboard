@@ -58,6 +58,35 @@
         "malice_g": null,
         "Moothammed": null
       }
+    },
+    {
+      "id": "058b5468-7a5a-4e2a-bef2-b547986aec11",
+      "title": "priv v3",
+      "players": [
+        "cantlon",
+        "Lieutenant Dan",
+        "goro",
+        "Moothammed",
+        "Froppo",
+        "⇜Rαɱʂƚҽɳ⇝",
+        "malice_g",
+        "GR4YZEE",
+        "nokje",
+        "zZz"
+      ],
+      "publishedAt": "2026-12-21T22:10:36.535Z",
+      "playerIds": {
+        "cantlon": "0709a62e-796d-42a3-adaa-db63651f3377",
+        "Lieutenant Dan": "98179c83-413b-4ffb-a4a2-9db5f151eda8",
+        "goro": null,
+        "Moothammed": null,
+        "Froppo": "407c7853-46a6-45ce-8a40-31dcd48fd111",
+        "⇜Rαɱʂƚҽɳ⇝": "79eae635-cdcc-4fb6-a809-55acfb583e78",
+        "malice_g": null,
+        "GR4YZEE": "275653d5-bc6d-49d5-9560-9cd4429ac724",
+        "nokje": "d0d980fd-2390-4fe4-86a5-660f17e2ce42",
+        "zZz": null
+      }
     }
   ],
   "faceitRefreshRequest": {
