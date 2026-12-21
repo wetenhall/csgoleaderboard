@@ -5915,7 +5915,7 @@
   "qualifiersPerGroup": 2,
   "teamSize": 5,
   "mode": "squads",
-  "serverAddress": "",
+  "serverAddress": "152.233.60.4:25698",
   "gameProvider": "manual",
   "leetifyProfiles": {
     "cantlon": "https://leetify.com/app/profile/76561198169191946",
@@ -9615,5 +9615,7 @@
     "malice_g": null,
     "Moothammed": null
   },
-  "serverSetupAt": "2026-12-21T21:01:28.859Z"
+  "serverSetupAt": "2026-12-21T21:01:28.859Z",
+  "serverRequiresPassword": true,
+  "serverSyncDisabled": true
 }
