@@ -438,6 +438,31 @@ function undoResultChange(data,resolve){
   revision.matches.forEach(old=>{next.matches.find(m=>m.id===old.id).result=old.result;});delete next.activeMatchId;if(revision.activeMatchId)next.activeMatchId=revision.activeMatchId;updateGameHistory(next,resolve);validateData(next,resolve);return next;
 }
 function emptyTournament(data) { return {...(data.savedDraws?{savedDraws:structuredClone(data.savedDraws)}:{}),...(data.leetifyProfiles?{leetifyProfiles:structuredClone(data.leetifyProfiles)}:{}),...(data.importAliases?{importAliases:structuredClone(data.importAliases)}:{}),...(data.gameProvider?{gameProvider:data.gameProvider}:{}),...(data.savedPlayers!==undefined?{savedPlayers:structuredClone(data.savedPlayers)}:{}),...(data.serverAddress?{serverAddress:data.serverAddress}:{}),name:data.name,teams:[],groups:[],matches:[],...(data.history?{history:structuredClone(data.history)}:{}),...(data.headers?{headers:structuredClone(data.headers)}:{}),...(data.registrationEnabled!==undefined?{registrationEnabled:data.registrationEnabled}:{})}; }
+// A new single draw clears the previous server and session. Only their
+// connection metadata can be ignored when checking for concurrent changes.
+function sameDrawBase(before,latest){
+  function comparable(data){
+    const copy=structuredClone(data);
+    for(const field of ['serverAddress','serverRequiresPassword','serverSyncDisabled'])delete copy[field];
+    // Discord also aligns the tracking start with the connection timestamp.
+    const session=copy.customSession;
+    if(session){
+      if(session.discordConnectedAt && session.at===session.discordConnectedAt)session.at=before.customSession?.at;
+      delete session.discordConnectedAt;
+    }
+    return JSON.stringify(copy);
+  }
+  return before.format==='single' && latest.format==='single' && comparable(before)===comparable(latest);
+}
+async function saveTournamentFile({request,readData,base,sha,body,replacingSingle}){
+  try{return await request('PUT',{...body,sha});}
+  catch(error){
+    if(!replacingSingle || error.status!==409)throw error;
+    const file=await request('GET');
+    if(file.sha===sha || !sameDrawBase(base,readData(file)))throw error;
+    return request('PUT',{...body,sha:file.sha});
+  }
+}
 function drawPublishReason(draw,state) {
   if(!state.connected)return 'Connect as organiser to publish teams.';
   if(state.busy)return 'Wait for the current save to finish.';
@@ -449,7 +474,7 @@ function drawPublishReason(draw,state) {
   if(draw.format==='single' && !state.drawnMap)return 'Choose a map selection method, confirm it, then select the match map before publishing.';
   return '';
 }
-if (typeof module !== 'undefined') module.exports = { openTracking, storeTracking, prepareUpcomingSingle, confirmSingle, steamPlayerAwards, trackPublishedSingle, bestOfThreeFinal, undoResultChange, drawPublishReason, makeTournament, orderedMatches, playerTotals, validateData, applyResult, MAP_POOLS, assignMaps, emptyTournament, tournamentAwards, updateHeaders, repositorySettings, soloDrawGroups, drawTeamMembers };
+if (typeof module !== 'undefined') module.exports = { sameDrawBase, saveTournamentFile, openTracking, storeTracking, prepareUpcomingSingle, confirmSingle, steamPlayerAwards, trackPublishedSingle, bestOfThreeFinal, undoResultChange, drawPublishReason, makeTournament, orderedMatches, playerTotals, validateData, applyResult, MAP_POOLS, assignMaps, emptyTournament, tournamentAwards, updateHeaders, repositorySettings, soloDrawGroups, drawTeamMembers };
 if (typeof document !== 'undefined') (() => {
   const $ = id => document.getElementById(id);
   const repository=repositorySettings(document.querySelector('meta[name=dashboard-repository]')?.content,document.querySelector('meta[name=dashboard-branch]')?.content,location.hostname,location.pathname);
@@ -604,7 +629,7 @@ if (typeof document !== 'undefined') (() => {
     if(!repository)throw Error('Repository not configured. Deploy with the included GitHub Actions workflow, or set GITHUB_REPOSITORY and GITHUB_REF_NAME when building.');
     const response = await fetch(api + (method === 'GET' ? '?ref='+encodeURIComponent(repository.branch) : ''), { method, cache:'no-store', headers: {Accept:'application/vnd.github+json',Authorization:`Bearer ${credential}`,'Content-Type':'application/json'}, ...(body ? {body:JSON.stringify(body)} : {}) });
     if (!response.ok) {
-      if (response.status === 409 || response.status === 422) throw Error('The repository changed. Reload the latest saved tournament before editing again; your current inputs have not been published.');
+      if (response.status === 409 || response.status === 422) throw Object.assign(Error('The saved tournament changed. Reload the latest saved tournament before publishing again.'),{status:response.status});
       if ([401,403,404].includes(response.status)) {const error=Error('Admin access denied. Please log in again.');error.status=response.status;throw error;}
       throw Error(`GitHub could not save or load this tournament (${response.status}). Try again.`);
     }
@@ -639,7 +664,11 @@ if (typeof document !== 'undefined') (() => {
         say('Preview saved in this browser.');
         return;
       }
-      const saved = await request('PUT',{message,content:encode(next),sha:fileSha,branch:repository.branch});
+      const saved=await saveTournamentFile({
+        request,base:current,sha:fileSha,body:{message,content:encode(next),branch:repository.branch},
+        readData:file=>validateData(JSON.parse(decode(file.content)),resolveTournament),
+        replacingSingle:newDraw && next.format==='single' && !next.customSession && !next.serverAddress
+      });
       fileSha = saved.content.sha; current = next; renderAll();
       document.querySelector('main').classList.remove('result-saved');void document.querySelector('main').offsetWidth;document.querySelector('main').classList.add('result-saved');
       say('Saved to GitHub. Your stats are updated here; the public site updates after deployment, usually within a minute.');
@@ -727,13 +756,17 @@ if (typeof document !== 'undefined') (() => {
   };
   $('refresh-data').onclick = async () => {
     if (busy || !confirm('Reload saved data? Any unsaved score entries will be discarded. The wheel draw is kept.')) return;
+    await reloadTournament();
+  };
+  async function reloadTournament() {
     busy = true; controls();
     try {
       if(localPreview)current=loadPreview();
       else if (token) { const file = await request('GET'); current = validateData(JSON.parse(decode(file.content)),resolveTournament); fileSha = file.sha; }
       else { const response = await fetch(`tournament.json?v=${Date.now()}`,{cache:'no-store'}); if (!response.ok) throw Error('Could not reload the tournament.'); current = validateData(await response.json(),resolveTournament); }
       renderAll(); say(localPreview?'Local preview loaded.':token ? 'Latest repository data loaded.' : 'Latest deployed tournament loaded.');
-    } catch(error) { say(error.message); } finally { busy = false; controls(); }
+      return true;
+    } catch(error) { say(error.message); return false; } finally { busy = false; controls(); }
   };
   function renderAll() {
     queueMicrotask(syncWatchScreen);
@@ -1634,7 +1667,16 @@ if (typeof document !== 'undefined') (() => {
     const next=structuredClone(draw);next.gameProvider=$('game-provider').value;if(!rematchSource){next.serverAddress='';delete next.serverPassword;}if(loadedDiscordEvent){next.discordEventId=loadedDiscordEvent.id;if(loadedDiscordEvent.playerIds)next.verifiedRoster=structuredClone(loadedDiscordEvent.playerIds);
     const profiles={...current.leetifyProfiles,...Object.fromEntries(Object.entries(loadedDiscordEvent.steamIds||{}).map(([name,id])=>[name.normalize('NFKC').toLowerCase(),'https://leetify.com/app/profile/'+id]))};
     if(Object.keys(profiles).length)next.leetifyProfiles=profiles;
-    next.name=loadedDiscordEvent.title;next.headers={...next.headers,banner:loadedDiscordEvent.title};}else if(rematchSource && current.discordEventId){next.discordEventId=current.discordEventId;next.verifiedRoster=current.verifiedRoster;}if(current.savedPlayers!==undefined)next.savedPlayers=structuredClone(current.savedPlayers);if(rematchSource && rematchSource!==JSON.stringify(current))throw Error('The saved match changed. Reload it and start the rematch again.');if(current.savedDraws)next.savedDraws=structuredClone(current.savedDraws);if(current.history)next.history=structuredClone(current.history);else delete next.history;if(rematchSource && !current.autoHistoryId && completedCup(current,resolveTournament))next.history=archiveCup(current,resolveTournament,emptyTournament,((current.headers?.banner || current.name)+' · '+(current.matches[0].map || '5v5')).slice(0,120)).history;await publish(next,'Publish new player draw and tournament groups',true);sendLiveDraw(next.teams);watchingDraw=false;stopAutoSpin();captainDraft=null;draw=null;selected=[];lock(false);$('captain-choices').replaceChildren();$('captain-case-grid').replaceChildren();manualAssignments=[];manualNames=[];rematchSource=null;gameNightUI?.renderDraft();$('draw-teams').querySelectorAll('input').forEach(input=>{input.disabled=true;});controls();setExpandedDraw(false);selectTab($('tab-leaderboard'));setupUI?.reset();setExpandedPublished(true);say('Teams published. Your '+(current.customSession?'match is tracking Leetify. Use Fixtures to link a missing game.':current.format==='single'?'match is Upcoming. Confirm the final teams and map on the Match tab before playing.':'tournament is ready on the Leader board.'));}catch(error){announce(error.message,true);}};
+    next.name=loadedDiscordEvent.title;next.headers={...next.headers,banner:loadedDiscordEvent.title};}else if(rematchSource && current.discordEventId){next.discordEventId=current.discordEventId;next.verifiedRoster=current.verifiedRoster;}if(current.savedPlayers!==undefined)next.savedPlayers=structuredClone(current.savedPlayers);if(rematchSource && rematchSource!==JSON.stringify(current))throw Error('The saved match changed. Reload it and start the rematch again.');if(current.savedDraws)next.savedDraws=structuredClone(current.savedDraws);if(current.history)next.history=structuredClone(current.history);else delete next.history;if(rematchSource && !current.autoHistoryId && completedCup(current,resolveTournament))next.history=archiveCup(current,resolveTournament,emptyTournament,((current.headers?.banner || current.name)+' · '+(current.matches[0].map || '5v5')).slice(0,120)).history;await publish(next,'Publish new player draw and tournament groups',true);sendLiveDraw(next.teams);watchingDraw=false;stopAutoSpin();captainDraft=null;draw=null;selected=[];lock(false);$('captain-choices').replaceChildren();$('captain-case-grid').replaceChildren();manualAssignments=[];manualNames=[];rematchSource=null;gameNightUI?.renderDraft();$('draw-teams').querySelectorAll('input').forEach(input=>{input.disabled=true;});controls();setExpandedDraw(false);selectTab($('tab-leaderboard'));setupUI?.reset();setExpandedPublished(true);say('Teams published. Your '+(current.customSession?'match is tracking Leetify. Use Fixtures to link a missing game.':current.format==='single'?'match is Upcoming. Confirm the final teams and map on the Match tab before playing.':'tournament is ready on the Leader board.'));}
+    catch(error){
+      announce(error.message,true);
+      if(error.status===409 && draw && !busy){
+        if(!confirm('Teams were not published. The saved match changed in another tab or on Discord. Load the latest match and keep this draw? Unsaved score edits will be discarded.'))return;
+        if(!await reloadTournament()){alert('Could not reload the saved match. Keep this draw open and try again.');return;}
+        alert('Your draw is still here. Review the latest match before publishing again.');
+      }else alert(error.message);
+    }
+  };
   $('reset-edit-draw').onclick=()=>{
     if(busy || spinning || skippingAnimation)return;
     $('reset-draw').onclick();

@@ -1,6 +1,9 @@
 // Newest releases first. Dates use the project calendar.
 (()=>{
   const updates=[
+    ["2026-12-21","Publishing Discord teams",[
+      "Publishing a new single game retries once if only the previous server details changed. If another organiser edited the match, the expanded draw now offers to reload the saved match while keeping your teams."
+    ]],
     ["2026-12-18","Steam registration on the website",[
       "Use Link Steam on Player stats to create a public stats profile or refresh an existing one. Previous recorded games are checked automatically for new profiles.",
       "Join Discord match servers without storing the server password on the leaderboard.",

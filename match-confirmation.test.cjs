@@ -52,3 +52,38 @@ test('unconfirming does not change saved results and manual games do not start L
   assert.equal(manual.activeMatchId,draw.matches[0].id);
   assert.equal(manual.customSession,undefined);
 });
+
+test('publish retries a Discord connection update with the same new teams and fresh revision',async()=>{
+  const {saveTournamentFile}=require('./manager.js');
+  const base=confirmSingle(single(),resolveTournament);
+  const latest=structuredClone(base);
+  latest.customSession.discordConnectedAt=new Date(Date.parse(base.customSession.at)+90000).toISOString();
+  latest.customSession.at=latest.customSession.discordConnectedAt;
+  latest.serverAddress='example.com:27015';
+  latest.serverRequiresPassword=true;
+  const calls=[];
+  const request=async(method,body)=>{
+    calls.push([method,body]);
+    if(method==='GET')return {sha:'new',data:latest};
+    if(body.sha==='old')throw Object.assign(Error('changed'),{status:409});
+    return {content:{sha:'published'}};
+  };
+  const body={content:'fresh draw',branch:'main',message:'Publish'};
+  const args={base,sha:'old',body,readData:file=>file.data,replacingSingle:true,request};
+  assert.equal((await saveTournamentFile(args)).content.sha,'published');
+  assert.deepEqual(calls,[['PUT',{...body,sha:'old'}],['GET',undefined],['PUT',{...body,sha:'new'}]]);
+  for(const mutate of [
+    d=>d.matches[0].result={scores:[13,9]},d=>d.teams.reverse(),d=>d.history=[{}],
+    d=>d.customSession.leetifyMatchId=randomUUID(),d=>d.customSession.finishedAt=new Date().toISOString(),
+    d=>d.customSession.at='unexpected',d=>d.discordEventId='other'
+  ]){
+    const changed=structuredClone(latest);
+    mutate(changed);
+    calls.length=0;
+    await assert.rejects(saveTournamentFile({...args,readData:()=>changed}),{status:409});
+    assert.equal(calls.length,2);
+  }
+  calls.length=0;
+  await assert.rejects(saveTournamentFile({...args,replacingSingle:false}),{status:409});
+  assert.equal(calls.length,1);
+});
