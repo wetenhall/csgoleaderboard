@@ -9605,7 +9605,7 @@
   "serverSyncDisabled": true,
   "cloudSession": {
     "id": "e0b87553-8f04-4b91-8e5c-1d33962125a2",
-    "at": "2026-12-21T23:04:19.889Z",
+    "at": "2026-12-21T23:05:46.497Z",
     "fixture": "f1",
     "map": "Nuke",
     "ids": [
@@ -9639,6 +9639,7 @@
         "p10",
         "p7"
       ]
-    ]
+    ],
+    "discordConnectedAt": "2026-12-21T23:05:46.497Z"
   }
 }
