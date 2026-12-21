@@ -5914,7 +5914,7 @@
   "qualifiersPerGroup": 2,
   "teamSize": 5,
   "mode": "squads",
-  "serverAddress": "",
+  "serverAddress": "152.233.60.1:25266",
   "gameProvider": "manual",
   "leetifyProfiles": {},
   "importAliases": {
@@ -9601,6 +9601,8 @@
     "Alex W": null
   },
   "activeMatchId": "f1",
+  "serverRequiresPassword": true,
+  "serverSyncDisabled": true,
   "cloudSession": {
     "id": "e0b87553-8f04-4b91-8e5c-1d33962125a2",
     "at": "2026-12-21T23:04:19.889Z",
