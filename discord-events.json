@@ -29,6 +29,35 @@
         "zZz": null,
         "goro": null
       }
+    },
+    {
+      "id": "b37f5d33-4346-49af-801a-34763964ea36",
+      "title": "5v5v2",
+      "players": [
+        "cantlon",
+        "nokje",
+        "Lieutenant Dan",
+        "⇜Rαɱʂƚҽɳ⇝",
+        "Coach gørø / NOT ON MY WATCH",
+        "GR4YZEE",
+        "zZz",
+        "Froppo",
+        "malice_g",
+        "Moothammed"
+      ],
+      "publishedAt": "2026-12-21T20:57:02.571Z",
+      "playerIds": {
+        "cantlon": "0709a62e-796d-42a3-adaa-db63651f3377",
+        "nokje": "d0d980fd-2390-4fe4-86a5-660f17e2ce42",
+        "Lieutenant Dan": "98179c83-413b-4ffb-a4a2-9db5f151eda8",
+        "⇜Rαɱʂƚҽɳ⇝": "79eae635-cdcc-4fb6-a809-55acfb583e78",
+        "Coach gørø / NOT ON MY WATCH": "d31bc936-471d-4dfb-b678-0470edac7fa2",
+        "GR4YZEE": "275653d5-bc6d-49d5-9560-9cd4429ac724",
+        "zZz": null,
+        "Froppo": "407c7853-46a6-45ce-8a40-31dcd48fd111",
+        "malice_g": null,
+        "Moothammed": null
+      }
     }
   ],
   "faceitRefreshRequest": {
