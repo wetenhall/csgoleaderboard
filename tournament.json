@@ -5916,20 +5916,9 @@
   "qualifiersPerGroup": 2,
   "teamSize": 5,
   "mode": "squads",
-  "serverAddress": "",
+  "serverAddress": "152.233.60.4:25397",
   "gameProvider": "manual",
-  "leetifyProfiles": {
-    "cantlon": "https://leetify.com/app/profile/76561198169191946",
-    "grayzee": "https://leetify.com/app/profile/76561197962400947",
-    "don": "https://leetify.com/app/profile/76561198103763246",
-    "aatori": "https://leetify.com/app/profile/76561198320090889",
-    "lilribe": "https://leetify.com/app/profile/76561198017635867",
-    "omnii": "https://leetify.com/app/profile/76561199090504360",
-    "sam": "https://leetify.com/app/profile/76561198058119445",
-    "goro": "https://leetify.com/app/profile/76561198754188705",
-    "froppo": "https://leetify.com/app/profile/76561199060079957",
-    "finesse": "https://leetify.com/app/profile/76561198083447482"
-  },
+  "leetifyProfiles": {},
   "importAliases": {
     "faceit": {
       "lukinss": "Lukinss",
@@ -9613,5 +9602,6 @@
     "GR4YZEE": "275653d5-bc6d-49d5-9560-9cd4429ac724",
     "nokje": "d0d980fd-2390-4fe4-86a5-660f17e2ce42",
     "zZz": null
-  }
+  },
+  "serverRequiresPassword": true
 }
