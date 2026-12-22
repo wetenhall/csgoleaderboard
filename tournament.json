@@ -19,27 +19,27 @@
       "id": "t1",
       "name": "Team 01",
       "tag": "01",
-      "captainId": "p1",
       "players": [
         {
-          "id": "p1",
-          "name": "ECKS"
+          "id": "p8",
+          "name": "⇜Rαɱʂƚҽɳ⇝"
         },
         {
-          "id": "p2",
+          "id": "p5",
           "name": "Froppo"
         },
         {
-          "id": "p8",
-          "name": "GR4YZEE"
-        },
-        {
-          "id": "p3",
-          "name": "nokje"
+          "id": "p1",
+          "name": "Alex W",
+          "guest": true
         },
         {
           "id": "p9",
-          "name": "Aatori"
+          "name": "GR4YZEE"
+        },
+        {
+          "id": "p7",
+          "name": "Neil"
         }
       ]
     },
@@ -47,29 +47,27 @@
       "id": "t2",
       "name": "Team 02",
       "tag": "02",
-      "captainId": "p4",
       "players": [
         {
-          "id": "p4",
+          "id": "p10",
+          "name": "doogish"
+        },
+        {
+          "id": "p2",
           "name": "Lieutenant Dan"
         },
         {
           "id": "p6",
-          "name": "cantlon"
-        },
-        {
-          "id": "p5",
           "name": "Moothammed",
           "guest": true
         },
         {
-          "id": "p10",
-          "name": "Alex W",
-          "guest": true
+          "id": "p4",
+          "name": "cantlon"
         },
         {
-          "id": "p7",
-          "name": "⇜Rαɱʂƚҽɳ⇝"
+          "id": "p3",
+          "name": "ECKS"
         }
       ]
     }
@@ -89,7 +87,7 @@
       ],
       "result": null,
       "label": "Single Game · 5v5",
-      "map": "Nuke"
+      "map": "Vertigo"
     }
   ],
   "history": [
@@ -5914,7 +5912,7 @@
   "qualifiersPerGroup": 2,
   "teamSize": 5,
   "mode": "squads",
-  "serverAddress": "152.233.60.1:25266",
+  "serverAddress": "",
   "gameProvider": "manual",
   "leetifyProfiles": {},
   "importAliases": {
@@ -9580,66 +9578,172 @@
     }
   ],
   "mapPool": [
-    "Nuke",
-    "Ancient",
-    "Anubis"
+    "Anubis",
+    "Vertigo",
+    "Train",
+    "Overpass"
   ],
-  "serverSetupAt": "2026-12-21T23:04:04.643Z",
+  "serverSetupAt": "2026-12-22T00:43:48.949Z",
   "mapMethod": "wheel",
   "mapVeto": [],
-  "discordEventId": "c528fbed-1654-43f6-b559-d5e8bdd67ede",
+  "discordEventId": "4b3b1562-f054-4e4c-938e-e743dc1ecc1f",
   "verifiedRoster": {
-    "ECKS": "850289ef-7aef-413c-9899-0c5c499526c0",
-    "Froppo": "407c7853-46a6-45ce-8a40-31dcd48fd111",
-    "nokje": "d0d980fd-2390-4fe4-86a5-660f17e2ce42",
+    "Alex W": null,
     "Lieutenant Dan": "98179c83-413b-4ffb-a4a2-9db5f151eda8",
-    "Moothammed": null,
+    "ECKS": "850289ef-7aef-413c-9899-0c5c499526c0",
     "cantlon": "0709a62e-796d-42a3-adaa-db63651f3377",
+    "Froppo": "407c7853-46a6-45ce-8a40-31dcd48fd111",
+    "Moothammed": null,
+    "Neil": "69e52f37-1066-49ef-b339-ea4aa7ce0d72",
     "⇜Rαɱʂƚҽɳ⇝": "79eae635-cdcc-4fb6-a809-55acfb583e78",
     "GR4YZEE": "275653d5-bc6d-49d5-9560-9cd4429ac724",
-    "Aatori": "5f6d80b9-0478-4325-b104-9e1a6b9fc4f7",
-    "Alex W": null
+    "doogish": "39514034-1655-4949-a7e8-490c7a3e44e9"
   },
-  "activeMatchId": "f1",
-  "serverRequiresPassword": true,
-  "serverSyncDisabled": true,
-  "cloudSession": {
-    "id": "e0b87553-8f04-4b91-8e5c-1d33962125a2",
-    "at": "2026-12-21T23:05:46.497Z",
-    "fixture": "f1",
-    "map": "Nuke",
-    "ids": [
-      [
-        "850289ef-7aef-413c-9899-0c5c499526c0",
-        "407c7853-46a6-45ce-8a40-31dcd48fd111",
-        "275653d5-bc6d-49d5-9560-9cd4429ac724",
-        "d0d980fd-2390-4fe4-86a5-660f17e2ce42",
-        "5f6d80b9-0478-4325-b104-9e1a6b9fc4f7"
-      ],
-      [
-        "98179c83-413b-4ffb-a4a2-9db5f151eda8",
-        "0709a62e-796d-42a3-adaa-db63651f3377",
-        null,
-        null,
-        "79eae635-cdcc-4fb6-a809-55acfb583e78"
-      ]
-    ],
-    "slots": [
-      [
-        "p1",
-        "p2",
-        "p8",
-        "p3",
-        "p9"
-      ],
-      [
-        "p4",
-        "p6",
-        "p5",
-        "p10",
-        "p7"
-      ]
-    ],
-    "discordConnectedAt": "2026-12-21T23:05:46.497Z"
-  }
+  "pendingGames": [
+    {
+      "session": {
+        "id": "e0b87553-8f04-4b91-8e5c-1d33962125a2",
+        "at": "2026-12-21T23:05:46.497Z",
+        "fixture": "f1",
+        "map": "Nuke",
+        "ids": [
+          [
+            "850289ef-7aef-413c-9899-0c5c499526c0",
+            "407c7853-46a6-45ce-8a40-31dcd48fd111",
+            "275653d5-bc6d-49d5-9560-9cd4429ac724",
+            "d0d980fd-2390-4fe4-86a5-660f17e2ce42",
+            "5f6d80b9-0478-4325-b104-9e1a6b9fc4f7"
+          ],
+          [
+            "98179c83-413b-4ffb-a4a2-9db5f151eda8",
+            "0709a62e-796d-42a3-adaa-db63651f3377",
+            null,
+            null,
+            "79eae635-cdcc-4fb6-a809-55acfb583e78"
+          ]
+        ],
+        "slots": [
+          [
+            "p1",
+            "p2",
+            "p8",
+            "p3",
+            "p9"
+          ],
+          [
+            "p4",
+            "p6",
+            "p5",
+            "p10",
+            "p7"
+          ]
+        ],
+        "discordConnectedAt": "2026-12-21T23:05:46.497Z"
+      },
+      "tournament": {
+        "name": "5v5 v4",
+        "format": "single",
+        "mode": "squads",
+        "teamSize": 5,
+        "teams": [
+          {
+            "id": "t1",
+            "name": "Team 01",
+            "tag": "01",
+            "captainId": "p1",
+            "players": [
+              {
+                "id": "p1",
+                "name": "ECKS"
+              },
+              {
+                "id": "p2",
+                "name": "Froppo"
+              },
+              {
+                "id": "p8",
+                "name": "GR4YZEE"
+              },
+              {
+                "id": "p3",
+                "name": "nokje"
+              },
+              {
+                "id": "p9",
+                "name": "Aatori"
+              }
+            ]
+          },
+          {
+            "id": "t2",
+            "name": "Team 02",
+            "tag": "02",
+            "captainId": "p4",
+            "players": [
+              {
+                "id": "p4",
+                "name": "Lieutenant Dan"
+              },
+              {
+                "id": "p6",
+                "name": "cantlon"
+              },
+              {
+                "id": "p5",
+                "name": "Moothammed",
+                "guest": true
+              },
+              {
+                "id": "p10",
+                "name": "Alex W",
+                "guest": true
+              },
+              {
+                "id": "p7",
+                "name": "⇜Rαɱʂƚҽɳ⇝"
+              }
+            ]
+          }
+        ],
+        "groups": [],
+        "matches": [
+          {
+            "id": "f1",
+            "round": 0,
+            "sources": [
+              {
+                "team": "t1"
+              },
+              {
+                "team": "t2"
+              }
+            ],
+            "result": null,
+            "label": "Single Game · 5v5",
+            "map": "Nuke"
+          }
+        ],
+        "mapPool": [
+          "Nuke",
+          "Ancient",
+          "Anubis"
+        ],
+        "qualifiersPerGroup": 2,
+        "gameProvider": "manual",
+        "discordEventId": "c528fbed-1654-43f6-b559-d5e8bdd67ede",
+        "verifiedRoster": {
+          "ECKS": "850289ef-7aef-413c-9899-0c5c499526c0",
+          "Froppo": "407c7853-46a6-45ce-8a40-31dcd48fd111",
+          "nokje": "d0d980fd-2390-4fe4-86a5-660f17e2ce42",
+          "Lieutenant Dan": "98179c83-413b-4ffb-a4a2-9db5f151eda8",
+          "Moothammed": null,
+          "cantlon": "0709a62e-796d-42a3-adaa-db63651f3377",
+          "⇜Rαɱʂƚҽɳ⇝": "79eae635-cdcc-4fb6-a809-55acfb583e78",
+          "GR4YZEE": "275653d5-bc6d-49d5-9560-9cd4429ac724",
+          "Aatori": "5f6d80b9-0478-4325-b104-9e1a6b9fc4f7",
+          "Alex W": null
+        }
+      }
+    }
+  ]
 }
