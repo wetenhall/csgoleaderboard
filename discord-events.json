@@ -145,6 +145,35 @@
         "Neil": "69e52f37-1066-49ef-b339-ea4aa7ce0d72",
         "Aatori": "5f6d80b9-0478-4325-b104-9e1a6b9fc4f7"
       }
+    },
+    {
+      "id": "4b3b1562-f054-4e4c-938e-e743dc1ecc1f",
+      "title": "5v5 v4",
+      "players": [
+        "Alex W",
+        "Lieutenant Dan",
+        "ECKS",
+        "cantlon",
+        "Froppo",
+        "Moothammed",
+        "Neil",
+        "⇜Rαɱʂƚҽɳ⇝",
+        "GR4YZEE",
+        "doogish"
+      ],
+      "publishedAt": "2026-12-22T00:39:42.544Z",
+      "playerIds": {
+        "Alex W": null,
+        "Lieutenant Dan": "98179c83-413b-4ffb-a4a2-9db5f151eda8",
+        "ECKS": "850289ef-7aef-413c-9899-0c5c499526c0",
+        "cantlon": "0709a62e-796d-42a3-adaa-db63651f3377",
+        "Froppo": "407c7853-46a6-45ce-8a40-31dcd48fd111",
+        "Moothammed": null,
+        "Neil": "69e52f37-1066-49ef-b339-ea4aa7ce0d72",
+        "⇜Rαɱʂƚҽɳ⇝": "79eae635-cdcc-4fb6-a809-55acfb583e78",
+        "GR4YZEE": "275653d5-bc6d-49d5-9560-9cd4429ac724",
+        "doogish": "39514034-1655-4949-a7e8-490c7a3e44e9"
+      }
     }
   ],
   "faceitRefreshRequest": {
