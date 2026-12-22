@@ -5912,7 +5912,7 @@
   "qualifiersPerGroup": 2,
   "teamSize": 5,
   "mode": "squads",
-  "serverAddress": "",
+  "serverAddress": "152.233.60.3:26056",
   "gameProvider": "manual",
   "leetifyProfiles": {},
   "importAliases": {
@@ -9599,6 +9599,8 @@
     "GR4YZEE": "275653d5-bc6d-49d5-9560-9cd4429ac724",
     "doogish": "39514034-1655-4949-a7e8-490c7a3e44e9"
   },
+  "serverRequiresPassword": true,
+  "serverSyncDisabled": true,
   "pendingGames": [
     {
       "session": {
