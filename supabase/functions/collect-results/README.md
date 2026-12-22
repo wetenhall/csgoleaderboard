@@ -25,3 +25,5 @@ Check the last attempt without selecting the private runner column.
 ```sql
 select attempted_at,status,next_scan from cs_recovery.collector;
 ```
+
+Publishing a new draw through the dashboard preserves a confirmed, unscored single game in pendingGames. Each entry contains its original tracking session and a tournament snapshot without server details. Apply the concurrent_matches migration to keep independent discovery cursors. The existing schedule applies per game. Hidden entries pause. The collector writes one result at a time using the original GitHub revision, removes the matching queued session and appends its scored history entry. A supplied link can still be verified after automatic checks finish.

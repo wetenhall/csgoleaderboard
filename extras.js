@@ -23,6 +23,7 @@ function setTimelineHidden(data,target,hidden){
   let item;
   if(revision)item=next.savedDraws?.find(d=>d.revision===revision);
   else if(entryId)item=entry?.tournament.matches.find(m=>m.id===fixture);
+  else if(target.pendingId)item=next.pendingGames?.find(p=>p.session.id===target.pendingId)?.tournament.matches.find(m=>m.id===fixture);
   else if(sessionId && next.customSession?.id===sessionId && next.customSession.fixture===fixture)item=active;
   if(!item)throw Error('This match has changed. Reload History and try again.');
   function update(record){
@@ -37,7 +38,7 @@ function setTimelineHidden(data,target,hidden){
 function removeCupHistory(data,id=null) {
   if(id!==null && !(data.history || []).some(entry=>entry.id===id))throw Error('This archived cup no longer exists. Reload the latest tournament.');
   const next=structuredClone(data);
-  if(id===null)delete next.savedDraws;
+  if(id===null){delete next.savedDraws;delete next.pendingGames;}
   next.history=id===null?[]:(next.history || []).filter(entry=>entry.id!==id);
   return next;
 }
@@ -62,7 +63,7 @@ function archiveCup(data, resolve, blank, title, date=new Date().toISOString(), 
   if(!completedCup(data,resolve))throw Error('Finish all tournament fixtures before archiving.');
   if(typeof title!=='string' || !title.trim() || title.trim().length>120)throw Error('Give this cup a name of up to 120 characters.');
   const snapshot=structuredClone(data);
-  for(const key of ['history','savedDraws','autoHistoryId','activeMatchId','customSession','resultRevisions','serverAddress','serverPassword','leetifyProfiles','importAliases','verifiedRoster','savedPlayers'])delete snapshot[key];
+  for(const key of ['history','savedDraws','pendingGames','autoHistoryId','activeMatchId','customSession','resultRevisions','serverAddress','serverPassword','leetifyProfiles','importAliases','verifiedRoster','savedPlayers'])delete snapshot[key];
   const entry={id,title:title.trim(),archivedAt:date,tournament:snapshot};
   return {...blank(data),history:[...(data.history || []).filter(e=>e.id!==data.autoHistoryId),entry]};
 }
@@ -115,7 +116,7 @@ function createTournamentExtras({canClear,verifyClear,getData,isOrganiser,isBusy
     if(historySize==='removed' && !canClear()){historySize=null;renderHistory(getData());}
     document.querySelectorAll('[data-history-admin]').forEach(b=>{b.hidden=!canClear();b.disabled=isBusy();});
     $('clear-history').hidden=!canClear();
-    $('clear-history').disabled=!canClear() || isBusy() || !(getData().history?.length || getData().savedDraws?.length);
+    $('clear-history').disabled=!canClear() || isBusy() || !(getData().history?.length || getData().savedDraws?.length || getData().pendingGames?.length);
     const frozen=isBusy() || isPoolLocked() || !isOrganiser();
     $('saved-players').hidden=!isOrganiser();
     $('saved-players').querySelectorAll('input,button').forEach(input=>{input.disabled=frozen;});
@@ -353,8 +354,8 @@ function createTournamentExtras({canClear,verifyClear,getData,isOrganiser,isBusy
     const linked=record.leetifyMatchId;
     if(linked)input.value='https://leetify.com/app/match-details/'+linked;
     const note=element('p','rules',record.leetifyError || (linked?
-      'Queued for the Discord bot. Reload saved data after it checks the match.':
-      target.revision?'Score only · The bot checks map, time and at least 75% of player names.':'The bot checks the map, time and linked Steam players before importing.'));
+      'Queued for Supabase. Reload saved data after it checks the match.':
+      target.revision?'Score only · Supabase checks map, time and at least 75% of player names.':'Supabase checks the map, time and linked Steam players before importing.'));
     note.setAttribute('role','status');
     async function update(clear){
       try{
@@ -362,16 +363,17 @@ function createTournamentExtras({canClear,verifyClear,getData,isOrganiser,isBusy
         const id=clear?null:leetifyMatchId(input.value);
         if(id && (importedGameUsage(data,'leetify:'+id).length ||
           (data.savedDraws||[]).some(d=>d!==record && (d.result?.importSource?.matchId===id || d.leetifyMatchId===id)) ||
-          (target.revision && data.customSession?.leetifyMatchId===id)))throw Error('This Leetify match is already linked to another game.');
+          data.pendingGames?.some(p=>p.session!==record && p.session.leetifyMatchId===id) ||
+          (record!==data.customSession && data.customSession?.leetifyMatchId===id)))throw Error('This Leetify match is already linked to another game.');
         if(!await verifyClear())throw Error('GitHub administrator access could not be verified.');
         if(!canClear() || isBusy() || data!==getData() || !box.isConnected)return;
         const next=structuredClone(data);
-        const dest=target.revision?next.savedDraws.find(d=>d.revision===target.revision):next.customSession;
+        const dest=target.pendingId?next.pendingGames.find(p=>p.session.id===target.pendingId).session:target.revision?next.savedDraws.find(d=>d.revision===target.revision):next.customSession;
         delete dest.leetifyError;
         if(clear)delete dest.leetifyMatchId;
         else dest.leetifyMatchId=id;
         await save(next,clear?'Clear Leetify match link':'Queue Leetify match import');
-        notify(clear?'Leetify link removed.':'Leetify match queued. Reload saved data after the bot checks it.');
+        notify(clear?'Leetify link removed.':'Leetify match queued. Reload saved data after Supabase checks it.');
       }catch(e){note.textContent=e.message;}
     }
     const submit=button('Import from Leetify',()=>update(false));
@@ -394,8 +396,8 @@ function createTournamentExtras({canClear,verifyClear,getData,isOrganiser,isBusy
       const hidden=item.hiddenFromTimeline===true;
       (hidden?removed:entries).push({...entry,target,scored:!!item.result,render(){
         const card=entry.render();
-        if(!hidden && !item.result && (target.revision || (target.sessionId && data.gameProvider!=='faceit'))){
-          card.append(historyImport(data,target,target.revision?item:data.customSession));
+        if(!hidden && !item.result && (target.revision || target.pendingId || (target.sessionId && data.gameProvider!=='faceit'))){
+          card.append(historyImport(data,target,target.pendingId?data.pendingGames.find(p=>p.session.id===target.pendingId).session:target.revision?item:data.customSession));
         }
         const action=button(hidden?'Restore to timeline':'Remove from timeline',async()=>{
           if(!canClear() || isBusy() || !card.isConnected)return;
@@ -413,6 +415,12 @@ function createTournamentExtras({canClear,verifyClear,getData,isOrganiser,isBusy
         card.append(action);
         return card;
       }});
+    }
+    for(const {session,tournament:cup} of data.pendingGames||[]){
+      const state=resolveTournament(cup),m=state.matches.find(m=>m.id===session.fixture);
+      if(m && !m.result)addMatch(m,{pendingId:session.id,fixture:m.id},{
+        size:cup.teamSize,date:session.at,render:()=>historyMatch(cup,state,m,session.at)
+      });
     }
     if(data.customSession){
       const state=resolveTournament(data),m=state.matches.find(m=>m.id===data.customSession.fixture);
@@ -527,11 +535,11 @@ function createTournamentExtras({canClear,verifyClear,getData,isOrganiser,isBusy
     }catch(e){notify(e.message);}
   }
   $('clear-history').onclick=async()=>{
-    if(!canClear() || isBusy() || !(getData().history?.length || getData().savedDraws?.length))return;
+    if(!canClear() || isBusy() || !(getData().history?.length || getData().savedDraws?.length || getData().pendingGames?.length))return;
     if(!await verifyClear()){notify('GitHub administrator access could not be verified. History is unchanged.');return;}
     if(!canClear() || isBusy())return;
     const count=getData().history?.length||0;
-    if(!confirm('Clear all '+count+' archived cup'+(count===1?'':'s')+' and '+(getData().savedDraws?.length||0)+' saved draws across ALL team sizes for everyone? Verified Steam stats are kept. Your saved player list is kept. The current tournament and typed player pool are kept.'))return;
+    if(!confirm('Clear all '+count+' archived cup'+(count===1?'':'s')+' and '+(getData().savedDraws?.length||0)+' saved draws and pending checks across ALL team sizes for everyone? Verified Steam stats are kept. Your saved player list is kept. The current tournament and typed player pool are kept.'))return;
     try{await save(removeCupHistory(getData()),'Clear all archived tournament history');notify('History cleared. Verified Steam stats are unchanged.');}
     catch(e){notify(e.message);}
   };

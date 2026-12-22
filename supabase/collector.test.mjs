@@ -1,3 +1,4 @@
+import {retainPending} from './functions/dashboard/index.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {makeTournament,openTracking,storeTracking} from '../manager.js';
@@ -9,7 +10,7 @@ test('no public access or credential response',async()=>{
   const wrong=await handler(new Request('https://example.com',{method:'POST',headers:{'x-collector-ticket':crypto.randomUUID()}}),env,async()=>Response.json(null));
   assert.equal(wrong.status,403);
 });
-for(const mode of ['automatic','link','changed','hidden','guest','conflict'])test('cloud collection '+mode,async()=>{
+for(const mode of ['automatic','link','changed','hidden','guest','conflict','rollover'])test('cloud collection '+mode,async()=>{
   const t=makeTournament(Array.from({length:12},(_,i)=>({id:'p'+i,name:'Player '+i})),6,{name:'Test'},undefined,0,['Nuke'],2,'single');
   const players=Array.from({length:12},(_,i)=>({id:crypto.randomUUID(),steam_id:String(76561198000000000n+BigInt(i))}));
   const teams=t.matches[0].sources.map(s=>t.teams.find(x=>x.id===s.team));
@@ -29,6 +30,15 @@ for(const mode of ['automatic','link','changed','hidden','guest','conflict'])tes
   const published=storeTracking(t);
   assert(!published.customSession);
   assert.deepEqual(openTracking(structuredClone(published)),t);
+  if(mode==='rollover'){
+    const ancient=structuredClone(published);
+    ancient.name='Ancient';
+    ancient.matches[0].map='Ancient';
+    ancient.cloudSession={...ancient.cloudSession,id:crypto.randomUUID(),map:'Ancient',at:new Date(now).toISOString()};
+    delete ancient.cloudSession.finishedAt;
+    retainPending(published,ancient,'Publish new player draw and tournament groups');
+    Object.assign(published,ancient);
+  }
   let reads=0,stored=[],writes=0,scans=0;
   let queued=null;
   async function request(url,opts){
@@ -47,6 +57,18 @@ for(const mode of ['automatic','link','changed','hidden','guest','conflict'])tes
       const update=JSON.parse(opts.body);
       assert.equal(update.sha,'original');
       const next=JSON.parse(Buffer.from(update.content,'base64').toString());
+      if(mode==='rollover'){
+        assert.deepEqual(next.matches,published.matches);
+        assert.deepEqual(next.cloudSession,published.cloudSession);
+        assert.equal(next.pendingGames.length,0);
+        assert.equal(next.history.length,1);
+        assert.equal(next.history[0].id,t.customSession.id);
+        const old=next.history[0].tournament.matches[0];
+        assert.equal(old.map,'Nuke');
+        assert.deepEqual(old.result.scores,[13,7]);
+        assert.equal(Object.keys(old.result.players).length,7);
+        return Response.json({});
+      }
       assert(!next.customSession&&!next.cloudSession);
       assert.deepEqual(next.matches[0].result.scores,[13,7]);
       assert.equal(Object.keys(next.matches[0].result.players).length,7);

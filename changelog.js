@@ -1,6 +1,10 @@
 // Newest releases first. Dates use the project calendar.
 (()=>{
   const updates=[
+    ["2026-12-22","Keep playing while scores arrive",[
+      "Publish the next game without losing a confirmed match. The previous lineup stays in Unscored while Supabase continues checking for its result. A verified score moves it into match history without changing the game in progress.",
+      "Organisers can paste a missing Leetify link into the previous match in Unscored."
+    ]],
     ["2026-12-21","Publishing Discord teams",[
       "Publishing a new single game retries once if only the previous server details changed. If another organiser edited the match, the expanded draw now offers to reload the saved match while keeping your teams."
     ]],
