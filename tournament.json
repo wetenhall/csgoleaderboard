@@ -20,34 +20,36 @@
     "SPACE",
     "yinged"
   ],
-  "name": "private v3",
+  "name": "private 3",
   "teams": [
     {
       "id": "t1",
       "name": "Team 01",
       "tag": "01",
+      "captainId": "p5",
       "players": [
         {
-          "id": "p4",
-          "name": "SP4CE"
+          "id": "p5",
+          "name": "OnlyBrans",
+          "guest": true
         },
         {
-          "id": "p6",
-          "name": "Bhodz",
+          "id": "p9",
+          "name": "astrooooooo",
           "guest": true
+        },
+        {
+          "id": "p1",
+          "name": "Coach gørø / NOT ON MY WATCH"
         },
         {
           "id": "p8",
-          "name": "Aatori"
+          "name": "⇜Rαɱʂƚҽɳ⇝"
         },
         {
-          "id": "p5",
-          "name": "yinged the tart",
+          "id": "p2",
+          "name": "sAMgpt 5K",
           "guest": true
-        },
-        {
-          "id": "p7",
-          "name": "cantlon"
         }
       ]
     },
@@ -55,28 +57,29 @@
       "id": "t2",
       "name": "Team 02",
       "tag": "02",
+      "captainId": "p4",
       "players": [
         {
+          "id": "p4",
+          "name": "Lieutenant Dan"
+        },
+        {
+          "id": "p7",
+          "name": "Alex W",
+          "guest": true
+        },
+        {
+          "id": "p6",
+          "name": "Aatori"
+        },
+        {
           "id": "p10",
-          "name": "Dan 2",
+          "name": "Bhodz",
           "guest": true
-        },
-        {
-          "id": "p2",
-          "name": "Coach gørø / NOT ON MY WATCH"
-        },
-        {
-          "id": "p9",
-          "name": "OnlyBrans",
-          "guest": true
-        },
-        {
-          "id": "p1",
-          "name": "⇜Rαɱʂƚҽɳ⇝"
         },
         {
           "id": "p3",
-          "name": "Lieutenant Dan"
+          "name": "cantlon"
         }
       ]
     }
@@ -96,7 +99,7 @@
       ],
       "result": null,
       "label": "Single Game · 5v5",
-      "map": "Dust2"
+      "map": "Mirage"
     }
   ],
   "history": [
@@ -5912,7 +5915,7 @@
   ],
   "headers": {
     "brand": "Pull up gang",
-    "banner": "private v3",
+    "banner": "private 3",
     "registrationTitle": "Register to play",
     "registrationDescription": "Enter your player name to register for the next 1v1 tournament.\n\nDate: Thursday 29th October \nTime: 7pm GMT"
   },
@@ -5921,7 +5924,7 @@
   "qualifiersPerGroup": 2,
   "teamSize": 5,
   "mode": "squads",
-  "serverAddress": "152.233.60.4:25296",
+  "serverAddress": "",
   "gameProvider": "manual",
   "leetifyProfiles": {},
   "importAliases": {
@@ -9588,12 +9591,11 @@
   ],
   "mapPool": [
     "Mirage",
-    "Dust2",
     "Nuke",
     "Vertigo",
     "Cache"
   ],
-  "serverSetupAt": "2026-12-27T18:36:41.888Z",
+  "serverSetupAt": "2026-12-27T19:33:35.007Z",
   "pendingGames": [
     {
       "session": {
@@ -10182,62 +10184,168 @@
           "Bhodz": null
         }
       }
+    },
+    {
+      "session": {
+        "id": "4c4ce17f-73d1-4379-ba82-a81b0665f146",
+        "at": "2026-12-27T18:37:13.269Z",
+        "fixture": "f1",
+        "map": "Dust2",
+        "ids": [
+          [
+            "7779e70a-fa39-4202-a312-1758fcc027af",
+            null,
+            "5f6d80b9-0478-4325-b104-9e1a6b9fc4f7",
+            null,
+            "0709a62e-796d-42a3-adaa-db63651f3377"
+          ],
+          [
+            null,
+            "d31bc936-471d-4dfb-b678-0470edac7fa2",
+            null,
+            "79eae635-cdcc-4fb6-a809-55acfb583e78",
+            "98179c83-413b-4ffb-a4a2-9db5f151eda8"
+          ]
+        ],
+        "slots": [
+          [
+            "p4",
+            "p6",
+            "p8",
+            "p5",
+            "p7"
+          ],
+          [
+            "p10",
+            "p2",
+            "p9",
+            "p1",
+            "p3"
+          ]
+        ],
+        "discordConnectedAt": "2026-12-27T18:37:13.269Z"
+      },
+      "tournament": {
+        "name": "private v3",
+        "format": "single",
+        "mode": "squads",
+        "teamSize": 5,
+        "teams": [
+          {
+            "id": "t1",
+            "name": "Team 01",
+            "tag": "01",
+            "players": [
+              {
+                "id": "p4",
+                "name": "SP4CE"
+              },
+              {
+                "id": "p6",
+                "name": "Bhodz",
+                "guest": true
+              },
+              {
+                "id": "p8",
+                "name": "Aatori"
+              },
+              {
+                "id": "p5",
+                "name": "yinged the tart",
+                "guest": true
+              },
+              {
+                "id": "p7",
+                "name": "cantlon"
+              }
+            ]
+          },
+          {
+            "id": "t2",
+            "name": "Team 02",
+            "tag": "02",
+            "players": [
+              {
+                "id": "p10",
+                "name": "Dan 2",
+                "guest": true
+              },
+              {
+                "id": "p2",
+                "name": "Coach gørø / NOT ON MY WATCH"
+              },
+              {
+                "id": "p9",
+                "name": "OnlyBrans",
+                "guest": true
+              },
+              {
+                "id": "p1",
+                "name": "⇜Rαɱʂƚҽɳ⇝"
+              },
+              {
+                "id": "p3",
+                "name": "Lieutenant Dan"
+              }
+            ]
+          }
+        ],
+        "groups": [],
+        "matches": [
+          {
+            "id": "f1",
+            "round": 0,
+            "sources": [
+              {
+                "team": "t1"
+              },
+              {
+                "team": "t2"
+              }
+            ],
+            "result": null,
+            "label": "Single Game · 5v5",
+            "map": "Dust2"
+          }
+        ],
+        "mapPool": [
+          "Mirage",
+          "Dust2",
+          "Nuke",
+          "Vertigo",
+          "Cache"
+        ],
+        "qualifiersPerGroup": 2,
+        "gameProvider": "manual",
+        "discordEventId": "d8697d08-881c-4675-8178-d6852f3fe67f",
+        "verifiedRoster": {
+          "⇜Rαɱʂƚҽɳ⇝": "79eae635-cdcc-4fb6-a809-55acfb583e78",
+          "Coach gørø / NOT ON MY WATCH": "d31bc936-471d-4dfb-b678-0470edac7fa2",
+          "Lieutenant Dan": "98179c83-413b-4ffb-a4a2-9db5f151eda8",
+          "SP4CE": "7779e70a-fa39-4202-a312-1758fcc027af",
+          "yinged the tart": null,
+          "Bhodz": null,
+          "cantlon": "0709a62e-796d-42a3-adaa-db63651f3377",
+          "Aatori": "5f6d80b9-0478-4325-b104-9e1a6b9fc4f7",
+          "OnlyBrans": null,
+          "Dan 2": null
+        }
+      }
     }
   ],
   "mapMethod": "wheel",
   "mapVeto": [],
-  "discordEventId": "d8697d08-881c-4675-8178-d6852f3fe67f",
+  "discordEventId": "e4c6ef2e-8b66-4ae6-b8af-767fdfd7a129",
   "verifiedRoster": {
-    "⇜Rαɱʂƚҽɳ⇝": "79eae635-cdcc-4fb6-a809-55acfb583e78",
     "Coach gørø / NOT ON MY WATCH": "d31bc936-471d-4dfb-b678-0470edac7fa2",
-    "Lieutenant Dan": "98179c83-413b-4ffb-a4a2-9db5f151eda8",
-    "SP4CE": "7779e70a-fa39-4202-a312-1758fcc027af",
-    "yinged the tart": null,
-    "Bhodz": null,
+    "sAMgpt 5K": null,
     "cantlon": "0709a62e-796d-42a3-adaa-db63651f3377",
-    "Aatori": "5f6d80b9-0478-4325-b104-9e1a6b9fc4f7",
+    "Lieutenant Dan": "98179c83-413b-4ffb-a4a2-9db5f151eda8",
     "OnlyBrans": null,
-    "Dan 2": null
-  },
-  "activeMatchId": "f1",
-  "cloudSession": {
-    "id": "4c4ce17f-73d1-4379-ba82-a81b0665f146",
-    "at": "2026-12-27T18:37:13.269Z",
-    "fixture": "f1",
-    "map": "Dust2",
-    "ids": [
-      [
-        "7779e70a-fa39-4202-a312-1758fcc027af",
-        null,
-        "5f6d80b9-0478-4325-b104-9e1a6b9fc4f7",
-        null,
-        "0709a62e-796d-42a3-adaa-db63651f3377"
-      ],
-      [
-        null,
-        "d31bc936-471d-4dfb-b678-0470edac7fa2",
-        null,
-        "79eae635-cdcc-4fb6-a809-55acfb583e78",
-        "98179c83-413b-4ffb-a4a2-9db5f151eda8"
-      ]
-    ],
-    "slots": [
-      [
-        "p4",
-        "p6",
-        "p8",
-        "p5",
-        "p7"
-      ],
-      [
-        "p10",
-        "p2",
-        "p9",
-        "p1",
-        "p3"
-      ]
-    ],
-    "discordConnectedAt": "2026-12-27T18:37:13.269Z"
-  },
-  "serverRequiresPassword": true
+    "Aatori": "5f6d80b9-0478-4325-b104-9e1a6b9fc4f7",
+    "Alex W": null,
+    "⇜Rαɱʂƚҽɳ⇝": "79eae635-cdcc-4fb6-a809-55acfb583e78",
+    "astrooooooo": null,
+    "Bhodz": null
+  }
 }
