@@ -5924,7 +5924,7 @@
   "qualifiersPerGroup": 2,
   "teamSize": 5,
   "mode": "squads",
-  "serverAddress": "",
+  "serverAddress": "152.233.60.3:25234",
   "gameProvider": "manual",
   "leetifyProfiles": {},
   "importAliases": {
@@ -10351,7 +10351,7 @@
   "activeMatchId": "f1",
   "cloudSession": {
     "id": "3ad9d556-71c5-49f3-ad30-5090c7d55a58",
-    "at": "2026-12-27T19:33:40.765Z",
+    "at": "2026-12-27T19:34:10.177Z",
     "fixture": "f1",
     "map": "Mirage",
     "ids": [
@@ -10385,6 +10385,8 @@
         "p10",
         "p3"
       ]
-    ]
-  }
+    ],
+    "discordConnectedAt": "2026-12-27T19:34:10.177Z"
+  },
+  "serverRequiresPassword": true
 }
