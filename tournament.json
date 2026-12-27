@@ -5922,7 +5922,7 @@
   "qualifiersPerGroup": 2,
   "teamSize": 5,
   "mode": "squads",
-  "serverAddress": "",
+  "serverAddress": "152.233.60.3:26469",
   "gameProvider": "manual",
   "leetifyProfiles": {},
   "importAliases": {
@@ -10091,5 +10091,6 @@
         "p9"
       ]
     ]
-  }
+  },
+  "serverRequiresPassword": true
 }
