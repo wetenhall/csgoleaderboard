@@ -20,35 +20,34 @@
     "SPACE",
     "yinged"
   ],
-  "name": "private game",
+  "name": "priv 2",
   "teams": [
     {
       "id": "t1",
       "name": "Team 01",
       "tag": "01",
-      "captainId": "p2",
       "players": [
         {
-          "id": "p2",
-          "name": "sAMgpt 5K",
-          "guest": true
+          "id": "p7",
+          "name": "Aatori"
         },
         {
-          "id": "p9",
+          "id": "p3",
+          "name": "SP4CE"
+        },
+        {
+          "id": "p4",
+          "name": "Coach gørø / NOT ON MY WATCH"
+        },
+        {
+          "id": "p6",
           "name": "yinged the tart",
           "guest": true
         },
         {
-          "id": "p7",
-          "name": "´Froppo"
-        },
-        {
-          "id": "p1",
-          "name": "cantlon"
-        },
-        {
           "id": "p8",
-          "name": "Coach gørø / NOT ON MY WATCH"
+          "name": "Alex W",
+          "guest": true
         }
       ]
     },
@@ -56,20 +55,10 @@
       "id": "t2",
       "name": "Team 02",
       "tag": "02",
-      "captainId": "p3",
       "players": [
-        {
-          "id": "p3",
-          "name": "Lieutenant Dan"
-        },
         {
           "id": "p10",
           "name": "Bhodz",
-          "guest": true
-        },
-        {
-          "id": "p4",
-          "name": "Alex W",
           "guest": true
         },
         {
@@ -78,8 +67,17 @@
           "guest": true
         },
         {
-          "id": "p6",
-          "name": "SP4CE"
+          "id": "p1",
+          "name": "cantlon"
+        },
+        {
+          "id": "p2",
+          "name": "Lieutenant Dan"
+        },
+        {
+          "id": "p9",
+          "name": "sAMgpt 5K",
+          "guest": true
         }
       ]
     }
@@ -99,7 +97,7 @@
       ],
       "result": null,
       "label": "Single Game · 5v5",
-      "map": "Inferno"
+      "map": "Ancient"
     }
   ],
   "history": [
@@ -5915,7 +5913,7 @@
   ],
   "headers": {
     "brand": "Pull up gang",
-    "banner": "private game",
+    "banner": "priv 2",
     "registrationTitle": "Register to play",
     "registrationDescription": "Enter your player name to register for the next 1v1 tournament.\n\nDate: Thursday 29th October \nTime: 7pm GMT"
   },
@@ -5924,7 +5922,7 @@
   "qualifiersPerGroup": 2,
   "teamSize": 5,
   "mode": "squads",
-  "serverAddress": "169.150.245.98:25807",
+  "serverAddress": "",
   "gameProvider": "manual",
   "leetifyProfiles": {},
   "importAliases": {
@@ -9592,13 +9590,12 @@
   "mapPool": [
     "Mirage",
     "Dust2",
-    "Inferno",
     "Nuke",
     "Ancient",
     "Vertigo",
     "Cache"
   ],
-  "serverSetupAt": "2026-12-27T17:09:04.255Z",
+  "serverSetupAt": "2026-12-27T17:56:44.212Z",
   "pendingGames": [
     {
       "session": {
@@ -9887,62 +9884,173 @@
           "doogish": "39514034-1655-4949-a7e8-490c7a3e44e9"
         }
       }
+    },
+    {
+      "session": {
+        "id": "d8998e33-8636-4602-8beb-e7860215c49f",
+        "at": "2026-12-27T17:10:27.155Z",
+        "fixture": "f1",
+        "map": "Inferno",
+        "ids": [
+          [
+            null,
+            null,
+            "407c7853-46a6-45ce-8a40-31dcd48fd111",
+            "0709a62e-796d-42a3-adaa-db63651f3377",
+            "d31bc936-471d-4dfb-b678-0470edac7fa2"
+          ],
+          [
+            "98179c83-413b-4ffb-a4a2-9db5f151eda8",
+            null,
+            null,
+            null,
+            "7779e70a-fa39-4202-a312-1758fcc027af"
+          ]
+        ],
+        "slots": [
+          [
+            "p2",
+            "p9",
+            "p7",
+            "p1",
+            "p8"
+          ],
+          [
+            "p3",
+            "p10",
+            "p4",
+            "p5",
+            "p6"
+          ]
+        ],
+        "discordConnectedAt": "2026-12-27T17:10:27.155Z"
+      },
+      "tournament": {
+        "name": "private game",
+        "format": "single",
+        "mode": "squads",
+        "teamSize": 5,
+        "teams": [
+          {
+            "id": "t1",
+            "name": "Team 01",
+            "tag": "01",
+            "captainId": "p2",
+            "players": [
+              {
+                "id": "p2",
+                "name": "sAMgpt 5K",
+                "guest": true
+              },
+              {
+                "id": "p9",
+                "name": "yinged the tart",
+                "guest": true
+              },
+              {
+                "id": "p7",
+                "name": "´Froppo"
+              },
+              {
+                "id": "p1",
+                "name": "cantlon"
+              },
+              {
+                "id": "p8",
+                "name": "Coach gørø / NOT ON MY WATCH"
+              }
+            ]
+          },
+          {
+            "id": "t2",
+            "name": "Team 02",
+            "tag": "02",
+            "captainId": "p3",
+            "players": [
+              {
+                "id": "p3",
+                "name": "Lieutenant Dan"
+              },
+              {
+                "id": "p10",
+                "name": "Bhodz",
+                "guest": true
+              },
+              {
+                "id": "p4",
+                "name": "Alex W",
+                "guest": true
+              },
+              {
+                "id": "p5",
+                "name": "malice_g",
+                "guest": true
+              },
+              {
+                "id": "p6",
+                "name": "SP4CE"
+              }
+            ]
+          }
+        ],
+        "groups": [],
+        "matches": [
+          {
+            "id": "f1",
+            "round": 0,
+            "sources": [
+              {
+                "team": "t1"
+              },
+              {
+                "team": "t2"
+              }
+            ],
+            "result": null,
+            "label": "Single Game · 5v5",
+            "map": "Inferno"
+          }
+        ],
+        "mapPool": [
+          "Mirage",
+          "Dust2",
+          "Inferno",
+          "Nuke",
+          "Ancient",
+          "Vertigo",
+          "Cache"
+        ],
+        "qualifiersPerGroup": 2,
+        "gameProvider": "manual",
+        "discordEventId": "20f7c1cb-3ab6-4a71-b298-3f32f5333348",
+        "verifiedRoster": {
+          "cantlon": "0709a62e-796d-42a3-adaa-db63651f3377",
+          "sAMgpt 5K": null,
+          "Lieutenant Dan": "98179c83-413b-4ffb-a4a2-9db5f151eda8",
+          "Alex W": null,
+          "malice_g": null,
+          "SP4CE": "7779e70a-fa39-4202-a312-1758fcc027af",
+          "´Froppo": "407c7853-46a6-45ce-8a40-31dcd48fd111",
+          "Coach gørø / NOT ON MY WATCH": "d31bc936-471d-4dfb-b678-0470edac7fa2",
+          "yinged the tart": null,
+          "Bhodz": null
+        }
+      }
     }
   ],
   "mapMethod": "wheel",
   "mapVeto": [],
-  "discordEventId": "20f7c1cb-3ab6-4a71-b298-3f32f5333348",
+  "discordEventId": "8e5ae5e7-0c64-476a-a4aa-0acf6a9a5f68",
   "verifiedRoster": {
     "cantlon": "0709a62e-796d-42a3-adaa-db63651f3377",
-    "sAMgpt 5K": null,
     "Lieutenant Dan": "98179c83-413b-4ffb-a4a2-9db5f151eda8",
-    "Alex W": null,
-    "malice_g": null,
     "SP4CE": "7779e70a-fa39-4202-a312-1758fcc027af",
-    "´Froppo": "407c7853-46a6-45ce-8a40-31dcd48fd111",
     "Coach gørø / NOT ON MY WATCH": "d31bc936-471d-4dfb-b678-0470edac7fa2",
+    "malice_g": null,
     "yinged the tart": null,
+    "Aatori": "5f6d80b9-0478-4325-b104-9e1a6b9fc4f7",
+    "Alex W": null,
+    "sAMgpt 5K": null,
     "Bhodz": null
-  },
-  "activeMatchId": "f1",
-  "cloudSession": {
-    "id": "d8998e33-8636-4602-8beb-e7860215c49f",
-    "at": "2026-12-27T17:10:27.155Z",
-    "fixture": "f1",
-    "map": "Inferno",
-    "ids": [
-      [
-        null,
-        null,
-        "407c7853-46a6-45ce-8a40-31dcd48fd111",
-        "0709a62e-796d-42a3-adaa-db63651f3377",
-        "d31bc936-471d-4dfb-b678-0470edac7fa2"
-      ],
-      [
-        "98179c83-413b-4ffb-a4a2-9db5f151eda8",
-        null,
-        null,
-        null,
-        "7779e70a-fa39-4202-a312-1758fcc027af"
-      ]
-    ],
-    "slots": [
-      [
-        "p2",
-        "p9",
-        "p7",
-        "p1",
-        "p8"
-      ],
-      [
-        "p3",
-        "p10",
-        "p4",
-        "p5",
-        "p6"
-      ]
-    ],
-    "discordConnectedAt": "2026-12-27T17:10:27.155Z"
-  },
-  "serverRequiresPassword": true
+  }
 }
