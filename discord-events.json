@@ -232,6 +232,35 @@
         "sAMgpt 5K": null,
         "Bhodz": null
       }
+    },
+    {
+      "id": "d8697d08-881c-4675-8178-d6852f3fe67f",
+      "title": "private v3",
+      "players": [
+        "⇜Rαɱʂƚҽɳ⇝",
+        "Coach gørø / NOT ON MY WATCH",
+        "Lieutenant Dan",
+        "SP4CE",
+        "yinged the tart",
+        "Bhodz",
+        "cantlon",
+        "Aatori",
+        "OnlyBrans",
+        "Dan 2"
+      ],
+      "publishedAt": "2026-12-27T18:34:00.780Z",
+      "playerIds": {
+        "⇜Rαɱʂƚҽɳ⇝": "79eae635-cdcc-4fb6-a809-55acfb583e78",
+        "Coach gørø / NOT ON MY WATCH": "d31bc936-471d-4dfb-b678-0470edac7fa2",
+        "Lieutenant Dan": "98179c83-413b-4ffb-a4a2-9db5f151eda8",
+        "SP4CE": "7779e70a-fa39-4202-a312-1758fcc027af",
+        "yinged the tart": null,
+        "Bhodz": null,
+        "cantlon": "0709a62e-796d-42a3-adaa-db63651f3377",
+        "Aatori": "5f6d80b9-0478-4325-b104-9e1a6b9fc4f7",
+        "OnlyBrans": null,
+        "Dan 2": null
+      }
     }
   ],
   "faceitRefreshRequest": {
