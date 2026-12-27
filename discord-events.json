@@ -203,6 +203,35 @@
         "yinged the tart": null,
         "Bhodz": null
       }
+    },
+    {
+      "id": "8e5ae5e7-0c64-476a-a4aa-0acf6a9a5f68",
+      "title": "priv 2",
+      "players": [
+        "cantlon",
+        "Lieutenant Dan",
+        "SP4CE",
+        "Coach gørø / NOT ON MY WATCH",
+        "malice_g",
+        "yinged the tart",
+        "Aatori",
+        "Alex W",
+        "sAMgpt 5K",
+        "Bhodz"
+      ],
+      "publishedAt": "2026-12-27T17:52:31.624Z",
+      "playerIds": {
+        "cantlon": "0709a62e-796d-42a3-adaa-db63651f3377",
+        "Lieutenant Dan": "98179c83-413b-4ffb-a4a2-9db5f151eda8",
+        "SP4CE": "7779e70a-fa39-4202-a312-1758fcc027af",
+        "Coach gørø / NOT ON MY WATCH": "d31bc936-471d-4dfb-b678-0470edac7fa2",
+        "malice_g": null,
+        "yinged the tart": null,
+        "Aatori": "5f6d80b9-0478-4325-b104-9e1a6b9fc4f7",
+        "Alex W": null,
+        "sAMgpt 5K": null,
+        "Bhodz": null
+      }
     }
   ],
   "faceitRefreshRequest": {
