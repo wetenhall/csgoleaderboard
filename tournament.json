@@ -5924,7 +5924,7 @@
   "qualifiersPerGroup": 2,
   "teamSize": 5,
   "mode": "squads",
-  "serverAddress": "",
+  "serverAddress": "169.150.245.98:25807",
   "gameProvider": "manual",
   "leetifyProfiles": {},
   "importAliases": {
@@ -9907,7 +9907,7 @@
   "activeMatchId": "f1",
   "cloudSession": {
     "id": "d8998e33-8636-4602-8beb-e7860215c49f",
-    "at": "2026-12-27T17:09:09.983Z",
+    "at": "2026-12-27T17:10:27.155Z",
     "fixture": "f1",
     "map": "Inferno",
     "ids": [
@@ -9941,6 +9941,8 @@
         "p5",
         "p6"
       ]
-    ]
-  }
+    ],
+    "discordConnectedAt": "2026-12-27T17:10:27.155Z"
+  },
+  "serverRequiresPassword": true
 }
