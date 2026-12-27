@@ -174,6 +174,35 @@
         "GR4YZEE": "275653d5-bc6d-49d5-9560-9cd4429ac724",
         "doogish": "39514034-1655-4949-a7e8-490c7a3e44e9"
       }
+    },
+    {
+      "id": "20f7c1cb-3ab6-4a71-b298-3f32f5333348",
+      "title": "private game",
+      "players": [
+        "cantlon",
+        "sAMgpt 5K",
+        "Lieutenant Dan",
+        "Alex W",
+        "malice_g",
+        "SP4CE",
+        "´Froppo",
+        "Coach gørø / NOT ON MY WATCH",
+        "yinged the tart",
+        "Bhodz"
+      ],
+      "publishedAt": "2026-12-27T17:06:30.567Z",
+      "playerIds": {
+        "cantlon": "0709a62e-796d-42a3-adaa-db63651f3377",
+        "sAMgpt 5K": null,
+        "Lieutenant Dan": "98179c83-413b-4ffb-a4a2-9db5f151eda8",
+        "Alex W": null,
+        "malice_g": null,
+        "SP4CE": "7779e70a-fa39-4202-a312-1758fcc027af",
+        "´Froppo": "407c7853-46a6-45ce-8a40-31dcd48fd111",
+        "Coach gørø / NOT ON MY WATCH": "d31bc936-471d-4dfb-b678-0470edac7fa2",
+        "yinged the tart": null,
+        "Bhodz": null
+      }
     }
   ],
   "faceitRefreshRequest": {
