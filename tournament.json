@@ -9903,5 +9903,44 @@
     "Coach gørø / NOT ON MY WATCH": "d31bc936-471d-4dfb-b678-0470edac7fa2",
     "yinged the tart": null,
     "Bhodz": null
+  },
+  "activeMatchId": "f1",
+  "cloudSession": {
+    "id": "d8998e33-8636-4602-8beb-e7860215c49f",
+    "at": "2026-12-27T17:09:09.983Z",
+    "fixture": "f1",
+    "map": "Inferno",
+    "ids": [
+      [
+        null,
+        null,
+        "407c7853-46a6-45ce-8a40-31dcd48fd111",
+        "0709a62e-796d-42a3-adaa-db63651f3377",
+        "d31bc936-471d-4dfb-b678-0470edac7fa2"
+      ],
+      [
+        "98179c83-413b-4ffb-a4a2-9db5f151eda8",
+        null,
+        null,
+        null,
+        "7779e70a-fa39-4202-a312-1758fcc027af"
+      ]
+    ],
+    "slots": [
+      [
+        "p2",
+        "p9",
+        "p7",
+        "p1",
+        "p8"
+      ],
+      [
+        "p3",
+        "p10",
+        "p4",
+        "p5",
+        "p6"
+      ]
+    ]
   }
 }
