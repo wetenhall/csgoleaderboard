@@ -29,24 +29,23 @@
       "players": [
         {
           "id": "p8",
-          "name": "⇜Rαɱʂƚҽɳ⇝"
-        },
-        {
-          "id": "p5",
-          "name": "Froppo"
-        },
-        {
-          "id": "p1",
-          "name": "Alex W",
-          "guest": true
-        },
-        {
-          "id": "p9",
-          "name": "GR4YZEE"
+          "name": "Sam"
         },
         {
           "id": "p7",
-          "name": "Neil"
+          "name": "Moot"
+        },
+        {
+          "id": "p9",
+          "name": "SPACE"
+        },
+        {
+          "id": "p3",
+          "name": "Dan"
+        },
+        {
+          "id": "p5",
+          "name": "goro"
         }
       ]
     },
@@ -56,25 +55,24 @@
       "tag": "02",
       "players": [
         {
-          "id": "p10",
-          "name": "doogish"
+          "id": "p6",
+          "name": "malice"
+        },
+        {
+          "id": "p1",
+          "name": "Alex W"
         },
         {
           "id": "p2",
-          "name": "Lieutenant Dan"
-        },
-        {
-          "id": "p6",
-          "name": "Moothammed",
-          "guest": true
+          "name": "Cantlon"
         },
         {
           "id": "p4",
-          "name": "cantlon"
+          "name": "Froppo"
         },
         {
-          "id": "p3",
-          "name": "ECKS"
+          "id": "p10",
+          "name": "yinged"
         }
       ]
     }
@@ -94,7 +92,7 @@
       ],
       "result": null,
       "label": "Single Game · 5v5",
-      "map": "Vertigo"
+      "map": "Anubis"
     }
   ],
   "history": [
@@ -5919,7 +5917,7 @@
   "qualifiersPerGroup": 2,
   "teamSize": 5,
   "mode": "squads",
-  "serverAddress": "152.233.60.3:26056",
+  "serverAddress": "",
   "gameProvider": "manual",
   "leetifyProfiles": {},
   "importAliases": {
@@ -9585,30 +9583,14 @@
     }
   ],
   "mapPool": [
+    "Mirage",
+    "Dust2",
+    "Nuke",
+    "Ancient",
     "Anubis",
-    "Vertigo",
-    "Train",
-    "Overpass"
+    "Cache"
   ],
-  "serverSetupAt": "2026-12-22T00:43:48.949Z",
-  "mapMethod": "wheel",
-  "mapVeto": [],
-  "discordEventId": "4b3b1562-f054-4e4c-938e-e743dc1ecc1f",
-  "verifiedRoster": {
-    "Alex W": null,
-    "Lieutenant Dan": "98179c83-413b-4ffb-a4a2-9db5f151eda8",
-    "ECKS": "850289ef-7aef-413c-9899-0c5c499526c0",
-    "cantlon": "0709a62e-796d-42a3-adaa-db63651f3377",
-    "Froppo": "407c7853-46a6-45ce-8a40-31dcd48fd111",
-    "Moothammed": null,
-    "Neil": "69e52f37-1066-49ef-b339-ea4aa7ce0d72",
-    "⇜Rαɱʂƚҽɳ⇝": "79eae635-cdcc-4fb6-a809-55acfb583e78",
-    "GR4YZEE": "275653d5-bc6d-49d5-9560-9cd4429ac724",
-    "doogish": "39514034-1655-4949-a7e8-490c7a3e44e9"
-  },
-  "serverRequiresPassword": true,
-  "serverSyncDisabled": true,
-  "activeMatchId": "f1",
+  "serverSetupAt": "2026-12-27T15:54:36.967Z",
   "pendingGames": [
     {
       "session": {
@@ -9754,44 +9736,151 @@
           "Alex W": null
         }
       }
+    },
+    {
+      "session": {
+        "id": "3ff078a4-e85f-4cc8-98fc-1de77981fb28",
+        "at": "2026-12-22T00:44:03.109Z",
+        "fixture": "f1",
+        "map": "Vertigo",
+        "ids": [
+          [
+            "79eae635-cdcc-4fb6-a809-55acfb583e78",
+            "407c7853-46a6-45ce-8a40-31dcd48fd111",
+            null,
+            "275653d5-bc6d-49d5-9560-9cd4429ac724",
+            "69e52f37-1066-49ef-b339-ea4aa7ce0d72"
+          ],
+          [
+            "39514034-1655-4949-a7e8-490c7a3e44e9",
+            "98179c83-413b-4ffb-a4a2-9db5f151eda8",
+            null,
+            "0709a62e-796d-42a3-adaa-db63651f3377",
+            "850289ef-7aef-413c-9899-0c5c499526c0"
+          ]
+        ],
+        "slots": [
+          [
+            "p8",
+            "p5",
+            "p1",
+            "p9",
+            "p7"
+          ],
+          [
+            "p10",
+            "p2",
+            "p6",
+            "p4",
+            "p3"
+          ]
+        ]
+      },
+      "tournament": {
+        "name": "5v5 v4",
+        "format": "single",
+        "mode": "squads",
+        "teamSize": 5,
+        "teams": [
+          {
+            "id": "t1",
+            "name": "Team 01",
+            "tag": "01",
+            "players": [
+              {
+                "id": "p8",
+                "name": "⇜Rαɱʂƚҽɳ⇝"
+              },
+              {
+                "id": "p5",
+                "name": "Froppo"
+              },
+              {
+                "id": "p1",
+                "name": "Alex W",
+                "guest": true
+              },
+              {
+                "id": "p9",
+                "name": "GR4YZEE"
+              },
+              {
+                "id": "p7",
+                "name": "Neil"
+              }
+            ]
+          },
+          {
+            "id": "t2",
+            "name": "Team 02",
+            "tag": "02",
+            "players": [
+              {
+                "id": "p10",
+                "name": "doogish"
+              },
+              {
+                "id": "p2",
+                "name": "Lieutenant Dan"
+              },
+              {
+                "id": "p6",
+                "name": "Moothammed",
+                "guest": true
+              },
+              {
+                "id": "p4",
+                "name": "cantlon"
+              },
+              {
+                "id": "p3",
+                "name": "ECKS"
+              }
+            ]
+          }
+        ],
+        "groups": [],
+        "matches": [
+          {
+            "id": "f1",
+            "round": 0,
+            "sources": [
+              {
+                "team": "t1"
+              },
+              {
+                "team": "t2"
+              }
+            ],
+            "result": null,
+            "label": "Single Game · 5v5",
+            "map": "Vertigo"
+          }
+        ],
+        "mapPool": [
+          "Anubis",
+          "Vertigo",
+          "Train",
+          "Overpass"
+        ],
+        "qualifiersPerGroup": 2,
+        "gameProvider": "manual",
+        "discordEventId": "4b3b1562-f054-4e4c-938e-e743dc1ecc1f",
+        "verifiedRoster": {
+          "Alex W": null,
+          "Lieutenant Dan": "98179c83-413b-4ffb-a4a2-9db5f151eda8",
+          "ECKS": "850289ef-7aef-413c-9899-0c5c499526c0",
+          "cantlon": "0709a62e-796d-42a3-adaa-db63651f3377",
+          "Froppo": "407c7853-46a6-45ce-8a40-31dcd48fd111",
+          "Moothammed": null,
+          "Neil": "69e52f37-1066-49ef-b339-ea4aa7ce0d72",
+          "⇜Rαɱʂƚҽɳ⇝": "79eae635-cdcc-4fb6-a809-55acfb583e78",
+          "GR4YZEE": "275653d5-bc6d-49d5-9560-9cd4429ac724",
+          "doogish": "39514034-1655-4949-a7e8-490c7a3e44e9"
+        }
+      }
     }
   ],
-  "cloudSession": {
-    "id": "3ff078a4-e85f-4cc8-98fc-1de77981fb28",
-    "at": "2026-12-22T00:44:03.109Z",
-    "fixture": "f1",
-    "map": "Vertigo",
-    "ids": [
-      [
-        "79eae635-cdcc-4fb6-a809-55acfb583e78",
-        "407c7853-46a6-45ce-8a40-31dcd48fd111",
-        null,
-        "275653d5-bc6d-49d5-9560-9cd4429ac724",
-        "69e52f37-1066-49ef-b339-ea4aa7ce0d72"
-      ],
-      [
-        "39514034-1655-4949-a7e8-490c7a3e44e9",
-        "98179c83-413b-4ffb-a4a2-9db5f151eda8",
-        null,
-        "0709a62e-796d-42a3-adaa-db63651f3377",
-        "850289ef-7aef-413c-9899-0c5c499526c0"
-      ]
-    ],
-    "slots": [
-      [
-        "p8",
-        "p5",
-        "p1",
-        "p9",
-        "p7"
-      ],
-      [
-        "p10",
-        "p2",
-        "p6",
-        "p4",
-        "p3"
-      ]
-    ]
-  }
+  "mapMethod": "wheel",
+  "mapVeto": []
 }
